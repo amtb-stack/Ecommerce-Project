@@ -20,6 +20,17 @@ const FONT_BODY = '"Pixelify Sans", "Trebuchet MS", sans-serif';
 const QS = new URLSearchParams(location.search);
 const FRAME = QS.get('frame');
 
+// Jenama The Baker: merah logo + putih. Logo sebenar dilukis tajam (bukan piksel) di papan iklan & ketuhar.
+const BRAND = { red: '#e3141f', redH: '#ff4d4d', redS: '#a00c16', redD: '#5e0a12', logo: '#ff0000', white: '#ffffff' };
+const LOGO = new Image(); LOGO.src = 'assets/thebaker-logo.png';
+const LOGO_R = 118 / 640;   // tinggi / lebar logo
+function drawLogo(c, x, y, w) {
+  if (!LOGO.complete || !LOGO.naturalWidth) return;
+  const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true;
+  c.drawImage(LOGO, x, y, w, w * LOGO_R);
+  c.imageSmoothingEnabled = sm;
+}
+
 const PAL = {
   ink: '#1d1530',
   cream: '#f3e6c4', creamS: '#cdb68a', creamH: '#fff9e8',
@@ -40,7 +51,7 @@ const PAL = {
   dung: '#6a4424', dungS: '#4a2d16', dungH: '#8a5c34',
   coconut: '#6b4b2a', coconutH: '#8f6a3e', coconutG: '#6a9a34',
   leaf: '#3e9a46', leafS: '#2c6e35', leafH: '#68c060', trunk: '#8a6a45', trunkS: '#614a30',
-  jar: '#cfeaf5', jarS: '#8fbfd6', lid: '#e0b640', lidS: '#b88a22',
+  jar: '#cfeaf5', jarS: '#8fbfd6', lid: '#e3141f', lidS: '#a00c16',
   ketG: '#4fae4a', ketGS: '#2f7a34', ketY: '#e8d27a',
   flame: '#ffd34a', flameO: '#ff7a2a', bamboo: '#b89a4a', bambooS: '#7f6a2c',
   warnY: '#ffcf33', warnS: '#d89a14',
@@ -231,13 +242,13 @@ const MS = {
   strap: '#5a3a2a', mouth: '#7a2030', teeth: '#ffffff', sweat: '#9fdcff', pantsS: '#2a2d52', pantsH: '#555b94', shoeH: '#4a4058',
 };
 function drawRider(g, ox = 0, oy = 0, pose = 'ride', f = 0, mood = 'ride', rain = false) {
-  // busana Melayu: songkok, baju Melayu cekak musang sedondon, samping songket, capal
+  // busana Melayu: songkok, baju Melayu cekak musang sedondon merah The Baker, samping songket hitam-emas, capal
   const P = PAL, X = (x) => x + ox, Y = (y) => y + oy;
-  const SAMP = '#8a1d3a', SAMPS = '#5e1028', SAMPH = '#b33454', CAPAL = '#7a4a22', SONG = '#1a1626', SONGH = '#3e3856', HAIR = '#2b2033';
+  const SAMP = '#2a2230', SAMPS = '#141018', SAMPH = '#5a4a3a', CAPAL = '#7a4a22', SONG = '#1a1626', SONGH = '#3e3856', HAIR = '#2b2033';
   if (pose === 'ride') {
     // seluar sedondon (warna sama dengan baju)
-    g.rect(X(14), Y(20), 9, 3, P.teal); g.hline(X(14), X(22), Y(22), P.tealS);
-    g.rect(X(21), Y(22), 3, 5, P.teal); g.vline(X(23), Y(22), Y(26), P.tealS);
+    g.rect(X(14), Y(20), 9, 3, BRAND.red); g.hline(X(14), X(22), Y(22), BRAND.redS);
+    g.rect(X(21), Y(22), 3, 5, BRAND.red); g.vline(X(23), Y(22), Y(26), BRAND.redS);
     // capal kulit
     g.rect(X(20), Y(26), 6, 1, P.skin); g.px(X(25), Y(26), P.skinS);
     g.rect(X(19), Y(27), 8, 1, CAPAL); g.px(X(22), Y(26), CAPAL); g.px(X(26), Y(27), '#4a2a12');
@@ -249,22 +260,22 @@ function drawRider(g, ox = 0, oy = 0, pose = 'ride', f = 0, mood = 'ride', rain 
     for (const [x, y] of flap) g.px(X(x), Y(y), SAMP);
     g.px(X(f ? 7 : 8), Y(19), P.gold);
   } else {
-    g.rect(X(8), Y(20), 3, 6, P.teal); g.vline(X(10), Y(20), Y(25), P.tealS); g.rect(X(14), Y(19), 7, 3, P.teal); g.hline(X(14), X(20), Y(21), P.tealS);
+    g.rect(X(8), Y(20), 3, 6, BRAND.red); g.vline(X(10), Y(20), Y(25), BRAND.redS); g.rect(X(14), Y(19), 7, 3, BRAND.red); g.hline(X(14), X(20), Y(21), BRAND.redS);
     g.rect(X(6), Y(26), 5, 2, CAPAL); g.rect(X(7), Y(25), 3, 1, P.skin); g.rect(X(20), Y(17), 2, 4, CAPAL);
     g.rect(X(10), Y(16), 11, 5, SAMP); g.hline(X(10), X(20), Y(16), P.gold); g.hline(X(10), X(20), Y(20), SAMPS);
     for (const [x, y] of [[12, 18], [15, 18], [18, 18], [13, 19], [16, 19]]) g.px(X(x), Y(y), P.gold);
   }
   // baju Melayu (3 tona) + cekak musang & butang emas
-  g.rect(X(12), Y(8), 8, 9, P.teal);
-  g.rect(X(12), Y(9), 2, 7, P.tealH); g.vline(X(19), Y(9), Y(15), P.tealS); g.hline(X(13), X(19), Y(15), P.tealS); g.px(X(19), Y(15), MS.tealD);
-  g.rect(X(15), Y(7), 3, 2, P.teal); g.hline(X(15), X(17), Y(7), P.tealS);             // kolar cekak musang
+  g.rect(X(12), Y(8), 8, 9, BRAND.red);
+  g.rect(X(12), Y(9), 2, 7, BRAND.redH); g.vline(X(19), Y(9), Y(15), BRAND.redS); g.hline(X(13), X(19), Y(15), BRAND.redS); g.px(X(19), Y(15), BRAND.redD);
+  g.rect(X(15), Y(7), 3, 2, BRAND.red); g.hline(X(15), X(17), Y(7), BRAND.redS);             // kolar cekak musang
   g.px(X(16), Y(9), P.gold); g.px(X(16), Y(11), P.gold); g.px(X(16), Y(13), P.gold);   // butang
   if (pose === 'ride') {
-    g.rect(X(18), Y(10), 9, 3, P.teal); g.hline(X(18), X(25), Y(10), P.tealH); g.hline(X(18), X(26), Y(12), P.tealS);
+    g.rect(X(18), Y(10), 9, 3, BRAND.red); g.hline(X(18), X(25), Y(10), BRAND.redH); g.hline(X(18), X(26), Y(12), BRAND.redS);
     g.rect(X(26), Y(9), 3, 4, P.skin); g.vline(X(28), Y(9), Y(12), P.skinS);
   } else {
-    g.rect(X(18), Y(4), 3, 7, P.teal); g.vline(X(20), Y(4), Y(10), P.tealS); g.rect(X(18), Y(1), 3, 3, P.skin);
-    g.rect(X(7), Y(10), 6, 3, P.teal); g.hline(X(7), X(12), Y(12), P.tealS); g.rect(X(4), Y(10), 3, 3, P.skin);
+    g.rect(X(18), Y(4), 3, 7, BRAND.red); g.vline(X(20), Y(4), Y(10), BRAND.redS); g.rect(X(18), Y(1), 3, 3, P.skin);
+    g.rect(X(7), Y(10), 6, 3, BRAND.red); g.hline(X(7), X(12), Y(12), BRAND.redS); g.rect(X(4), Y(10), 3, 3, P.skin);
   }
   // kepala besar
   g.ell(X(17), Y(4), 4.4, 3.8, P.skin);
@@ -316,7 +327,7 @@ function drawVespa(g, f, withRider, mood = 'ride', rain = false) {
   g.ell(9, 21.8, 4.6, 1.5, P.creamH); g.px(6, 21, P.white); g.px(7, 21, P.white);
   for (let x = 4; x <= 20; x++) if (x % 2) g.px(x, 28, MS.creamD);     // dither bawah
   g.hline(15, 19, 23, MS.creamD); g.hline(15, 19, 25, MS.creamD);        // gril angin
-  g.hline(4, 20, 26, P.teal); g.hline(5, 19, 27, P.tealS);
+  g.hline(4, 20, 26, BRAND.red); g.hline(5, 19, 27, BRAND.redS);
   for (const [x, y] of [[5, 27], [8, 28], [17, 28]]) g.px(x, y, P.dirtS); // percikan lumpur
   // lantai kaki bergetah
   g.rect(19, 27, 10, 2, P.creamS); for (const x of [20, 23, 26]) g.px(x, 27, P.metalD);
@@ -334,12 +345,12 @@ function drawVespa(g, f, withRider, mood = 'ride', rain = false) {
   g.vline(31, 6, 8, P.metal); g.rect(30, 4, 3, 2, MS.metalH); g.px(32, 5, P.metalD);
   // tempat duduk berjahit
   g.rect(5, 18, 13, 2, P.seat); g.hline(6, 16, 18, P.seatH); for (let x = 6; x < 17; x += 3) g.px(x, 19, P.seatH);
-  // rak krom & peti kuih kayu
+  // rak krom & peti penghantaran merah The Baker (ikon topi chef putih)
   g.hline(0, 10, 17, P.metal); for (let x = 0; x <= 10; x += 3) g.px(x, 17, MS.metalH);
-  g.rect(0, 8, 10, 9, P.box); g.hline(0, 9, 8, MS.boxH); g.vline(0, 9, 15, MS.boxH);
-  g.vline(3, 9, 16, P.boxS); g.vline(7, 9, 16, P.boxS); g.rect(0, 15, 10, 2, P.boxS); g.hline(0, 9, 16, MS.boxD);
-  g.vline(5, 8, 16, P.ribbon); g.hline(0, 9, 12, P.ribbon); g.px(5, 12, '#ff8aa0');
-  g.px(4, 7, P.ribbon); g.px(6, 7, P.ribbon); g.px(3, 6, P.ribbon); g.px(7, 6, P.ribbon); g.px(5, 7, '#ff8aa0');
+  g.rect(0, 6, 11, 11, BRAND.red); g.hline(0, 10, 6, BRAND.redH); g.vline(0, 7, 15, BRAND.redH);
+  g.vline(10, 7, 16, BRAND.redS); g.hline(0, 10, 16, BRAND.redD); g.hline(1, 9, 7, BRAND.white);
+  const hat = ['...WW.WW..', '..WWWWWWW.', '...WWWWW..', '...W...W..', '...WWWWW..'];
+  hat.forEach((row, dy) => { for (let dx = 0; dx < row.length; dx++) if (row[dx] === 'W') g.px(dx, 9 + dy, BRAND.white); });
   if (withRider) drawRider(g, 0, 0, 'ride', f, mood, rain);
 }
 
@@ -533,7 +544,7 @@ function drawJar(g) {
   g.rect(1, 3, 11, 12, PAL.jar); g.vline(1, 4, 14, PAL.jarS); g.vline(11, 4, 14, PAL.jarS); g.hline(2, 10, 14, PAL.jarS);
   for (const [x, y, c] of [[3, 11, '#f2cf86'], [6, 12, '#f4c271'], [9, 11, '#f2cf86'], [4, 8, '#f4c271'], [7, 9, '#fbf3e4'], [5, 5, '#f2cf86'], [8, 6, '#f4c271']]) { g.rect(x, y, 2, 2, c); }
   g.vline(3, 4, 7, PAL.white);
-  g.rect(4, 6, 5, 3, PAL.ribbon); g.px(6, 7, PAL.gold);
+  g.rect(3, 6, 7, 4, BRAND.white); g.hline(3, 9, 9, '#e8d8d0'); g.rect(5, 7, 3, 1, BRAND.red); g.px(6, 8, BRAND.red);
 }
 function drawKetupat(g) {
   g.poly([[6, -0.5], [12.5, 6], [6, 12.5], [-0.5, 6]], PAL.ketG);
@@ -542,9 +553,9 @@ function drawKetupat(g) {
   g.line(7, -1, 9, -4, PAL.ketG); g.line(5, -1, 4, -4, PAL.ketG);
 }
 function drawGift(g) {
-  g.rect(0, 2, 8, 6, PAL.box); g.rect(0, 6, 8, 2, PAL.boxS);
-  g.vline(3, 2, 7, PAL.ribbon); g.vline(4, 2, 7, PAL.ribbon); g.hline(0, 7, 4, PAL.ribbon);
-  g.px(2, 1, PAL.ribbon); g.px(5, 1, PAL.ribbon); g.px(1, 0, PAL.ribbon); g.px(6, 0, PAL.ribbon);
+  g.rect(0, 2, 8, 6, BRAND.red); g.rect(0, 6, 8, 2, BRAND.redS);
+  g.vline(3, 2, 7, BRAND.white); g.vline(4, 2, 7, BRAND.white); g.hline(0, 7, 4, BRAND.white);
+  g.px(2, 1, BRAND.white); g.px(5, 1, BRAND.white); g.px(1, 0, BRAND.white); g.px(6, 0, BRAND.white);
 }
 function drawPelita(g) {
   g.rect(2, 4, 3, 17, PAL.bamboo); g.vline(4, 4, 20, PAL.bambooS);
@@ -565,7 +576,7 @@ function drawCow(g) {
 }
 function drawSign(g) {
   g.rect(9, 10, 2, 24, PAL.woodS); g.vline(9, 10, 33, PAL.wood);
-  g.rect(0, 0, 21, 12, '#21418f'); g.rect(1, 1, 19, 10, '#2f58b8');
+  g.rect(0, 0, 21, 12, BRAND.redS); g.rect(1, 1, 19, 10, BRAND.red); g.hline(1, 19, 1, BRAND.redH);
 }
 function drawAwas(g) {
   g.rect(9, 12, 2, 22, PAL.woodS);
@@ -631,7 +642,7 @@ function drawOpahHouse(g) {
 }
 function drawOven(g) {
   // ketuhar batu-bata The Baker + papan tanda
-  g.rect(3, 2, 40, 9, '#6e4a2e'); g.hline(3, 42, 2, P_GOLD()); g.hline(3, 42, 10, P_GOLD()); g.vline(3, 2, 10, P_GOLD()); g.vline(42, 2, 10, P_GOLD());
+  g.rect(3, 1, 40, 10, BRAND.white); g.hline(3, 42, 1, BRAND.red); g.hline(3, 42, 10, BRAND.red); g.vline(3, 1, 10, BRAND.red); g.vline(42, 1, 10, BRAND.red);
   g.vline(8, 11, 18, '#5a3a22'); g.vline(37, 11, 18, '#5a3a22');
   g.ell(23, 34, 18, 15, '#b5523a');
   for (let y = 22; y < 46; y += 3) for (let x = 6; x < 41; x++) g.px(x, y, '#7a3424');
@@ -643,6 +654,16 @@ function drawOven(g) {
   g.rect(1, 46, 45, 3, '#9a5a3a'); g.hline(1, 45, 46, '#c47a52');
 }
 function P_GOLD() { return PAL.gold; }
+// Papan iklan The Baker tepi jalan: bingkai merah, ruang putih untuk logo, jalur merah untuk slogan
+function drawBillboard(g) {
+  for (const x of [11, 52]) { g.rect(x, 24, 3, 20, PAL.metalD); g.vline(x, 24, 43, PAL.metal); }
+  g.hline(11, 54, 33, PAL.metalD);
+  g.rect(0, 0, 66, 25, BRAND.redS); g.rect(1, 1, 64, 23, BRAND.red); g.hline(1, 64, 1, BRAND.redH);
+  g.rect(3, 3, 60, 13, BRAND.white); g.hline(3, 62, 15, '#efe2da');
+  for (const x of [1, 64]) for (const y of [2, 22]) g.px(x, y, BRAND.redH);
+  // lampu sorot kecil di atas
+  for (const x of [18, 46]) { g.px(x, -1 + 1, PAL.metal); g.rect(x - 1, 0, 3, 1, PAL.metalD); }
+}
 function drawOpahLady(g, f) {
   const P = PAL;
   g.rect(3, 17, 9, 8, '#2f7a4a'); for (const [x, y] of [[5, 19], [9, 21], [7, 23]]) g.px(x, y, '#f2c14e');
@@ -902,6 +923,7 @@ function buildSprites() {
   S.houseK = [0, 1, 2, 3].map((v) => sprite(82, 72, (g) => { g.oy = 2; drawKutai(g, v); }));
   S.opahHouse = sprite(154, 102, (g) => { g.oy = 2; drawOpahHouse(g); });
   S.oven = sprite(48, 50, drawOven);
+  S.billboard = sprite(66, 44, drawBillboard);
   S.opah = [0, 1].map((f) => sprite(16, 27, (g) => drawOpahLady(g, f)));
   S.ayam = [0, 1].map((f) => sprite(16, 14, (g) => drawAyam(g, f)));
   S.anak = [0, 1].map((f) => sprite(9, 9, (g) => drawAnak(g, f)));
@@ -927,8 +949,8 @@ function buildSprites() {
   S.moon = m;
   // ikon untuk HTML
   const root = document.documentElement.style;
-  root.setProperty('--heart-full', `url(${heartURI('#ff4d5e', '#ffffff')})`);
-  root.setProperty('--heart-empty', `url(${heartURI('#3b3f6b', '#5a6090')})`);
+  root.setProperty('--heart-full', `url(${heartURI('#ff2a2a', '#ffffff')})`);
+  root.setProperty('--heart-empty', `url(${heartURI('#5a2a30', '#7a4048')})`);
   root.setProperty('--gift', `url(${S.gift.toDataURL()})`);
 }
 function pixCircle(c, cx, cy, r) { for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); c.fillRect(cx - w, cy + y, w * 2, 1); } }
@@ -1409,12 +1431,34 @@ function buildLevel(seed, decorOnly = false) {
     if (!decorOnly && !orang && rand() < 0.5) for (let k = 0; k < 3; k++) L.items.push({ type: 'kuih', k: ri(0, 3), x: hx + 26 + k * 12, y: GY - 12, taken: false });
     x = hx + (orang ? 54 : 102);
   }
-  if (decorOnly) { L.endX = x + 60; L.lastHouseX = L.houses[n - 1].x; addDecor(L, 0, L.endX + 400, 'ketupat'); sortLevel(L); return L; }
+  if (decorOnly) {
+    L.endX = x + 60; L.lastHouseX = L.houses[n - 1].x;
+    placeBillboards(L, [154], [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27]);
+    addDecor(L, 0, L.endX + 400, 'ketupat'); sortLevel(L); return L;
+  }
   L.forkX = x + 170; L.endX = L.forkX + 700; L.lastHouseX = L.forkX + 6000;
+  placeBillboards(L, [124], [3, 7]);
   addDecor(L, 0, L.forkX + 520, 'ketupat');
   for (const c of L.crossings) if (c.broken) L.signs.push({ x: c.x - 30 });
   sortLevel(L);
   return L;
+}
+
+// Papan iklan The Baker: di kedudukan tetap (xs) dan di tengah antara rumah i & i+1
+function placeBillboards(L, xs, afterIdx) {
+  const BW = 66;
+  const spots = xs.slice();
+  for (const i of afterIdx) {
+    const a = L.houses[i], b = L.houses[i + 1]; if (!a || !b) continue;
+    const endA = a.x + a.w + (a.open ? 52 : 8);
+    if (b.x - 16 - endA > BW + 8) spots.push(Math.round((endA + b.x - 16) / 2 - BW / 2));
+  }
+  for (let x of spots) {
+    for (const c of L.crossings) if (overlap(x - 6, x + BW + 6, c.x - 10, c.x + c.len + 10)) x = c.x + c.len + 12;
+    if (L.houses.some((h) => overlap(x, x + BW, h.x - 18, h.x + h.w + 6))) continue;
+    if (L.forkX && overlap(x, x + BW, L.forkX - 30, L.forkX + 70)) continue;
+    L.decor.push({ type: 'baker', x, fixed: true });
+  }
 }
 
 function extendLevel(L, village) {
@@ -1440,6 +1484,7 @@ function extendLevel(L, village) {
   L.lastHouseX = L.houses[TOTAL - 1].x; L.endX = L.lastHouseX + 420;
   // pokok untuk halangan dari atas
   for (const o of L.obs) if (o.role === 'drop' && o.x > L.forkX) L.decor.push({ type: village === 'lemang' ? 'pokokpetir' : 'durian', x: o.x - 16, fixed: true });
+  placeBillboards(L, [L.houses[TOTAL - 1].x - 104], [11, 17, 23]);
   addDecor(L, L.forkX + 520, L.endX + 400, village);
   for (const c of L.crossings) if (c.broken && c.x > L.forkX && !L.signs.some((s) => s.x === c.x - 30)) L.signs.push({ x: c.x - 30 });
   sortLevel(L);
@@ -1448,7 +1493,7 @@ function extendLevel(L, village) {
 function addDecor(L, from, to, village) {
   const blocked = (a, b) => L.houses.some((h) => overlap(a, b, h.x - (h.kind === 'orang' ? 10 : 18), h.x + h.w + (h.open ? 52 : h.kind === 'opah' ? 70 : 6)))
     || L.crossings.some((c) => overlap(a, b, c.x - 30, c.x + c.len + 6)) || (L.forkX && overlap(a, b, L.forkX - 20, L.forkX + 60))
-    || L.decor.some((d) => d.fixed && overlap(a, b, d.x - 4, d.x + 48)) || L.obs.some((o) => o.role === 'rhythm' && overlap(a, b, o.x - 40, o.x + o.w));
+    || L.decor.some((d) => d.fixed && overlap(a, b, d.x - 4, d.x + (d.type === 'baker' ? 72 : 48))) || L.obs.some((o) => o.role === 'rhythm' && overlap(a, b, o.x - 40, o.x + o.w));
   const types = village === 'lemang' ? ['nipah', 'nipah', 'bakau', 'bakau', 'buluh', 'pondok', 'banana'] : ['palm', 'palm', 'banana', 'bush', 'bush', 'pagar', 'jemuran', 'durianDeco'];
   const width = { palm: 34, banana: 30, bush: 26, pagar: 40, jemuran: 42, durianDeco: 40, nipah: 38, bakau: 40, buluh: 34, pondok: 42 };
   let d = from + 10;
@@ -1974,7 +2019,7 @@ function drawOpahEnt(c, h, sx, dark) {
   // ketuhar The Baker
   const ox = sx + 156, oy = ROAD_TOP - 48;
   c.drawImage(S.oven, ox, oy);
-  text(c, 'THE BAKER', ox + 24, oy + 7.5, { size: 3.8, color: '#ffd447', outline: null });
+  drawLogo(c, ox + 5.5, oy + 2.6, 35);
   const fl = Math.floor(G.anim * 12) % 2;
   c.fillStyle = fl ? '#ffd447' : '#ff7a2a'; c.fillRect(ox + 20, oy + 40 - fl, 7, 2);
   G.lights.push({ x: ox + 24, y: oy + 42, r: 34, i: 1 });
@@ -2161,6 +2206,13 @@ function drawDecor(c) {
     else if (d.type === 'banana') c.drawImage(S.banana, sx, ROAD_TOP - 45);
     else if (d.type === 'bush') c.drawImage(S.bush, sx, ROAD_TOP - 14);
     else if (d.type === 'jemuran') c.drawImage(S.jemuran, sx, ROAD_TOP - 28);
+    else if (d.type === 'baker') {
+      const by = ROAD_TOP - 45;
+      c.drawImage(S.billboard, sx, by);
+      drawLogo(c, sx + 6.5, by + 3.6, 55);
+      text(c, 'KUIH RAYA SEDAP!', sx + 34, by + 21.4, { size: 3.6, color: '#fff', outline: null });
+      if (dark > 0.02) { G.lights.push({ x: sx + 34, y: by + 12, r: 30, i: 0.9 }); c.fillStyle = 'rgba(255,240,200,0.5)'; c.fillRect(sx + 17, by + 1, 3, 2); c.fillRect(sx + 45, by + 1, 3, 2); }
+    }
     else if (d.type === 'pagar') {
       c.fillStyle = PAL.ink; c.fillRect(sx - 1, ROAD_TOP - 13, 42, 1);
       for (let x = 0; x < 40; x += 6) { c.fillStyle = PAL.ink; c.fillRect(sx + x - 1, ROAD_TOP - 13, 4, 13); c.fillStyle = '#e8dcc0'; c.fillRect(sx + x, ROAD_TOP - 12, 2, 12); }
@@ -2501,21 +2553,23 @@ function drawUIfx(c) {
     const b = G.banner, t = b.t;
     const inX = t < 0.35 ? lerp(W, 0, easeOut(t / 0.35)) : t > b.dur - 0.35 ? lerp(0, -W, easeIn((t - (b.dur - 0.35)) / 0.35)) : 0;
     const y = 120, bx = Math.round(inX);
-    c.fillStyle = 'rgba(14,18,52,0.92)'; c.fillRect(bx, y - 24, W, 48);
-    for (let x = -8; x < W + 8; x += 8) {                    // jalur amaran kuning-hitam
-      for (const yy of [y - 24, y + 21]) { c.fillStyle = '#ffd447'; c.fillRect(bx + x, yy, 4, 3); c.fillStyle = PAL.ink; c.fillRect(bx + x + 4, yy, 4, 3); }
+    c.fillStyle = 'rgba(255,246,234,0.95)'; c.fillRect(bx, y - 24, W, 48);
+    for (let x = -8; x < W + 8; x += 8) {                    // jalur merah-putih The Baker
+      for (const yy of [y - 24, y + 21]) { c.fillStyle = BRAND.red; c.fillRect(bx + x, yy, 4, 3); c.fillStyle = '#ffffff'; c.fillRect(bx + x + 4, yy, 4, 3); }
     }
-    text(c, b.mission || '', bx + W / 2, y - 13, { size: 6, color: '#ffffff' });
-    text(c, b.title, bx + W / 2, y + 1, { size: b.title.length > 10 ? 10 : 16, grad: ['#fff6b0', '#ffd447', '#ff8a1e'], shadow: '#7a2a12', ow: b.title.length > 10 ? 4 : 5 });
-    text(c, b.sub, bx + W / 2, y + 14, { size: 7, font: FONT_BODY, color: '#fff6dc', outline: null });
+    c.fillStyle = PAL.ink; c.fillRect(bx, y - 25, W, 1); c.fillRect(bx, y + 24, W, 1);
+    drawLogo(c, bx + 5, y - 19.5, 30);
+    text(c, b.mission || '', bx + W / 2, y - 13, { size: 6, color: BRAND.redS, outline: null });
+    text(c, b.title, bx + W / 2, y + 1, { size: b.title.length > 10 ? 10 : 16, grad: ['#ff7a7a', BRAND.red, BRAND.redS], shadow: BRAND.redD, ow: b.title.length > 10 ? 4 : 5 });
+    text(c, b.sub, bx + W / 2, y + 14, { size: 7, font: FONT_BODY, color: '#3a1418', outline: null });
   }
   // kiraan mula
   if (G.state === 'play' && G.countdown > 0) {
     const n = Math.ceil(G.countdown / 0.6);
     const label = n > 3 ? '' : n >= 1 ? String(n) : '';
-    if (label) text(c, label, W / 2, 150, { size: 26, grad: ['#fff6b0', '#ffd447', '#ff8a1e'], shadow: '#7a2a12', ow: 6 });
+    if (label) text(c, label, W / 2, 150, { size: 26, grad: ['#ff7a7a', BRAND.red, BRAND.redS], shadow: BRAND.redD, ow: 6 });
   }
-  if (G.state === 'play' && G.goTimer > 0) text(c, 'JOM!', W / 2, 150, { size: 22, grad: ['#d6ffb0', '#7ee07a', '#2f9e4a'], shadow: '#14502a', ow: 6 });
+  if (G.state === 'play' && G.goTimer > 0) text(c, 'JOM!', W / 2, 150, { size: 22, grad: ['#ffffff', '#ffe3e3', '#ffb3b3'], shadow: BRAND.red, ow: 6 });
   // combo
   if (G.state === 'play' && G.combo >= 3) {
     const mult = comboMult();
@@ -2588,7 +2642,7 @@ function render() {
 // ---------------- Skrin jatuh ----------------
 function drawCrashScene(c) {
   const g = c.createRadialGradient(W / 2, 150, 20, W / 2, 170, 260);
-  g.addColorStop(0, '#2b4bb0'); g.addColorStop(1, '#0e1a52');
+  g.addColorStop(0, '#d8202a'); g.addColorStop(1, '#4a0810');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   // corak
   c.fillStyle = 'rgba(255,255,255,0.05)';
@@ -2632,13 +2686,18 @@ function drawCrashScene(c) {
 }
 
 // ---------------- Helaian aset ----------------
-function drawAssetSheet(c) {
-  c.fillStyle = '#132565'; c.fillRect(0, 0, W, H);
-  c.strokeStyle = 'rgba(140,175,255,0.12)'; c.lineWidth = 0.5;
+// latar helaian aset: kertas krim bergrid merah + jalur atas berlogo The Baker
+function assetPaper(c, title) {
+  c.fillStyle = '#fff6ea'; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(227,20,31,0.13)'; c.lineWidth = 0.5;
   for (let x = 0; x < W; x += 12) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
   for (let y = 0; y < H; y += 12) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
-  text(c, 'JALAN & KAMPUNG A', W / 2, 14, { size: 7, color: '#ffd447' });
-  const cell = (x, y, label) => text(c, label, x, y, { size: 6.5, font: FONT_BODY, color: '#fff6dc', outline: null });
+  c.fillStyle = BRAND.red; c.fillRect(0, 0, W, 20); c.fillStyle = BRAND.redS; c.fillRect(0, 19, W, 1);
+  text(c, title, W / 2, 10.5, { size: 6.5, color: '#ffffff', outline: BRAND.redD });
+  return (x, y, label) => text(c, label, x, y, { size: 6.5, font: FONT_BODY, color: '#3a1418', outline: null });
+}
+function drawAssetSheet(c) {
+  const cell = assetPaper(c, 'JALAN & KAMPUNG A');
   c.drawImage(S.vespa[0], 10, 24, 66, 66); cell(44, 96, 'Busana Melayu');
   c.drawImage(S.ayam[0], 112, 48, 30, 26); for (let k = 0; k < 3; k++) c.drawImage(S.anak[k % 2], 146 + k * 14, 60, 16, 16);
   for (let x = 0; x < 30; x++) { const h = Math.max(1, Math.round(Math.sin(Math.PI * (x + 0.5) / 30) * 8)); c.fillStyle = Math.floor(x / 5) % 2 ? '#ffd23f' : '#1d1530'; c.fillRect(120 + x, 90 - h, 1, h); }
@@ -2654,12 +2713,7 @@ function drawAssetSheet(c) {
 }
 
 function drawAssetSheet2(c) {
-  c.fillStyle = '#16283a'; c.fillRect(0, 0, W, H);
-  c.strokeStyle = 'rgba(140,200,255,0.1)'; c.lineWidth = 0.5;
-  for (let x = 0; x < W; x += 12) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
-  for (let y = 0; y < H; y += 12) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
-  text(c, 'KAMPUNG B & RUMAH OPAH', W / 2, 14, { size: 6.5, color: '#ffd447' });
-  const cell = (x, y, label) => text(c, label, x, y, { size: 6.5, font: FONT_BODY, color: '#fff6dc', outline: null });
+  const cell = assetPaper(c, 'KAMPUNG B & RUMAH OPAH');
   c.drawImage(S.vespaRain[0], 10, 24, 60, 60); cell(40, 90, 'Baju Hujan & Beg Plastik');
   c.drawImage(S.houseK[0], 112, 26, 82, 72); cell(155, 104, 'Rumah Kutai (kelarai)');
   c.drawImage(S.katak[0], 8, 112, 24, 19); c.drawImage(S.katak[1], 34, 108, 24, 19); c.drawImage(S.payung[0], 64, 112, 30, 22); cell(50, 142, 'Katak & Payung Terbang');
@@ -2667,8 +2721,9 @@ function drawAssetSheet2(c) {
   c.drawImage(S.kereta[0], 4, 154, 100, 42); cell(54, 204, 'Kereta Percik Air (-2)');
   c.drawImage(S.nipah, 112, 166, 30, 41); c.drawImage(S.bakau, 144, 170, 34, 37); c.drawImage(S.sampan, 178, 196, 34, 10); cell(160, 214, 'Nipah, Bakau, Sampan');
   c.drawImage(S.pondok, 6, 214, 52, 47); cell(32, 268, 'Pondok Lemang');
-  c.drawImage(S.opahHouse, 64, 224, 110, 73); c.drawImage(S.oven, 172, 262, 36, 37); c.drawImage(S.opah[1], 104, 278, 16, 27); cell(132, 312, 'Rumah Opah & Ketuhar The Baker');
-  text(c, 'Rumah Melaka: tangga berjubin', W / 2, 330, { size: 6, font: FONT_BODY, color: '#b9c6ef', outline: null });
+  c.drawImage(S.opahHouse, 64, 224, 110, 73); c.drawImage(S.oven, 172, 262, 36, 37); drawLogo(c, 176, 264.2, 27); c.drawImage(S.opah[1], 104, 278, 16, 27); cell(132, 312, 'Rumah Opah & Ketuhar The Baker');
+  c.drawImage(S.billboard, 72, 320); drawLogo(c, 78.5, 323.6, 55); text(c, 'KUIH RAYA SEDAP!', 106, 341.4, { size: 3.6, color: '#fff', outline: null });
+  cell(W / 2, 374, 'Papan Iklan The Baker');
 }
 
 // ============================================================
@@ -3283,7 +3338,7 @@ function clearView(from, to) {
   L.items = L.items.filter((o) => o.x < from || o.x > to);
   L.crossings = L.crossings.filter((o) => o.x + o.len < from || o.x > to);
   L.signs = L.signs.filter((o) => o.x < from || o.x > to);
-  L.decor = L.decor.filter((o) => o.type === 'pelita' || o.x < from || o.x > to);
+  L.decor = L.decor.filter((o) => o.type === 'pelita' || o.type === 'baker' || o.x < from || o.x > to);
 }
 function setupFrame(name) {
   const at = (sx) => G.cam + sx;
@@ -3449,7 +3504,8 @@ function boot() {
     document.body.classList.add('frame-mode');
     setupFrame(FRAME);
     const done = () => { render(); document.body.dataset.ready = '1'; };
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(done, 50));
+    const imgs = [LOGO, ...document.images].map((im) => (im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener('load', r); im.addEventListener('error', r); })));
+    Promise.all([document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(), ...imgs]).then(() => setTimeout(done, 50));
     return;
   }
   enterMenu();

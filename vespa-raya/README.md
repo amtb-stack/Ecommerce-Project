@@ -1,10 +1,22 @@
 # Vespa Raya The Baker
 
-Permainan runner pixel art 2D dengan sentuhan arked (shading tebal, letupan, asap, serpihan, HUD logam berivet).
+Permainan runner pixel art 2D berjenama **The Baker** dengan sentuhan arked (shading tebal, letupan, asap, serpihan, HUD logam berivet).
 Penunggang berbusana Melayu (songkok, baju Melayu sedondon, samping songket, capal) membawa vespa untuk menghantar 30 kuih raya, dari siang hingga malam raya.
 Semua grafik dilukis dengan kod (tiada fail imej), muzik & bunyi disintesis dengan WebAudio.
 
 ![Contoh frame](preview/frames.png)
+
+## Jenama The Baker
+
+| Elemen | Warna / fail |
+| --- | --- |
+| Logo | `assets/thebaker-logo.png` (merah), `assets/thebaker-logo-white.png` (putih), `assets/thebaker-hat.png`, `assets/favicon.png` |
+| Merah logo | `#ff0000` |
+| Merah UI (butang, HUD, panel) | `#e3141f`, gelap `#a00c16`, sangat gelap `#5e0a12` |
+| Putih & krim tepung | `#ffffff`, `#fff6ea` |
+
+Logo muncul di menu utama, setiap panel (PDPA, Cara Main, Papan Kedudukan, Rehat, Keputusan), skrin ALAHAI OPPS, lencana Misi Selesai, sudut kiri bawah semasa bermain, sepanduk misi, papan iklan tepi jalan dan ketuhar Rumah Opah.
+Penunggang memakai baju Melayu merah The Baker dengan samping songket hitam-emas, dan membawa peti penghantaran merah berikon topi chef.
 
 ## Cara jalankan
 
@@ -134,6 +146,7 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | Kampung selepas simpang & Rumah Opah | `extendLevel`, `makeStop` |
 | Peranan & jenis halangan | `fillHazards`, `ROLE_TYPE`, `ROLE_DIM`, `RHYTHM_PERIOD` |
 | Tingkah laku halangan | `updateObstacles`, `stealKuih`, `updateChasers` |
+| Warna jenama & logo dalam permainan | `BRAND`, `drawLogo`, `drawBillboard`, `placeBillboards` (`game.js`); `:root` (`style.css`) |
 | Pakaian penunggang (termasuk baju hujan) | `drawRider` |
 | Rumah kampung / Kutai / Rumah Opah | `drawHouse`, `drawKutai`, `drawOpahHouse`, `drawOven` |
 | Latar hujan & paya | `drawRiverBack`, `drawRain`, `rainK` |
