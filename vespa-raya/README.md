@@ -36,19 +36,19 @@ npx serve vespa-raya
 
 ## Laluan
 
-1. **Hantaran 1–10, jalan bersama** (siang): lubang, batu, bonggol, ayam & anak ayam melintas, angsa pengejar, jambatan patah, duit raya, satu rumah terbuka.
+1. **Hantaran 1–10, jalan bersama** (siang): lubang, batu, bonggol, tong & tempurung bergolek, tayar golek dari belakang, jambatan patah, duit raya, satu rumah terbuka.
 2. **SIMPANG**: pemain ada **5 saat** untuk pilih Kampung A (atas) atau Kampung B (bawah). Halangan tidak didedahkan. Kalau tiada pilihan, jalan dipilih rawak.
 3. **Hantaran 11–29 dalam kampung pilihan.** Kedua-dua kampung guna **benih rawak yang sama** untuk susunan halangan, jadi bilangan, jarak dan masa reaksi sama. Hanya "kulit" halangan berbeza.
 4. **Hantaran 30, Rumah Opah**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**. Tekan HANTAR 3x untuk bonus.
 
 | Peranan halangan | Kampung A: Kampung Ketupat (cerah, sawah) | Kampung B: Kampung Lemang (hujan lebat, jalan berbukit, hutan buluh) |
 | --- | --- | --- |
-| Lompat pendek | Mercun di jalan | Katak melompat |
-| Lompat panjang | Lembu tidur tengah jalan | Banjir + batang hanyut |
+| Lompat pendek | Mercun di jalan | Batang buluh tumbang |
+| Lompat panjang | Guni beras & kon jalan | Banjir + batang hanyut |
 | Jatuh dari atas | Durian runtuh | Dahan patah selepas petir |
-| Pengejar dari belakang (-2 nyawa) | Motor besar | Kereta lama percik air |
-| Ikut rentak | Budak main meriam buluh | Petir menyambar lopak |
-| Curi markah (tak hilang nyawa) | Kera curi kuih | Payung makcik terbang |
+| Pengejar dari belakang (-2 nyawa) | Motor besar terlepas (tiada penunggang) | Kereta lama percik air |
+| Ikut rentak | Meriam buluh | Petir menyambar lopak |
+| Curi markah (tak hilang nyawa) | Wau putus tali sambar kuih | Payung makcik terbang |
 | Rumah | Rumah kampung tebar layar | Rumah Kutai: tiang tinggi, dinding kelarai, atap limas nipah |
 
 Di Kampung B penunggang tidak memakai baju hujan: baju Melayunya basah lencun dengan air menitik. Hujan berhenti dekat Rumah Opah.

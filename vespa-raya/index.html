@@ -6,7 +6,7 @@
 <title>Vespa Raya The Baker</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Vespa Raya oleh The Baker: hantar kuih raya dengan vespa dari siang hingga malam raya.">
-<meta name="theme-color" content="#e3141f">
+<meta name="theme-color" content="#0d5c36">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +44,7 @@
       <div id="controls" class="layer" hidden>
         <img class="hud-logo" src="assets/thebaker-logo-white.png" alt="The Baker">
         <div id="jump-hint" class="jump-hint"><span class="tap-ico"></span>TEKAN SKRIN<br>= LOMPAT</div>
-        <button id="btn-deliver" class="btn btn-primary btn-deliver" type="button"><span class="gift-ico"></span>HANTAR</button>
+        <button id="btn-deliver" class="btn btn-deliver" type="button"><span class="gift-ico"></span>HANTAR</button>
       </div>
 
       <!-- 1. Menu utama -->
@@ -55,8 +55,8 @@
         </div>
         <p class="tagline">Hantar 30 balang kuih raya sebelum malam raya!</p>
         <div class="menu-bottom">
-          <button id="btn-start" class="btn btn-primary btn-xl" type="button">MULA</button>
-          <button id="btn-board" class="btn btn-white" type="button">PAPAN KEDUDUKAN</button>
+          <button id="btn-start" class="btn btn-green btn-xl" type="button">MULA</button>
+          <button id="btn-board" class="btn btn-blue" type="button">PAPAN KEDUDUKAN</button>
           <div class="menu-row">
             <button id="btn-howto" class="btn btn-ghost" type="button">CARA MAIN</button>
             <button id="btn-sound" class="btn btn-ghost" type="button" aria-label="Bunyi">BUNYI: ON</button>
@@ -86,7 +86,7 @@
           </details>
           <label class="check" for="in-agree"><input id="in-agree" type="checkbox"><span class="box"></span>Saya setuju dengan notis PDPA</label>
           <label class="check small" for="in-mkt" data-if="askMarketing"><input id="in-mkt" type="checkbox"><span class="box"></span><span>Saya mahu terima promosi <span data-cfg="organiser">The Baker</span> (pilihan)</span></label>
-          <button id="btn-continue" class="btn btn-white" type="submit" disabled>TERUSKAN</button>
+          <button id="btn-continue" class="btn btn-blue" type="submit" disabled>TERUSKAN</button>
           <button id="btn-pdpa-back" class="linkish" type="button">Kembali ke menu</button>
         </form>
       </section>
@@ -109,7 +109,7 @@
           <h2 class="panel-title">CARA MAIN</h2>
           <ul class="howto">
             <li><b>Tekan skrin</b> untuk LOMPAT. Tekan lama untuk lompat lebih tinggi.</li>
-            <li>Elak lubang, batu, bonggol, ayam melintas, angsa pengejar dan jambatan patah.</li>
+            <li>Elak lubang, batu, bonggol, tong bergolek, tayar dari belakang dan jambatan patah.</li>
             <li>Tekan <b>HANTAR</b> bila vespa dalam <b>zon kuning</b> depan rumah bertanda. Tepat di tengah = <b>SEMPURNA +50</b>.</li>
             <li>Hantar berturut-turut untuk <b>COMBO</b>. Kutip kuih (+10), balang (+50), ketupat (+1 nyawa). Orang tepi jalan juga tunggu balang!</li>
             <li>Selepas 10 hantaran ada <b>SIMPANG</b>: pilih Kampung A atau B dalam 5 saat. Apa yang menunggu? Rahsia!</li>
@@ -117,7 +117,7 @@
             <li>30 hantaran, dari siang ke malam raya. Jangan biar nyawa habis!</li>
           </ul>
           <p class="keys">Papan kekunci: Space/&uarr; = lompat, Enter/&rarr; = hantar, P = rehat</p>
-          <button id="btn-howto-close" class="btn btn-white" type="button">FAHAM!</button>
+          <button id="btn-howto-close" class="btn btn-blue" type="button">FAHAM!</button>
         </div>
       </section>
 
@@ -128,7 +128,7 @@
           <h2 class="panel-title">PAPAN KEDUDUKAN</h2>
           <p id="board-src" class="board-src">Peranti ini</p>
           <ol id="board-list" class="board"></ol>
-          <button id="btn-board-close" class="btn btn-white" type="button">TUTUP</button>
+          <button id="btn-board-close" class="btn btn-blue" type="button">TUTUP</button>
         </div>
       </section>
 
@@ -137,22 +137,22 @@
         <div class="panel narrow">
           <img class="panel-logo" src="assets/thebaker-logo.png" alt="The Baker">
           <h2 class="panel-title">REHAT</h2>
-          <button id="btn-resume" class="btn btn-primary" type="button">SAMBUNG</button>
+          <button id="btn-resume" class="btn btn-green" type="button">SAMBUNG</button>
           <button id="btn-sound2" class="btn btn-ghost" type="button">BUNYI: ON</button>
-          <button id="btn-quit" class="btn btn-white" type="button">MENU</button>
+          <button id="btn-quit" class="btn btn-blue" type="button">MENU</button>
         </div>
       </section>
 
       <!-- 8. Skrin jatuh (gagal) -->
       <section id="scr-crash" class="screen" hidden>
-        <button id="btn-crash-x" class="btn btn-primary btn-x" type="button" aria-label="Tutup">X</button>
+        <button id="btn-crash-x" class="btn btn-blue btn-x" type="button" aria-label="Tutup">X</button>
         <p class="mission fail">MISI GAGAL</p>
         <div class="crash-title"><span>ALAHAI!</span><span>OPPS!</span></div>
         <p id="crash-sub" class="crash-sub">Kuih raya bersepah...</p>
         <div class="brand-card crash-brand"><img src="assets/thebaker-logo.png" alt="The Baker"></div>
         <div class="crash-btns">
-          <button id="btn-retry" class="btn btn-primary" type="button">CUBA LAGI</button>
-          <button id="btn-crash-menu" class="btn btn-white" type="button">MENU</button>
+          <button id="btn-retry" class="btn btn-green" type="button">CUBA LAGI</button>
+          <button id="btn-crash-menu" class="btn btn-blue" type="button">MENU</button>
         </div>
       </section>
 
@@ -187,8 +187,8 @@
           </div>
         </div>
         <div class="result-btns">
-          <button id="btn-share" class="btn btn-white" type="button">KONGSI</button>
-          <button id="btn-again" class="btn btn-primary" type="button">MAIN SEMULA</button>
+          <button id="btn-share" class="btn btn-blue" type="button">KONGSI</button>
+          <button id="btn-again" class="btn btn-green" type="button">MAIN SEMULA</button>
         </div>
         <button id="btn-result-menu" class="linkish" type="button">Menu utama</button>
       </section>
