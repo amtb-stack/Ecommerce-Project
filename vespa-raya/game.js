@@ -84,7 +84,7 @@ const HURT_LEMANG = { lubang: 'PLOK! LOPAK LUMPUR!', batu: 'ADUH! BATU BERLUMUT!
 const HURT_TEXT = {
   bonggol: 'BUK! BONGGOL!', tong: 'KELENTANG! TONG GOLEK!', mercun: 'POM! MERCUN!', guni: 'GEDEBUK! GUNI BERAS!', durian: 'ALAMAK, DURIAN!',
   meriam: 'DUMM! MERIAM BULUH!', motor: 'DUM! MOTOR TERLEPAS! -2', batang: 'TUK! BATANG BULUH!', banjir: 'BASAH KUYUP!',
-  dahan: 'PRAK! DAHAN PATAH!', petir: 'ZZZT! KENA RENJATAN!', kereta: 'SPLASH! BASAH KUYUP! -2',
+  dahan: 'PRAK! DAHAN PATAH!', petir: 'ZZZT! KENA RENJATAN!', kayu: 'DUM! KAYU GOLEK! -2',
   lubang: 'ALAMAK! LUBANG!', batu: 'ADUH! BATU!', tahi: 'EEE! SELUT!',
   tayar: 'BOING! TAYAR GOLEK!', kelapa: 'BUK! KELAPA!', parit: 'PLUP! MASUK PARIT!',
 };
@@ -751,14 +751,17 @@ function drawPayung(g, f) {
   if (!f) { for (let x = 1; x < 17; x++) { const h = Math.round(4 - Math.abs(x - 9) * 0.45); g.vline(x, 4 - h, 5, C[Math.floor(x / 4) % 2]); } g.hline(1, 16, 5, '#9e2333'); g.vline(9, 5, 11, '#5a3a22'); g.px(10, 11, '#5a3a22'); }
   else { for (let y = 1; y < 12; y++) { const w = Math.round(4 - Math.abs(y - 6) * 0.6); g.hline(9 - w, 9, y, C[Math.floor(y / 3) % 2]); } g.vline(9, 1, 11, '#9e2333'); g.hline(9, 15, 6, '#5a3a22'); g.px(15, 7, '#5a3a22'); }
 }
-function drawKereta(g, f) {
-  const B = '#7fb2d6', BS = '#5a8ab0', WH = '#eef2f8', CH = '#c7ccd6';
-  const wheel = (cx) => { g.circ(cx, 24, 4.6, PAL.tyre); g.circ(cx, 24, 2.2, CH); g.px(cx + (f ? 1 : -1), 23, '#5d6372'); };
-  g.rect(2, 13, 68, 9, B); g.hline(2, 69, 13, '#a8d0ec'); g.hline(2, 69, 21, BS);
-  g.poly([[16, 13], [22, 4], [48, 4], [56, 13]], WH); g.rect(23, 5, 11, 7, '#6a8aa8'); g.rect(36, 5, 11, 7, '#6a8aa8'); g.px(24, 6, '#c9e4f8'); g.px(37, 6, '#c9e4f8');
-  g.rect(66, 15, 4, 3, '#fff2a8'); g.rect(0, 15, 3, 3, '#e33a3a');
-  g.hline(0, 70, 22, CH); g.hline(0, 70, 23, '#8d95a3');
-  wheel(15); wheel(56);
+function drawKayu(g, f) {                                   // batang kayu balak bergolek (kulit kayu berputar ikut f)
+  const B = ['#6e4526', '#7d5230', '#5c381e', '#875a36'], top = (x) => 5 + Math.round((x - 12) * -0.04), R = 12;
+  for (let x = 12; x < 60; x++) for (let y = -R; y <= R; y++) {
+    const e = x > 56 ? (x - 56) * 1.6 : 0; if (Math.abs(y) > R - e) continue;
+    const a = Math.asin(clamp(y / R, -1, 1)), u = Math.floor((a + Math.PI / 2) * 5.2 + f * 1.3), kn = ((x * 3 + u * 17) % 41) < 3;
+    let col = B[((u % 4) + 4) % 4]; if (kn) col = '#3f2412'; else if (y < -R + 3) col = '#a8754a'; else if (y > R - 4) col = '#432813';
+    if (((u + 40) % 16 === 3) && x > 22 && x < 46) col = x % 3 ? '#4f8a3a' : '#7cc454';                 // lumut berputar
+    g.px(x, top(x) + R + y, col);
+  }
+  g.ell(12, 17, 8, 12, '#4a2c16'); g.ell(12, 17, 7, 11, '#e2b87a'); g.ell(12, 17, 5.4, 8.6, '#c8955a'); g.ell(12, 17, 4.4, 7.2, '#e2b87a'); g.ell(12, 17, 2.8, 4.6, '#c8955a'); g.ell(12, 17, 1.6, 2.6, '#8a5a30');
+  const q = f * Math.PI / 2; g.line(12, 17, 12 + Math.cos(q) * 5.6, 17 + Math.sin(q) * 9.4, '#8a5a30'); g.line(12, 17, 12 + Math.cos(q + 2.4) * 4.6, 17 + Math.sin(q + 2.4) * 7.6, '#a8754a');
 }
 function drawNipah(g) {
   for (let i = 0; i < 9; i++) {
@@ -975,7 +978,7 @@ function buildSprites() {
   S.batang = sprite(16, 11, drawBatang);
   S.dahan = sprite(28, 12, drawDahan);
   S.payung = [0, 1].map((f) => sprite(19, 14, (g) => drawPayung(g, f)));
-  S.kereta = [0, 1].map((f) => sprite(73, 31, (g) => drawKereta(g, f)));
+  S.kayu = [0, 1, 2, 3].map((f) => sprite(64, 32, (g) => drawKayu(g, f)));
   S.nipah = sprite(42, 58, drawNipah);
   S.bakau = sprite(42, 46, drawBakau);
   S.pondok = sprite(42, 38, drawPondok);
@@ -1003,8 +1006,8 @@ function heartURI(fill, shine) {
 // ============================================================
 // Audio — gamelan Melayu & zapin raya (gubahan asal, disintesis WebAudio)
 //   menu   : gamelan Melayu (saron, keromong, gambang, kenong, gong agung, gendang ibu/anak)
-//   Kg. Ketupat : cha-cha raya, G major (biola, akordion, bass petik, guiro, konga, tamborin, kompang, gong)
-//   Kg. Lemang  : inang raya, D major (seruling, biola, akordion, gendang ibu/anak, rebana, kompang, gong)
+//   Kg. Ketupat : joget raya, G major (biola, akordion, seruling, gambus bas, gendang, rebana, kompang, gong)
+//   Kg. Lemang  : joget kompang, D major (kompang 3 lapis + solo, seruling, akordion, biola, gendang, gong)
 //   tegang : versi dramatik bila nyawa tinggal satu
 //   pening : lagu "pening-pening" untuk skrin ALAHAI OPPS
 // ============================================================
@@ -1030,10 +1033,10 @@ const PENTA = []; for (let o = 3; o <= 7; o++) for (const n of [2, 4, 6, 9, 11])
 const pentaIdx = (m) => { let best = 0; for (let i = 0; i < PENTA.length; i++) if (Math.abs(PENTA[i] - m) < Math.abs(PENTA[best] - m)) best = i; return best; };
 const GENDANG_IBU = 'D..T.DT.', GENDANG_ANAK = '.t.t..t.';
 // Kompang raya: induk (P), anak (p), peningkah (K)
-const KOMPANG_A = 'P.pK.pP.pK.p', KOMPANG_B = 'P.pKP.pKP.pK', KOMPANG_16 = 'P.pK.pP.pK.pP.KK';
+const KOMPANG_A = 'P.pK.pP.pK.p', KOMPANG_B = 'P.pKP.pKP.pK';
 // ---- Lagu raya klasik (gubahan asal) ----
 // Ciri lagu raya 1950-90an: tonaliti major, biola + akordion + orkestra kecil, rebana & gong,
-// rentak joget/inang dan rentak Latin seperti cha-cha (cth. "Selamat Hari Raya", 1955).
+// dengan rentak joget dan pukulan kompang.
 function chord(name) { const m = name.match(/^([A-G][#b]?)(m?)(7?)$/); return { root: MIDI(m[1] + '3'), iv: m[2] ? [0, 3, 7] : m[3] ? [0, 4, 7, 10] : [0, 4, 7] }; }
 function harm(m, scale, steps) {
   // naik/turun `steps` darjah dalam skala (cth. 2 = harmoni ketiga)
@@ -1043,53 +1046,52 @@ function harm(m, scale, steps) {
   const rel = (k) => (pcs[k] - pcs[0] + 12) % 12;
   return m - rel(i) + rel(jj) + 12 * oct;
 }
-// Kampung Ketupat: rentak cha-cha raya, G major
-const SONG_CHACHA = seqToSong([
-  [['D5', 2], ['B4', 2], ['D5', 2], ['E5', 2], ['D5', 4], ['B4', 2], ['G4', 2]],
-  [['A4', 2], ['B4', 2], ['C5', 2], ['B4', 2], ['A4', 6], ['-', 2]],
-  [['C5', 2], ['A4', 2], ['C5', 2], ['D5', 2], ['C5', 4], ['A4', 2], ['F#4', 2]],
-  [['G4', 2], ['A4', 2], ['B4', 2], ['A4', 2], ['G4', 6], ['-', 2]],
-  [['B4', 2], ['C5', 2], ['D5', 2], ['G5', 4], ['F#5', 2], ['E5', 2], ['D5', 2]],
-  [['E5', 2], ['C5', 2], ['E5', 2], ['G5', 2], ['F#5', 4], ['E5', 2], ['D5', 2]],
-  [['C5', 2], ['B4', 2], ['A4', 2], ['B4', 2], ['C5', 2], ['E5', 2], ['D5', 2], ['C5', 2]],
-  [['A4', 2], ['B4', 2], ['C5', 2], ['A4', 2], ['D5', 6], ['-', 2]],
-  [['G5', 3], ['F#5', 1], ['E5', 2], ['D5', 2], ['E5', 2], ['D5', 2], ['B4', 4]],
-  [['C5', 3], ['B4', 1], ['A4', 2], ['G4', 2], ['A4', 2], ['B4', 2], ['C5', 4]],
-  [['D5', 3], ['C5', 1], ['B4', 2], ['A4', 2], ['B4', 2], ['C5', 2], ['D5', 2], ['E5', 2]],
-  [['F#5', 2], ['E5', 2], ['D5', 2], ['C5', 2], ['D5', 6], ['-', 2]],
-  [['B4', 2], ['D5', 2], ['G5', 2], ['D5', 2], ['E5', 2], ['C5', 2], ['A4', 4]],
-  [['A4', 2], ['C5', 2], ['F#5', 2], ['E5', 2], ['D5', 2], ['C5', 2], ['B4', 4]],
-  [['C5', 2], ['E5', 2], ['D5', 2], ['B4', 2], ['A4', 2], ['B4', 2], ['F#4', 2], ['A4', 2]],
-  [['G4', 10], ['-', 6]],
-]);
-SONG_CHACHA.chords = ['G', 'D7', 'D7', 'G', 'G', 'C', 'Am', 'D7', 'Em', 'C', 'G', 'D7', 'G', 'D', 'D7', 'G'].map(chord);
-const CHA_SCALE = [67, 69, 71, 72, 74, 76, 78];
-const CHA_BPM = [0, 120, 126, 130, 134];
-const CHA_CONGA = 'm...s...m...O.O.', CHA_GUIRO = 'L...s.s.L...s.s.', CHA_COMP = '..x...x...x.x.x.', CHA_TAMB = '..t...t...t...t.';
-// Kampung Lemang: rentak inang raya, D major, seruling di hadapan
-const SONG_INANG = seqToSong([
-  [['A4', 4], ['F#4', 2], ['A4', 2], ['B4', 2], ['A4', 2], ['F#4', 4]],
-  [['E4', 2], ['F#4', 2], ['A4', 2], ['B4', 2], ['A4', 8]],
-  [['D5', 4], ['B4', 2], ['D5', 2], ['E5', 2], ['D5', 2], ['B4', 4]],
-  [['A4', 2], ['B4', 2], ['A4', 2], ['F#4', 2], ['E4', 8]],
-  [['F#4', 2], ['A4', 2], ['B4', 2], ['D5', 2], ['E5', 4], ['F#5', 2], ['E5', 2]],
-  [['D5', 2], ['B4', 2], ['A4', 2], ['B4', 2], ['D5', 8]],
-  [['B4', 2], ['A4', 2], ['F#4', 2], ['E4', 2], ['F#4', 2], ['A4', 2], ['B4', 2], ['A4', 2]],
-  [['F#4', 2], ['E4', 2], ['D4', 12]],
-  [['D5', 2], ['E5', 2], ['F#5', 4], ['E5', 2], ['D5', 2], ['B4', 4]],
-  [['A4', 2], ['B4', 2], ['D5', 4], ['B4', 2], ['A4', 2], ['F#4', 4]],
-  [['G4', 2], ['A4', 2], ['B4', 4], ['A4', 2], ['G4', 2], ['E4', 4]],
-  [['F#4', 2], ['G4', 2], ['A4', 12]],
-  [['B4', 2], ['D5', 2], ['E5', 4], ['D5', 2], ['B4', 2], ['A4', 4]],
-  [['F#4', 2], ['A4', 2], ['B4', 4], ['A4', 2], ['F#4', 2], ['E4', 4]],
-  [['G4', 2], ['F#4', 2], ['E4', 2], ['F#4', 2], ['A4', 4], ['C#5', 2], ['E5', 2]],
-  [['D5', 12], ['-', 4]],
-]);
-SONG_INANG.chords = ['D', 'A', 'G', 'A', 'D', 'G', 'Bm', 'D', 'D', 'Bm', 'Em', 'A7', 'G', 'D', 'A7', 'D'].map(chord);
-const INANG_SCALE = [62, 64, 66, 67, 69, 71, 73];
-const INANG_BPM = [0, 104, 110, 114, 118];
-const GENDANG_INANG = 'D...T.D.T.t.D.T.', GENDANG_INANG_ANAK = '.t.t...t.t.t...t', REBANA_I = '..t...t...t...t.', INANG_STAB = '..x...x...x...x.';
-const HEART = 'B..B......B..B..';
+// Rentak joget: 12 langkah sebar (4 ketukan x 3), melodi berayun tiga lawan bas dua
+// Kampung Ketupat: joget raya, G major, biola & akordion di hadapan
+const SONG_JOGET = seqToSong([
+  [['D5', 2], ['E5', 1], ['D5', 2], ['B4', 1], ['G4', 2], ['A4', 1], ['B4', 3]],
+  [['C5', 2], ['B4', 1], ['A4', 2], ['B4', 1], ['C5', 3], ['A4', 3]],
+  [['A4', 2], ['B4', 1], ['C5', 2], ['D5', 1], ['E5', 2], ['D5', 1], ['C5', 3]],
+  [['B4', 2], ['C5', 1], ['B4', 2], ['A4', 1], ['G4', 4], ['-', 2]],
+  [['D5', 2], ['E5', 1], ['D5', 2], ['B4', 1], ['G4', 2], ['A4', 1], ['B4', 3]],
+  [['E5', 2], ['F#5', 1], ['G5', 2], ['E5', 1], ['C5', 3], ['E5', 3]],
+  [['D5', 2], ['C5', 1], ['B4', 2], ['A4', 1], ['F#4', 2], ['A4', 1], ['C5', 3]],
+  [['B4', 2], ['A4', 1], ['G4', 5], ['-', 4]],
+  [['G5', 3], ['F#5', 1], ['E5', 2], ['B4', 3], ['E5', 3]],
+  [['E5', 3], ['D5', 1], ['C5', 2], ['G4', 3], ['C5', 3]],
+  [['D5', 1], ['E5', 1], ['D5', 1], ['B4', 3], ['D5', 3], ['G5', 3]],
+  [['F#5', 2], ['E5', 1], ['D5', 2], ['C5', 1], ['A4', 4], ['-', 2]],
+  [['G5', 3], ['F#5', 1], ['E5', 2], ['B4', 3], ['E5', 3]],
+  [['E5', 2], ['G5', 1], ['E5', 2], ['D5', 1], ['C5', 3], ['E5', 3]],
+  [['D5', 2], ['E5', 1], ['D5', 1], ['C5', 1], ['A4', 1], ['F#4', 2], ['A4', 1], ['C5', 3]],
+  [['G4', 2], ['B4', 1], ['D5', 3], ['G5', 4], ['-', 2]],
+], null, 12);
+SONG_JOGET.chords = ['G', 'D7', 'D7', 'G', 'G', 'C', 'D7', 'G', 'Em', 'C', 'G', 'D7', 'Em', 'C', 'D7', 'G'].map(chord);
+const JOGET_SCALE = [67, 69, 71, 72, 74, 76, 78];
+const JOGET_BPM = [0, 116, 121, 126, 131];
+// Kampung Lemang: joget kompang, D major; kompang memimpin dan ada solo pada bar 8 & 16
+const SONG_KOMPANG = seqToSong([
+  [['A4', 3], ['D5', 3], ['F#5', 2], ['E5', 1], ['D5', 3]],
+  [['B4', 2], ['D5', 1], ['B4', 3], ['A4', 4], ['-', 2]],
+  [['E5', 3], ['C#5', 3], ['E5', 2], ['F#5', 1], ['G5', 3]],
+  [['F#5', 2], ['E5', 1], ['D5', 3], ['D5', 4], ['-', 2]],
+  [['A4', 3], ['D5', 3], ['F#5', 2], ['E5', 1], ['D5', 3]],
+  [['B4', 2], ['C#5', 1], ['D5', 3], ['G5', 3], ['F#5', 3]],
+  [['E5', 2], ['F#5', 1], ['E5', 2], ['C#5', 1], ['A4', 2], ['B4', 1], ['C#5', 3]],
+  [['D5', 3], ['-', 9]],
+  [['F#5', 2], ['F#5', 1], ['E5', 2], ['D5', 1], ['B4', 3], ['D5', 3]],
+  [['G5', 2], ['F#5', 1], ['E5', 2], ['D5', 1], ['B4', 3], ['G4', 3]],
+  [['A4', 2], ['B4', 1], ['D5', 2], ['E5', 1], ['F#5', 3], ['A5', 3]],
+  [['G5', 2], ['F#5', 1], ['E5', 3], ['E5', 4], ['-', 2]],
+  [['F#5', 2], ['F#5', 1], ['E5', 2], ['D5', 1], ['B4', 3], ['D5', 3]],
+  [['E5', 2], ['F#5', 1], ['G5', 3], ['B5', 3], ['G5', 3]],
+  [['F#5', 2], ['E5', 1], ['C#5', 2], ['B4', 1], ['A4', 2], ['C#5', 1], ['E5', 3]],
+  [['D5', 3], ['-', 9]],
+], null, 12);
+SONG_KOMPANG.chords = ['D', 'D', 'A7', 'D', 'D', 'G', 'A7', 'D', 'Bm', 'G', 'D', 'A7', 'Bm', 'Em', 'A7', 'D'].map(chord);
+const KOMPANG_SCALE = [62, 64, 66, 67, 69, 71, 73];
+const KOMPANG_BPM = [0, 112, 117, 122, 127];
+const GENDANG_JOGET = 'D.tT.tD.DT.t', REBANA_J = '..t..t..t..t', HEART_J = 'B.B...B.B...', KOMPANG_SOLO = 'PpKPpKPKPKKK';
 
 const Sfx = {
   ctx: null, master: null, musicGain: null, muted: store.get('vrtb_muted', false),
@@ -1211,14 +1213,7 @@ const Sfx = {
     g.connect(dest || this.musicGain);
     this.noiseHit(t, 0.06, vol * 0.25, 'bandpass', f * 2, 2, dest || this.musicGain);
   },
-  guiro(t, vol, long) { const n = long ? 7 : 3; for (let i = 0; i < n; i++) this.noiseHit(t + i * 0.017, 0.015, vol * (1 - i / (n * 1.6)), 'bandpass', 3200, 2.5); },
   tamb(t, vol) { this.noiseHit(t, 0.09, vol, 'highpass', 7500); this.env('sine', 6100, t, 0.06, vol * 0.25, this.musicGain); },
-  conga(t, vol, type) {
-    const d = this.musicGain;
-    if (type === 'O') { this.env('sine', 196, t, 0.18, vol, d, { f0: 232, glide: 0.04 }); this.noiseHit(t, 0.02, vol * 0.3, 'bandpass', 1500, 1, d); }
-    else if (type === 's') { this.noiseHit(t, 0.05, vol, 'bandpass', 2600, 1.2, d); this.env('triangle', 420, t, 0.04, vol * 0.4, d); }
-    else { this.env('sine', 250, t, 0.05, vol * 0.7, d); this.noiseHit(t, 0.02, vol * 0.4, 'bandpass', 1800, 1, d); }
-  },
   accChordQ(ch, t, dur, vol) { const r = 62 + (((ch.root - 62) % 12) + 12) % 12; for (const iv of ch.iv) this.accNote(mf(r + iv - (iv > 9 ? 12 : 0)), t, dur, vol); },
 
   // ---------- kesan bunyi ----------
@@ -1242,8 +1237,9 @@ const Sfx = {
   whistle() { if (!this.ctx) return; this.env('sine', 500, this.at(), 0.6, 0.04, this.master, { f0: 1400, glide: 0.6 }); },
   miss() { if (!this.ctx) return; const t = this.at(); ['A4', 'F#4', 'Eb4'].forEach((n, i) => this.gambus(noteF(n), t + i * 0.13, 0.4, 0.15, { dest: this.master })); },
   phase() { if (!this.ctx) return; const t = this.at(); this.gong(t, 0.35, this.master); ['D5', 'Eb5', 'F#5', 'A5', 'D6'].forEach((n, i) => this.bonang(noteF(n), t + 0.05 + i * 0.07, 0.08, this.master)); },
-  horn(car) { if (!this.ctx) return; const t = this.at(); const [a, b] = car ? [330, 415] : [392, 494]; for (const [f, d] of [[a, 0], [b, 0], [a, 0.26], [b, 0.26]]) this.env('square', f, t + d, 0.2, 0.06, this.master, { attack: 0.01 }); },
-  engine(car) { if (!this.ctx) return; const t = this.at(); this.env('sawtooth', car ? 80 : 58, t, 2.6, 0.1, this.master, { attack: 0.3, fEnd: car ? 120 : 90, glide: 2.4, wob: car ? 9 : 18, wobDepth: 0.12 }); this.noiseHit(t + 1.2, 1.2, 0.08, 'lowpass', car ? 900 : 300); },
+  horn() { if (!this.ctx) return; const t = this.at(); const [a, b] = [392, 494]; for (const [f, d] of [[a, 0], [b, 0], [a, 0.26], [b, 0.26]]) this.env('square', f, t + d, 0.2, 0.06, this.master, { attack: 0.01 }); },
+  engine() { if (!this.ctx) return; const t = this.at(); this.env('sawtooth', 58, t, 2.6, 0.1, this.master, { attack: 0.3, fEnd: 90, glide: 2.4, wob: 18, wobDepth: 0.12 }); this.noiseHit(t + 1.2, 1.2, 0.08, 'lowpass', 300); },
+  gemuruh() { if (!this.ctx) return; const t = this.at(); for (let i = 0; i < 16; i++) { const v = 0.1 + Math.min(i, 11) * 0.02; this.env('sine', 52, t + i * 0.15, 0.13, v, this.master, { f0: 92, glide: 0.09 }); this.noiseHit(t + i * 0.15, 0.09, v * 0.5, 'lowpass', 420); } },
   klang() { if (!this.ctx) return; const t = this.at(); for (const [f, v] of [[310, 0.09], [523, 0.06], [811, 0.04]]) this.env('triangle', f, t, 0.5, v, this.master, { f0: f * 1.04, glide: 0.1 }); this.noiseHit(t, 0.08, 0.2, 'bandpass', 1600, 1); },
   thunder() { if (!this.ctx) return; const t = this.at(); this.noiseHit(t, 1.6, 0.3, 'lowpass', 180); this.noiseHit(t + 0.05, 0.4, 0.22, 'lowpass', 900); this.env('sine', 48, t, 1.3, 0.2, this.master, { f0: 80, glide: 1.1 }); },
   zap() { if (!this.ctx) return; const t = this.at(); this.noiseHit(t, 0.25, 0.25, 'highpass', 2500); this.env('square', 120, t, 0.25, 0.06, this.master, { wob: 40, wobDepth: 0.3 }); },
@@ -1330,50 +1326,62 @@ const Sfx = {
     if (this.track === 'menu') { this.stepMenu(this.sstep++, t); return 60 / 92 / 4; }
     if (this.track === 'dizzy') { this.stepDizzy(this.sstep++, t); return 60 / 104 / 4; }
     const st = this.sstep++;
-    return this.village === 'lemang' ? this.stepInang(st, t) : this.stepChacha(st, t);
+    return this.village === 'lemang' ? this.stepKompang(st, t) : this.stepJoget(st, t);
   },
-  stepChacha(step, t) {
-    const S0 = SONG_CHACHA, s = step % S0.len, bar = s >> 4, b = s & 15, L = this.level || 1, T = this.tense;
-    const d = 60 / (CHA_BPM[L] * (T ? 1.12 : 1)) / 4, ch = S0.chords[bar], next = S0.chords[(bar + 1) % S0.bars];
-    if (b === 0 && bar % 8 === 0) this.gong(t, 0.4);
+  // kompang tiga lapis: ibu, anak & peningkah saling mengisi
+  kompangRow(t, b, bar, vol) {
+    const k1 = KOMPANG_A[b], k2 = KOMPANG_B[(b + 1) % 12];
+    if (k1 === 'P') this.kompang(t, vol, true); else if (k1 === 'K') this.kompang(t, vol, false); else if (k1 === 'p') this.kompang(t, vol * 0.5, false);
+    if (k2 === 'K') this.kompang(t + 0.008, vol * 0.6, false); else if (k2 === 'P') this.kompang(t + 0.008, vol * 0.35, true);
+  },
+  jogetBass(t, b, bar, ch, next, d) {
+    // bar ganjil: dua-dua (0,6) + pikap; bar genap: tiga lawan empat (0,4,8), ayunan khas joget
+    const r = ch.root, f = r + 7;
+    if (bar % 2 === 0) { if (b === 0) this.gambus(mf(r), t, 0.34, d * 3, { dark: true }); else if (b === 6) this.gambus(mf(f), t, 0.3, d * 3, { dark: true }); else if (b === 9) this.gambus(mf(r + 12), t, 0.2, d * 2, { dark: true }); }
+    else { if (b === 0) this.gambus(mf(r), t, 0.34, d * 3, { dark: true }); else if (b === 4) this.gambus(mf(f), t, 0.27, d * 3, { dark: true }); else if (b === 8) this.gambus(mf(next.root), t, 0.27, d * 3, { dark: true }); }
+  },
+  jogetDrum(t, b, L) {
+    const gd = GENDANG_JOGET[b]; if (gd === 'D') this.gDung(t, 0.42); else if (gd === 'T') this.gTak(t, 0.24); else if (gd === 't') this.gTak(t, 0.1);
+    if (L >= 2 && REBANA_J[b] === 't') this.tak(t, 0.07, 3400);
+    if (L >= 2 && b % 3 === 0) this.tamb(t, b % 6 ? 0.045 : 0.025);
+  },
+  tenseLayer(t, b, ch, d) { if (HEART_J[b] === 'B') this.dok(t, 0.5); this.violin(mf(ch.root + (b % 2 ? 24 : 27 - (ch.iv[1] === 4 ? 0 : 3))), t, d * 0.8, 0.018); },
+  stepJoget(step, t) {
+    const S0 = SONG_JOGET, s = step % S0.len, bar = (s / 12) | 0, b = s % 12, L = this.level || 1, T = this.tense;
+    const d = 60 / (JOGET_BPM[L] * (T ? 1.12 : 1)) / 3, ch = S0.chords[bar], next = S0.chords[(bar + 1) % S0.bars];
+    if (b === 0 && bar % 4 === 0) this.gong(t, bar % 8 ? 0.26 : 0.42);
     const on = S0.onset[s];
     if (on) {
-      this.violin(mf(on.m), t, on.len * d * 0.95, 0.1);
-      if (L >= 2) this.accNote(mf(on.m - 12), t, on.len * d * 0.9, 0.028);
-      if (L >= 3 && !T) this.flute(mf(harm(on.m, CHA_SCALE, 2) + 12), t, on.len * d * 0.9, 0.03);
-      if (L >= 4) this.violin(mf(on.m + 12), t, on.len * d * 0.9, 0.028);
+      const second = bar >= 8;                                       // rangkap kedua: akordion ambil melodi, biola mengiring
+      if (second) { this.accNote(mf(on.m), t, on.len * d * 0.9, 0.05); this.violin(mf(harm(on.m, JOGET_SCALE, -2)), t, on.len * d * 0.95, 0.05); }
+      else { this.violin(mf(on.m), t, on.len * d * 0.95, 0.1); if (L >= 2) this.accNote(mf(on.m - 12), t, on.len * d * 0.9, 0.026); }
+      if (L >= 3 && !T) this.flute(mf(harm(on.m, JOGET_SCALE, 2) + 12), t, on.len * d * 0.9, 0.028);
+      if (L >= 4) this.violin(mf(on.m + 12), t, on.len * d * 0.9, 0.026);
     }
-    if (b === 0) this.gambus(mf(ch.root), t, 0.32, d * 3, { dark: true });
-    if (b === 8) this.gambus(mf(ch.root + 7), t, 0.26, d * 3, { dark: true });
-    if (b === 14) this.gambus(mf(next.root), t, 0.26, d * 2, { dark: true });
-    if (CHA_COMP[b] === 'x') this.accChordQ(ch, t, d * 1.1, 0.026);
-    const cg = CHA_CONGA[b]; if (cg !== '.') this.conga(t, cg === 'O' ? 0.3 : cg === 's' ? 0.26 : 0.2, cg);
-    const gu = CHA_GUIRO[b]; if (gu === 'L') this.guiro(t, 0.06, true); else if (gu === 's') this.guiro(t, 0.045, false);
-    if (L >= 2 && CHA_TAMB[b] === 't') this.tamb(t, 0.05);
-    if (L >= 2 && (bar % 8 === 7 || L >= 4)) { const kp = KOMPANG_16[b]; if (kp === 'P') this.kompang(t, 0.2, false); else if (kp === 'p') this.kompang(t, 0.1, false); else if (kp === 'K') this.kompang(t, 0.17, true); }
-    if (T) { if (HEART[b] === 'B') this.dok(t, 0.5); if (b % 2 === 0) this.violin(mf(ch.root + 24), t, d * 0.9, 0.022); }
+    this.jogetBass(t, b, bar, ch, next, d);
+    if (b === 3 || b === 9 || (b === 11 && bar % 2)) this.accChordQ(ch, t, d * 1.2, 0.024);
+    this.jogetDrum(t, b, L);
+    this.kompangRow(t, b, bar, bar % 4 === 3 ? 0.17 : L >= 3 ? 0.12 : 0.085);
+    if (T) this.tenseLayer(t, b, ch, d);
     return d;
   },
-  stepInang(step, t) {
-    const S0 = SONG_INANG, s = step % S0.len, bar = s >> 4, b = s & 15, L = this.level || 1, T = this.tense;
-    const d = 60 / (INANG_BPM[L] * (T ? 1.12 : 1)) / 4, ch = S0.chords[bar];
-    if (b === 0 && bar % 4 === 0) this.gong(t, 0.42);
-    if (b === 8 && bar % 4 === 2) this.kenong(noteF('A3'), t, 0.09);
+  stepKompang(step, t) {
+    const S0 = SONG_KOMPANG, s = step % S0.len, bar = (s / 12) | 0, b = s % 12, L = this.level || 1, T = this.tense;
+    const d = 60 / (KOMPANG_BPM[L] * (T ? 1.12 : 1)) / 3, ch = S0.chords[bar], next = S0.chords[(bar + 1) % S0.bars], solo = bar % 8 === 7;
+    if (b === 0 && bar % 4 === 0) this.gong(t, bar % 8 ? 0.28 : 0.45);
     const on = S0.onset[s];
     if (on) {
-      this.flute(mf(on.m + 12), t, on.len * d * 0.95, 0.075);
-      if (L >= 2) this.violin(mf(harm(on.m, INANG_SCALE, -2)), t, on.len * d * 0.9, 0.04);
-      if (L >= 4) this.accNote(mf(on.m), t, on.len * d * 0.9, 0.022);
+      this.flute(mf(on.m), t, on.len * d * 0.95, 0.085);
+      this.accNote(mf(on.m), t, on.len * d * 0.9, 0.024);
+      if (L >= 2) this.violin(mf(harm(on.m, KOMPANG_SCALE, -2)), t, on.len * d * 0.9, 0.04);
+      if (L >= 4) this.violin(mf(on.m + 12), t, on.len * d * 0.9, 0.024);
     }
-    if (b === 0) this.gambus(mf(ch.root), t, 0.32, d * 4, { dark: true });
-    if (b === 10) this.gambus(mf(ch.root + 7), t, 0.26, d * 3, { dark: true });
-    if (b === 0 || b === 8) this.accChordQ(ch, t, d * 7, 0.013);
-    if (L >= 3 && INANG_STAB[b] === 'x') this.accChordQ(ch, t, d, 0.016);
-    const gd = GENDANG_INANG[b]; if (gd === 'D') this.gDung(t, 0.45); else if (gd === 'T') this.gTak(t, 0.27); else if (gd === 't') this.gTak(t, 0.12);
-    if (L >= 2 && GENDANG_INANG_ANAK[b] === 't') this.gTak(t, 0.08);
-    if (L >= 2 && REBANA_I[b] === 't') this.tak(t, 0.09, 3400);
-    if (L >= 3) { const kp = KOMPANG_16[b]; if (kp === 'P') this.kompang(t, 0.16, false); else if (kp === 'K') this.kompang(t, 0.14, true); if (b % 4 === 0) this.ching(t, 0.022); }
-    if (T) { if (HEART[b] === 'B') this.dok(t, 0.5); if (b % 2 === 0) this.violin(mf(ch.root + 24), t, d * 0.9, 0.02); }
+    if (solo && b >= 3) {                                            // solo kompang beramai-ramai
+      const k = KOMPANG_SOLO[b]; this.kompang(t, k === 'p' ? 0.14 : 0.3, k === 'P'); this.kompang(t + 0.012, k === 'p' ? 0.06 : 0.16, k === 'P'); if (b % 3 === 0) this.dung(t, 0.3);
+    } else { this.jogetBass(t, b, bar, ch, next, d); this.kompangRow(t, b, bar, 0.2); if (b === 3 || b === 9) this.accChordQ(ch, t, d * 1.2, 0.02); }
+    this.jogetDrum(t, b, L);
+    if (L >= 3 && b % 3 === 0) this.ching(t, 0.02);
+    if (T) this.tenseLayer(t, b, ch, d);
     return d;
   },
   stepMenu(step, t) {
@@ -1439,7 +1447,7 @@ function speedAtIdx(i) { return lerp(SPEED_MIN, SPEED_MAX, i / (TOTAL - 1)); }
 const SHARED_STOPS = 10;
 const ROLE_TYPE = {
   ketupat: { tap: 'mercun', hold: 'guni', drop: 'durian', rhythm: 'meriam', steal: 'wau', chaser: 'motor' },
-  lemang: { tap: 'batang', hold: 'banjir', drop: 'dahan', rhythm: 'petir', steal: 'payung', chaser: 'kereta' },
+  lemang: { tap: 'batang', hold: 'banjir', drop: 'dahan', rhythm: 'petir', steal: 'payung', chaser: 'kayu' },
 };
 const ROLE_DIM = { bonggol: [18, 5], tong: [34, 9], batu: [15, 11], tap: [14, 8], hold: [32, 12], drop: [16, 10], rhythm: [26, 10], steal: [14, 12] };
 const RHYTHM_PERIOD = 1.5, RHYTHM_ON = 0.4;
@@ -1775,21 +1783,21 @@ function stealKuih(o) {
 function updateChasers(dt) {
   const L = G.level, p = G.player;
   while (G.chaserIdx < L.chasers.length && L.chasers[G.chaserIdx].x <= G.cam) {
-    if (!G.chaser) { const tp = L.chasers[G.chaserIdx].type; G.chaser = { type: tp, x: -74, warn: 1.15, hit: false, passed: false, hitT: 0, ex: 0, honk2: false }; Sfx.horn(tp === 'kereta'); Sfx.engine(tp === 'kereta'); }
+    if (!G.chaser) { const tp = L.chasers[G.chaserIdx].type; G.chaser = { type: tp, x: -74, warn: 1.15, hit: false, passed: false, hitT: 0, ex: 0, honk2: false }; if (tp === 'motor') { Sfx.horn(); Sfx.engine(); } else { Sfx.krak(); Sfx.gemuruh(); } }
     G.chaserIdx++;
   }
   const m = G.chaser; if (!m) return;
   if (m.warn > 0) { m.warn -= dt; return; }
   m.x += 150 * dt; if (m.hitT > 0) m.hitT += dt;
-  if (!m.honk2 && m.x > -12) { m.honk2 = true; Sfx.horn(m.type === 'kereta'); }
+  if (!m.honk2 && m.x > -12) { m.honk2 = true; if (m.type === 'motor') Sfx.horn(); else Sfx.golek(); }
   m.ex -= dt;
   if (m.ex <= 0) {
     m.ex = 0.07;
     if (m.type === 'motor') fx('puff', m.x + 1, GY - 7, { col: 'dark', dur: 0.4, vx: -50, vy: -12, sc: 0.35, world: false });
-    else for (let k = 0; k < 3; k++) G.particles.push({ x: m.x + 10 + rr(0, 46), y: GY - 6, vx: rr(-30, 50), vy: -rr(50, 120), g: 380, life: 0.5, max: 0.5, color: pick(['#bfe6ff', '#ffffff', '#7fb8d8']), size: 2, world: false });
+    else for (let k = 0; k < 2; k++) G.particles.push({ x: m.x + 6 + rr(0, 40), y: GY - 3, vx: rr(-60, 10), vy: -rr(40, 100), g: 380, life: 0.5, max: 0.5, color: pick(['#8a5a34', '#6b4226', '#5a9a40', '#b9ccd6']), size: 2, world: false });
   }
   if (!m.hit && p.inv <= 0 && p.splashT <= 0 && overlap(m.x + 6, m.x + 56, PX + 13, PX + 30) && p.y > GY - 14) { m.hit = true; m.hitT = 0.01; hurt(m.type, null, false, 2); }
-  if (!m.hit && !m.passed && m.x + 6 > PX + 30) { m.passed = true; G.score += 50; popup(m.type === 'motor' ? 'ELAK MOTOR! +50' : 'TAK BASAH! +50', PX + 56, GY - 56, '#8cff6a', 6); }
+  if (!m.hit && !m.passed && m.x + 6 > PX + 30) { m.passed = true; G.score += 50; popup(m.type === 'motor' ? 'ELAK MOTOR! +50' : 'ELAK KAYU! +50', PX + 56, GY - 56, '#8cff6a', 6); }
   if (m.x > W + 90) G.chaser = null;
 }
 
@@ -2115,10 +2123,10 @@ function drawChaser(c) {
     c.drawImage(S.chopper[Math.floor(G.anim * 14) % 2], Math.round(m.x), y + (Math.floor(G.anim * 20) % 2));
     if (dark) G.lights.push({ x: m.x + 52, y: GY - 24, r: 30, i: 1, cone: true });
   } else {
-    c.drawImage(S.kereta[Math.floor(G.anim * 14) % 2], Math.round(m.x - 8), ROAD_TOP - 20);
-    const wx = Math.round(m.x + 6);
-    for (let k = 0; k < 50; k++) { const tt = k / 49, hh = Math.sin(tt * Math.PI) * 14 * (0.85 + 0.15 * Math.sin(G.anim * 30 + k)); c.fillStyle = k % 3 ? '#9fd8f5' : '#ffffff'; c.fillRect(wx + k, Math.round(GY - hh), 1, Math.max(1, Math.round(hh * 0.45))); }
-    if (dark) G.lights.push({ x: m.x + 62, y: ROAD_TOP - 6, r: 30, i: 1, cone: true });
+    const bump = Math.floor(G.anim * 9) % 4 === 0 ? 2 : 0;
+    c.fillStyle = `rgba(20,10,30,${bump ? 0.2 : 0.32})`; c.fillRect(Math.round(m.x) + 6, GY - 1, 52, 3);
+    c.drawImage(S.kayu[Math.floor(G.anim * 12) % 4], Math.round(m.x), GY - 30 - bump);
+    if (dark) G.lights.push({ x: m.x + 32, y: GY - 16, r: 34, i: 0.7 });
   }
 }
 function drawForkSigns(c, dark) {
@@ -2690,13 +2698,13 @@ function drawUIfx(c) {
     text(c, '!', 9.5, GY - 29.5, { size: 8, color: '#fff', outline: null });
     text(c, 'TAYAR!', 36, GY - 42, { size: 5, color: '#ffd447' });
   }
-  // amaran pengejar dari belakang (motor / kereta) — lebih terang supaya adil waktu hujan
+  // amaran pengejar dari belakang (motor / kayu golek) — lebih terang supaya adil waktu hujan
   const mt = G.chaser;
   if (mt && mt.warn > 0 && Math.floor(mt.warn * 8) % 2 === 0) {
     c.fillStyle = PAL.ink; pixCircle(c, 11, GY - 34, 9); c.fillStyle = '#ff8a1e'; pixCircle(c, 11, GY - 34, 8);
     text(c, '!', 11.5, GY - 33.5, { size: 9, color: '#fff', outline: null });
-    text(c, mt.type === 'motor' ? 'VROOM!' : 'HON! HON!', 50, GY - 50, { size: 6, color: '#ffd447' });
-    text(c, mt.type === 'motor' ? 'MOTOR TERLEPAS -2' : 'KERETA PERCIK AIR -2', 66, GY - 40, { size: 4, color: '#ff9a9a' });
+    text(c, mt.type === 'motor' ? 'VROOM!' : 'KAYU GOLEK!', 50, GY - 50, { size: 6, color: '#ffd447' });
+    text(c, mt.type === 'motor' ? 'MOTOR TERLEPAS -2' : 'LOMPAT! -2 NYAWA', 66, GY - 40, { size: 4, color: '#ff9a9a' });
   }
   // sepanduk fasa
   if (G.banner) {
@@ -2873,7 +2881,7 @@ function drawAssetSheet2(c) {
   c.drawImage(S.houseK[0], 112, 26, 82, 72); cell(155, 104, 'Rumah Kutai (kelarai)');
   c.drawImage(S.batang, 12, 108, 36, 25); c.drawImage(S.payung[0], 64, 112, 30, 22); cell(50, 142, 'Batang Buluh & Payung');
   c.drawImage(S.treeFall, 108, 104, 26, 48); c.drawImage(S.dahan, 140, 132, 40, 17); cell(150, 160, 'Petir & Dahan Patah');
-  c.drawImage(S.kereta[0], 4, 154, 100, 42); cell(54, 204, 'Kereta Percik Air (-2)');
+  c.drawImage(S.kayu[0], 12, 152, 86, 43); cell(54, 204, 'Kayu Golek (-2)');
   c.drawImage(S.nipah, 112, 166, 30, 41); c.drawImage(S.bakau, 144, 170, 34, 37); c.drawImage(S.sampan, 178, 196, 34, 10); cell(160, 214, 'Nipah, Bakau, Sampan');
   c.drawImage(S.pondok, 6, 214, 52, 47); cell(32, 268, 'Pondok Lemang');
   c.drawImage(S.opahHouse, 64, 224, 110, 73); c.drawImage(S.oven, 172, 262, 36, 37); drawLogo(c, 176, 264.2, 27); c.drawImage(S.opah[1], 104, 278, 16, 27); cell(132, 312, 'Rumah Opah & Ketuhar The Baker');
@@ -2994,14 +3002,15 @@ function hurt(kind, o, force, dmg = 1) {
   if (o) o.hit = true;
   G.lives = Math.max(0, G.lives - dmg); G.combo = 0; p.inv = 1.7; G.shake = 0.35; G.flash = 0.22;
   Sfx.hit(); vibrate(90);
-  if (kind === 'guni') Sfx.thud(); else if (kind === 'mercun') Sfx.pom(); else if (kind === 'batang') Sfx.tuk(); else if (kind === 'banjir' || kind === 'kereta') Sfx.splash(); else if (kind === 'petir') Sfx.zap(); else if (kind === 'tong') Sfx.klang(); else if (kind === 'tayar') Sfx.golek();
+  if (kind === 'guni') Sfx.thud(); else if (kind === 'mercun') Sfx.pom(); else if (kind === 'batang') Sfx.tuk(); else if (kind === 'banjir') Sfx.splash(); else if (kind === 'kayu') { Sfx.thud(); Sfx.krak(); } else if (kind === 'petir') Sfx.zap(); else if (kind === 'tong') Sfx.klang(); else if (kind === 'tayar') Sfx.golek();
   popup((isLemang() && HURT_LEMANG[kind]) || HURT_TEXT[kind] || 'ADUH!', PX + 50, GY - 56, '#ff7b7b', 6.5, 1.2);
   G.hitstop = 0.08;
   if (kind !== 'parit') {
     const hx = PX + 40, hy = GY - 12;
-    if (['batu', 'tayar', 'motor', 'kereta', 'mercun', 'guni', 'tong', 'batang', 'durian', 'dahan', 'meriam', 'bonggol'].includes(kind)) fx('explo', hx, hy - 4, { dur: 0.42, sc: kind === 'motor' || kind === 'kereta' ? 1.5 : 1.1 });
+    if (['batu', 'tayar', 'motor', 'kayu', 'mercun', 'guni', 'tong', 'batang', 'durian', 'dahan', 'meriam', 'bonggol'].includes(kind)) fx('explo', hx, hy - 4, { dur: 0.42, sc: kind === 'motor' || kind === 'kayu' ? 1.5 : 1.1 });
     if (kind === 'petir') { G.lightning = 1; for (let k = 0; k < 6; k++) G.particles.push({ x: hx + rr(-10, 10), y: hy + rr(-10, 4), vx: rr(-60, 60), vy: -rr(20, 80), g: 200, life: 0.4, max: 0.4, color: pick(['#8ff0ff', '#ffffff', '#fff6b0']), size: 2, world: true }); }
-    if (kind === 'banjir' || kind === 'kereta') burst(hx - 8, GY - 4, 14, ['#bfe6ff', '#ffffff', '#7fb8d8'], { ang: -Math.PI / 2, spread: 1, min: 50, max: 120, g: 320, life: 0.6, size: 2 });
+    if (kind === 'kayu') { debris(hx, GY - 10, 8, [S.chips.wood, S.chips.leaf]); G.shake = 0.55; }
+    if (kind === 'banjir') burst(hx - 8, GY - 4, 14, ['#bfe6ff', '#ffffff', '#7fb8d8'], { ang: -Math.PI / 2, spread: 1, min: 50, max: 120, g: 320, life: 0.6, size: 2 });
     if (kind === 'tong') debris(hx, GY - 8, 5, [S.bolt, S.chips.coco]);
     if (kind === 'motor') { fx('explo', hx - 16, hy + 2, { dur: 0.5, sc: 1 }); debris(hx, GY - 10, 5, [S.bolt]); G.shake = 0.55; }
     if (kind === 'guni') burst(hx, GY - 8, 16, ['#ffffff', '#f3e0b4', '#e8dcc0'], { ang: -Math.PI / 2, spread: 1.2, min: 40, max: 110, g: 300, life: 0.7, size: 1 });
@@ -3617,7 +3626,7 @@ function setupFrame(name) {
       obs('petir', 120, { ph: 1.3 }); obs('dahan', 186, { state: 'strike', t: 0.1 });
       G.level.decor.push({ type: 'pokokpetir', x: at(170), fixed: true }); G.level.decor.sort((a, b) => a.x - b.x);
       G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false; G.lightning = 0.35;
-      G.chaser = { type: 'kereta', x: 4, warn: 0, hit: false, passed: false, hitT: 0, ex: 0, honk2: true };
+      G.chaser = { type: 'kayu', x: 4, warn: 0, hit: false, passed: false, hitT: 0, ex: 0, honk2: true };
       break;
     case 'kg-b3':
       stage(16, 104, 0.3, 'lemang'); G.score = 1960; G.kuih = 30; G.combo = 4; obs('batu', 196);

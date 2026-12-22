@@ -46,7 +46,7 @@ npx serve vespa-raya
 | Lompat pendek | Mercun di jalan | Batang buluh tumbang |
 | Lompat panjang | Guni beras & kon jalan | Banjir + batang hanyut |
 | Jatuh dari atas | Durian runtuh | Dahan patah selepas petir |
-| Pengejar dari belakang (-2 nyawa) | Motor besar terlepas (tiada penunggang) | Kereta lama percik air |
+| Pengejar dari belakang (-2 nyawa) | Motor besar terlepas (tiada penunggang) | Kayu balak golek |
 | Ikut rentak | Meriam buluh | Petir menyambar lopak |
 | Curi markah (tak hilang nyawa) | Wau putus tali sambar kuih | Payung makcik terbang |
 | Rumah | Rumah kampung tebar layar | Rumah Kutai: tiang tinggi, dinding kelarai, atap limas nipah |
@@ -55,13 +55,13 @@ Di Kampung B penunggang tidak memakai baju hujan: baju Melayunya basah lencun de
 
 ## Muzik (gubahan asal)
 
-Dalam permainan, muzik mengikut ciri lagu raya klasik 1950-90an: tonaliti major, biola dan akordion dengan orkestra kecil, rebana dan gong, serta rentak joget, inang atau rentak Latin seperti cha-cha.
+Dalam permainan, muzik mengikut ciri lagu raya klasik 1950-90an: tonaliti major, biola dan akordion dengan orkestra kecil, rebana dan gong, serta rentak joget dan pukulan kompang.
 
 | Keadaan | Rentak & alat |
 | --- | --- |
 | Menu, keputusan | Gamelan Melayu: saron, keromong, gambang, kenong, gong agung, gendang ibu/anak |
-| Jalan bersama & Kampung Ketupat | Cha-cha raya, G major: biola, akordion, bass petik, guiro, konga, tamborin, kompang, gong |
-| Kampung Lemang | Inang raya, D major: seruling, biola, akordion, gendang ibu/anak, rebana, kompang, gong (+ bunyi hujan & guruh) |
+| Jalan bersama & Kampung Ketupat | Joget raya, G major: biola, akordion, seruling, bass gambus, gendang, rebana, kompang, gong |
+| Kampung Lemang | Joget kompang, D major: kompang tiga lapis dan solo kompang, seruling, akordion, biola, gendang, gong (+ bunyi hujan & guruh) |
 | Fasa seterusnya | Makin meriah: akordion menggandakan melodi, seruling harmoni, kompang |
 | Nyawa tinggal 1 | Lagu sama lebih laju, degupan jantung, tremolo biola |
 | ALAHAI OPPS | Trombon sedih "wah-wah-wah-waaah", boing, ba-dum-tss, kemudian tuba oom-pah + kazoo |
@@ -153,7 +153,7 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | Nama penerima | `NAMES`, `NAMES_ORANG` |
 | Teks bila terlanggar | `HURT_TEXT`, `HURT_LEMANG` |
 | Letupan, asap, debu, serpihan | `drawExplo`, `drawPuff`, `fx()`, `debris()`, `hurt` |
-| Muzik & bunyi gagal | `SONG_CHACHA`, `SONG_INANG`, `SONG_MENU`, `Sfx.crash`, `Sfx.stepDizzy` |
+| Muzik & bunyi gagal | `SONG_JOGET`, `SONG_KOMPANG`, `SONG_MENU`, `Sfx.crash`, `Sfx.stepDizzy` |
 | Markah hantaran / combo | `deliver`, `comboMult` |
 
 Teks butang & panel ada dalam `index.html`; gaya dalam `style.css`.
