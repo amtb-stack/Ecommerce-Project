@@ -73,8 +73,8 @@ const PHASES = [
 const PHASE_AT = [0, 8 / TOTAL, 16 / TOTAL, 23 / TOTAL];
 
 const PHASES_LEMANG = [
-  { name: 'SIANG', sub: 'Jalan kampung yang tenang' },
-  { name: 'PETANG', sub: 'Hujan lebat di tepi paya' },
+  { name: 'SIANG', sub: 'Jalan berbukit, hutan buluh' },
+  { name: 'PETANG', sub: 'Hujan lebat di hutan buluh' },
   { name: 'SENJA', sub: 'Lemang dibakar di pondok' },
   { name: 'MALAM', sub: 'Menuju Rumah Opah!' },
 ];
@@ -245,10 +245,11 @@ function drawRider(g, ox = 0, oy = 0, pose = 'ride', f = 0, mood = 'ride', rain 
   // busana Melayu: songkok, baju Melayu cekak musang sedondon merah The Baker, samping songket hitam-emas, capal
   const P = PAL, X = (x) => x + ox, Y = (y) => y + oy;
   const SAMP = '#2a2230', SAMPS = '#141018', SAMPH = '#5a4a3a', CAPAL = '#7a4a22', SONG = '#1a1626', SONGH = '#3e3856', HAIR = '#2b2033';
+  const RR = rain ? '#b80f1b' : BRAND.red, RH = rain ? '#d9303c' : BRAND.redH, RS = rain ? '#7c0913' : BRAND.redS, RD = rain ? '#4c060d' : BRAND.redD;   // kain basah lebih gelap
   if (pose === 'ride') {
     // seluar sedondon (warna sama dengan baju)
-    g.rect(X(14), Y(20), 9, 3, BRAND.red); g.hline(X(14), X(22), Y(22), BRAND.redS);
-    g.rect(X(21), Y(22), 3, 5, BRAND.red); g.vline(X(23), Y(22), Y(26), BRAND.redS);
+    g.rect(X(14), Y(20), 9, 3, RR); g.hline(X(14), X(22), Y(22), RS);
+    g.rect(X(21), Y(22), 3, 5, RR); g.vline(X(23), Y(22), Y(26), RS);
     // capal kulit
     g.rect(X(20), Y(26), 6, 1, P.skin); g.px(X(25), Y(26), P.skinS);
     g.rect(X(19), Y(27), 8, 1, CAPAL); g.px(X(22), Y(26), CAPAL); g.px(X(26), Y(27), '#4a2a12');
@@ -260,22 +261,22 @@ function drawRider(g, ox = 0, oy = 0, pose = 'ride', f = 0, mood = 'ride', rain 
     for (const [x, y] of flap) g.px(X(x), Y(y), SAMP);
     g.px(X(f ? 7 : 8), Y(19), P.gold);
   } else {
-    g.rect(X(8), Y(20), 3, 6, BRAND.red); g.vline(X(10), Y(20), Y(25), BRAND.redS); g.rect(X(14), Y(19), 7, 3, BRAND.red); g.hline(X(14), X(20), Y(21), BRAND.redS);
+    g.rect(X(8), Y(20), 3, 6, RR); g.vline(X(10), Y(20), Y(25), RS); g.rect(X(14), Y(19), 7, 3, RR); g.hline(X(14), X(20), Y(21), RS);
     g.rect(X(6), Y(26), 5, 2, CAPAL); g.rect(X(7), Y(25), 3, 1, P.skin); g.rect(X(20), Y(17), 2, 4, CAPAL);
     g.rect(X(10), Y(16), 11, 5, SAMP); g.hline(X(10), X(20), Y(16), P.gold); g.hline(X(10), X(20), Y(20), SAMPS);
     for (const [x, y] of [[12, 18], [15, 18], [18, 18], [13, 19], [16, 19]]) g.px(X(x), Y(y), P.gold);
   }
   // baju Melayu (3 tona) + cekak musang & butang emas
-  g.rect(X(12), Y(8), 8, 9, BRAND.red);
-  g.rect(X(12), Y(9), 2, 7, BRAND.redH); g.vline(X(19), Y(9), Y(15), BRAND.redS); g.hline(X(13), X(19), Y(15), BRAND.redS); g.px(X(19), Y(15), BRAND.redD);
-  g.rect(X(15), Y(7), 3, 2, BRAND.red); g.hline(X(15), X(17), Y(7), BRAND.redS);             // kolar cekak musang
+  g.rect(X(12), Y(8), 8, 9, RR);
+  g.rect(X(12), Y(9), 2, 7, RH); g.vline(X(19), Y(9), Y(15), RS); g.hline(X(13), X(19), Y(15), RS); g.px(X(19), Y(15), RD);
+  g.rect(X(15), Y(7), 3, 2, RR); g.hline(X(15), X(17), Y(7), RS);             // kolar cekak musang
   g.px(X(16), Y(9), P.gold); g.px(X(16), Y(11), P.gold); g.px(X(16), Y(13), P.gold);   // butang
   if (pose === 'ride') {
-    g.rect(X(18), Y(10), 9, 3, BRAND.red); g.hline(X(18), X(25), Y(10), BRAND.redH); g.hline(X(18), X(26), Y(12), BRAND.redS);
+    g.rect(X(18), Y(10), 9, 3, RR); g.hline(X(18), X(25), Y(10), RH); g.hline(X(18), X(26), Y(12), RS);
     g.rect(X(26), Y(9), 3, 4, P.skin); g.vline(X(28), Y(9), Y(12), P.skinS);
   } else {
-    g.rect(X(18), Y(4), 3, 7, BRAND.red); g.vline(X(20), Y(4), Y(10), BRAND.redS); g.rect(X(18), Y(1), 3, 3, P.skin);
-    g.rect(X(7), Y(10), 6, 3, BRAND.red); g.hline(X(7), X(12), Y(12), BRAND.redS); g.rect(X(4), Y(10), 3, 3, P.skin);
+    g.rect(X(18), Y(4), 3, 7, RR); g.vline(X(20), Y(4), Y(10), RS); g.rect(X(18), Y(1), 3, 3, P.skin);
+    g.rect(X(7), Y(10), 6, 3, RR); g.hline(X(7), X(12), Y(12), RS); g.rect(X(4), Y(10), 3, 3, P.skin);
   }
   // kepala besar
   g.ell(X(17), Y(4), 4.4, 3.8, P.skin);
@@ -300,17 +301,30 @@ function drawRider(g, ox = 0, oy = 0, pose = 'ride', f = 0, mood = 'ride', rain 
     g.px(X(19), Y(7), MS.mouth); g.px(X(20), Y(7), MS.teeth);
   }
   if (rain) {
-    // baju hujan plastik kuning + beg plastik merah atas songkok (gaya kampung!)
-    const RC = '#f2d14e', RCS = '#c9a628', RCH = '#fff2a0', BAG = '#d93a3a', BAGH = '#ff6a5a';
-    g.rect(X(11), Y(8), 10, 14, RC); g.rect(X(11), Y(9), 2, 12, RCH); g.vline(X(20), Y(9), Y(21), RCS); g.hline(X(11), X(20), Y(21), RCS);
-    if (pose === 'ride') { g.rect(X(18), Y(10), 8, 3, RC); g.hline(X(18), X(25), Y(10), RCH); g.hline(X(18), X(25), Y(12), RCS); }
-    g.px(X(16), Y(10), RCS); g.px(X(16), Y(13), RCS); g.px(X(16), Y(16), RCS);
-    g.rect(X(11), Y(-3), 11, 5, BAG); g.hline(X(12), X(20), Y(-3), BAGH); g.px(X(13), Y(-2), BAGH);
-    g.px(X(11), Y(-4), BAG); g.px(X(10), Y(-5), BAG); g.px(X(21), Y(-4), BAG); g.px(X(22), Y(-5), BAG);
+    // basah lencun: rambut melekat di dahi & pipi, kain berkilat, air di muka
+    const W1 = '#d8f1ff', W2 = '#8fcdf0';
+    for (const [x, y] of [[17, 2], [18, 2], [18, 3], [20, 2], [20, 3], [16, 3], [16, 4], [14, 5], [13, 5], [13, 6], [14, 6], [13, 7]]) g.px(X(x), Y(y), HAIR);
+    g.px(X(15), Y(-1), W1); g.px(X(16), Y(-1), W2); g.px(X(19), Y(0), W2);            // songkok berkilat
+    g.px(X(17), Y(5), W1); g.px(X(17), Y(6), W2); g.px(X(20), Y(8), W1);              // air di pipi & dagu
+    if (pose === 'ride') {
+      g.vline(X(14), Y(9), Y(12), '#f0707a'); g.px(X(14), Y(9), W1); g.px(X(17), Y(12), W2); g.px(X(18), Y(14), W1);
+      g.px(X(21), Y(10), W1); g.px(X(24), Y(10), W1); g.hline(X(19), X(25), Y(12), RD);
+      g.px(X(14), Y(17), W2); g.px(X(18), Y(17), W2); g.px(X(21), Y(23), W2);
+    }
   }
 }
+const LOGO_W = new Image(); LOGO_W.src = 'assets/thebaker-logo-white.png';
+const HAT_W = document.createElement('canvas');              // ikon topi chef putih daripada logo sebenar
+function drawBoxLogo(c, x, y, k = 1) {                       // x,y = penjuru kiri atas peti dalam piksel sprite
+  if (!LOGO_W.complete || !LOGO_W.naturalWidth) return;
+  const sm = c.imageSmoothingEnabled, q = c.imageSmoothingQuality; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  if (!HAT_W.width || HAT_W.width === 300) { HAT_W.width = 160; HAT_W.height = 118; HAT_W.getContext('2d').drawImage(LOGO_W, 0, 0, 160, 118, 0, 0, 160, 118); }
+  c.drawImage(HAT_W, x + 4.2 * k, y + 4.4 * k, 8.2 * k, 5.8 * k);
+  c.drawImage(LOGO_W, 166, 0, 474, 118, x + 1.5 * k, y + 10.3 * k, 14 * k, 3.5 * k);
+  c.imageSmoothingEnabled = sm; c.imageSmoothingQuality = q;
+}
 function drawVespa(g, f, withRider, mood = 'ride', rain = false) {
-  const P = PAL;
+  const P = { ...PAL, cream: '#dc1420', creamS: '#9c0c17', creamH: '#ff6a62' }, CR = '#fff3dc', CRS = '#d9c096';   // badan merah, jalur krim
   const wheel = (cx, cy) => {
     g.circ(cx, cy, 4.6, P.tyre);
     for (let k = 0; k < 4; k++) { const a = f * 0.4 + k * Math.PI / 2; g.px(cx + Math.cos(a) * 4, cy + Math.sin(a) * 4, MS.tyreH); }
@@ -321,36 +335,35 @@ function drawVespa(g, f, withRider, mood = 'ride', rain = false) {
   // ekzos krom
   g.rect(0, 28, 7, 3, P.metal); g.hline(0, 6, 28, MS.metalH); g.hline(0, 6, 30, P.metalD); g.px(0, 29, P.ink);
   // badan belakang: 3 tona + kilat
-  g.ell(12, 25, 10.5, 5.5, MS.creamD);
+  g.ell(12, 25, 10.5, 5.5, '#6a0710');
   g.ell(12, 24.4, 10, 5, P.creamS);
   g.ell(11.4, 23.6, 9, 4.2, P.cream);
   g.ell(9, 21.8, 4.6, 1.5, P.creamH); g.px(6, 21, P.white); g.px(7, 21, P.white);
-  for (let x = 4; x <= 20; x++) if (x % 2) g.px(x, 28, MS.creamD);     // dither bawah
-  g.hline(15, 19, 23, MS.creamD); g.hline(15, 19, 25, MS.creamD);        // gril angin
-  g.hline(4, 20, 26, BRAND.red); g.hline(5, 19, 27, BRAND.redS);
+  for (let x = 4; x <= 20; x++) if (x % 2) g.px(x, 28, '#6a0710');     // dither bawah
+  g.hline(15, 19, 23, '#6a0710'); g.hline(15, 19, 25, '#6a0710');        // gril angin
+  g.hline(3, 21, 25, CR); g.hline(4, 20, 26, CRS);
   for (const [x, y] of [[5, 27], [8, 28], [17, 28]]) g.px(x, y, P.dirtS); // percikan lumpur
   // lantai kaki bergetah
   g.rect(19, 27, 10, 2, P.creamS); for (const x of [20, 23, 26]) g.px(x, 27, P.metalD);
   // perisai kaki depan
   g.poly([[27, 30], [32, 30], [35, 13], [31, 12], [28, 20]], P.cream);
   g.line(34, 14, 32, 29, P.creamS); g.line(33, 16, 31.5, 29, P.creamS);
-  g.line(30, 14, 28, 27, P.creamH);
+  g.line(30, 14, 28, 27, CR); g.line(31, 14, 29, 28, P.creamH);
   // fender depan
-  g.ell(33, 26.5, 5.5, 2, P.cream); g.hline(30, 36, 25, P.creamH); g.px(37, 27, P.creamS); g.px(36, 28, P.creamS);
+  g.ell(33, 26.5, 5.5, 2, P.cream); g.hline(30, 36, 25, CR); g.px(37, 27, P.creamS); g.px(36, 28, P.creamS);
   // kepala, lampu krom & hon
-  g.rect(30, 9, 7, 3, P.cream); g.hline(30, 36, 9, P.creamH); g.hline(31, 36, 11, P.creamS);
+  g.rect(30, 9, 7, 3, P.cream); g.hline(30, 36, 9, CR); g.hline(31, 36, 11, P.creamS);
   g.rect(37, 8, 3, 4, P.metal); g.rect(38, 9, 2, 2, P.lamp); g.px(38, 9, P.white); g.px(39, 11, P.metalD);
   g.rect(33, 13, 2, 2, P.metal); g.px(33, 13, MS.metalH);
   g.px(28, 10, P.tyre); g.px(29, 10, P.tyre); g.px(28, 11, P.tyre);
   g.vline(31, 6, 8, P.metal); g.rect(30, 4, 3, 2, MS.metalH); g.px(32, 5, P.metalD);
   // tempat duduk berjahit
   g.rect(5, 18, 13, 2, P.seat); g.hline(6, 16, 18, P.seatH); for (let x = 6; x < 17; x += 3) g.px(x, 19, P.seatH);
-  // rak krom & peti penghantaran merah The Baker (ikon topi chef putih)
-  g.hline(0, 10, 17, P.metal); for (let x = 0; x <= 10; x += 3) g.px(x, 17, MS.metalH);
-  g.rect(0, 6, 11, 11, BRAND.red); g.hline(0, 10, 6, BRAND.redH); g.vline(0, 7, 15, BRAND.redH);
-  g.vline(10, 7, 16, BRAND.redS); g.hline(0, 10, 16, BRAND.redD); g.hline(1, 9, 7, BRAND.white);
-  const hat = ['...WW.WW..', '..WWWWWWW.', '...WWWWW..', '...W...W..', '...WWWWW..'];
-  hat.forEach((row, dy) => { for (let dx = 0; dx < row.length; dx++) if (row[dx] === 'W') g.px(dx, 9 + dy, BRAND.white); });
+  // rak krom & peti kurier merah The Baker (logo penuh ditindih dalam drawBoxLogo)
+  g.hline(-6, 10, 17, P.metal); for (let x = -6; x <= 10; x += 3) g.px(x, 17, MS.metalH);
+  g.rect(-6, 2, 17, 15, BRAND.red); g.rect(-6, 2, 17, 3, '#f5303a'); g.hline(-6, 10, 2, BRAND.redH); g.hline(-6, 10, 5, CR);
+  g.vline(-6, 6, 15, BRAND.redH); g.vline(10, 3, 16, BRAND.redS); g.hline(-6, 10, 16, BRAND.redD); g.hline(-5, 9, 15, BRAND.redS);
+  g.rect(1, 1, 3, 1, P.metal);
   if (withRider) drawRider(g, 0, 0, 'ride', f, mood, rain);
 }
 
@@ -736,7 +749,7 @@ function drawKera(g, f) {
   for (const x of f ? [5, 10] : [6, 9]) g.vline(x, 9, 11, D);
   g.line(11, 6, 13, 2, B); g.px(12, 1, B); g.px(11, 0, B);
 }
-// ---------------- Kampung B (hujan lebat, tepi paya) ----------------
+// ---------------- Kampung B (hujan lebat, bukit & buluh) ----------------
 function drawKatak(g, f) {
   const G0 = '#4a9a3a', G1 = '#2f6e2a', Y0 = '#c9e07a';
   if (!f) { g.ell(6, 6, 5, 3, G0); g.ell(6, 7, 3, 1.5, Y0); g.circ(3, 3, 1.6, G0); g.circ(8, 3, 1.6, G0); g.px(3, 3, PAL.ink); g.px(8, 3, PAL.ink); g.hline(1, 3, 8, G1); g.hline(8, 10, 8, G1); }
@@ -865,6 +878,48 @@ function drawBamboo(g) {
     for (let k = 0; k < 4; k++) g.line(tx, top + 2 + k * 2, tx - 5 + k * 3 - lean * 2, top - 2 + k * 3, '#5a9a3a');
   }
 }
+// rumpun buluh besar: batang beruas, daun runcing berlapis
+function drawRumpun(g, seed = 1, far = false) {
+  const r = mulberry32(seed * 97), W0 = 66, H0 = 124, N = far ? 8 : 12;
+  const C = far ? [['#7f9c5e', '#5d7a4c', '#a3ba78'], ['#6f8f5a', '#527048', '#94ae70']] : [['#8fbf3f', '#5c8a2a', '#d3ea80'], ['#7bab38', '#4e7a26', '#bcd968'], ['#b5bf4a', '#7f8a30', '#e8ee9a']];
+  const LF = far ? ['#41684a', '#527c52', '#6b9660'] : ['#2f7a34', '#4fa03e', '#86cf56'];
+  const culms = Array.from({ length: N }, (_, i) => { const u = (i + 0.5) / N - 0.5; return { x: 33 + u * 26 + (r() - 0.5) * 2, lean: u * 46 + (r() - 0.5) * 9, top: 5 + Math.abs(u) * 34 + r() * 16, c: C[i % C.length], back: i % 3 === 0 }; }).sort((p, q) => q.back - p.back);
+  const at = (b, y) => b.x + b.lean * Math.pow((H0 - y) / H0, 2.4);
+  // daun buluh: gugusan 3 helai runcing yang melentur ke bawah
+  const leaf = (x, y, d, len, drop, col) => { for (let k = 0; k < len; k++) { const xx = Math.round(x + d * k), yy = Math.round(y + (k * k * drop) / len); g.px(xx, yy, LF[col]); if (k > 0 && k < len - 2) g.px(xx, yy + 1, LF[Math.max(0, col - 1)]); } };
+  const tuft = (x, y, d, col) => { leaf(x, y, d, 7, 0.35, col); leaf(x, y + 1, d, 6, 0.95, (col + 1) % 3); leaf(x, y, -d, 5, 0.7, (col + 2) % 3); };
+  for (const b of culms) {
+    for (let y = H0 - 1; y > b.top; y--) {
+      const x = Math.round(at(b, y)), thin = y < b.top + 20, k = (y + Math.round(b.x) * 5) % 12;
+      const node = k === 0;
+      if (!thin) g.px(x - 1, y, node ? '#f4f6c0' : b.c[2]);
+      g.px(x, y, node && !far ? '#e6ecac' : b.c[0]); if (!thin || !far) g.px(x + 1, y, b.c[1]);
+      if (k === 1) { g.px(x, y, b.c[1]); if (!thin) g.px(x - 1, y, b.c[1]); }
+    }
+    // hujung melentur
+    const d = b.lean < 0 ? -1 : 1, tx = at(b, b.top); for (let k = 0; k < 6; k++) g.px(Math.round(tx + d * k), Math.round(b.top + k * k * 0.14), b.c[0]);
+    tuft(tx + d * 5, b.top + 4, d, 2);
+    for (let y = b.top + 7; y < b.top + 58; y += 9 + r() * 6) tuft(at(b, y) + (r() < 0.5 ? 1 : -1), y, r() < 0.5 ? 1 : -1, Math.floor(r() * 3));
+  }
+  if (!far) {
+    for (const x of [14, 50, 56]) { const h = 9 + r() * 6; for (let y = 0; y < h; y++) { const w = Math.round((1 - y / h) * 2.4); g.hline(x - w, x + w, H0 - 1 - y, y % 3 ? '#a8784a' : '#7a5230'); } }   // rebung
+    for (let x = 10; x < 58; x += 2) g.line(x, H0 - 1, x + (r() - 0.5) * 5, H0 - 3 - r() * 5, LF[x % 3]);
+  }
+}
+// pokok palas: rumpun rendah, daun kipas bulat berlipat
+function drawPalas(g, seed = 1) {
+  const r = mulberry32(seed * 53), F = [[9, 17, -2.5], [33, 16, -0.6], [21, 11, -1.57], [6, 30, -2.9], [37, 29, -0.2], [15, 24, -2.0], [28, 23, -1.1]];
+  for (const [x, y] of F) g.line(21, 48, x, y + 3, '#6f8a3a');
+  F.forEach(([x, y, a], i) => {
+    const R0 = 8 + (r() * 2 | 0);
+    for (let q = -R0; q <= R0; q++) for (let p = -R0; p <= R0; p++) {
+      const d = Math.hypot(p, q * 1.15), an = Math.atan2(q, p), rel = Math.atan2(Math.sin(an - a), Math.cos(an - a)); if (Math.abs(rel) > 2.45) continue;
+      const seg = Math.floor((rel + 2.45) / 0.38), fr = ((rel + 2.45) / 0.38) % 1; if (d > R0 - (fr < 0.2 || fr > 0.85 ? 2.6 : 0)) continue;
+      g.px(x + p, y + q, d < 1.5 ? '#c8dc6a' : fr < 0.18 ? '#1f6a2e' : seg % 2 ? (i % 2 ? '#4fae3a' : '#3f9a36') : (i % 2 ? '#7fd04e' : '#66bb44'));
+    }
+  });
+  for (let x = 14; x < 29; x += 2) g.line(x, 49, x + (r() - 0.5) * 4, 45 - r() * 3, '#3f8a34');
+}
 function drawRockMoss(g) { drawRock(g); g.hline(3, 9, 2, '#4a9a48'); g.px(2, 3, '#3a7a3a'); g.px(10, 3, '#4a9a48'); g.px(5, 1, '#58b060'); }
 function drawSimpang(g) {
   g.rect(19, 10, 3, 34, '#6e4a2e'); g.vline(19, 10, 43, '#8a6038');
@@ -877,11 +932,11 @@ function drawSimpang(g) {
 // ============================================================
 const S = {};
 function buildSprites() {
-  S.vespa = [0, 1].map((f) => sprite(44, 44, (g) => { g.oy = 5; drawVespa(g, f, true); }));
-  S.vespaHurt = sprite(44, 44, (g) => { g.oy = 5; drawVespa(g, 0, true, 'hurt'); });
-  S.vespaRain = [0, 1].map((f) => sprite(44, 44, (g) => { g.oy = 5; drawVespa(g, f, true, 'ride', true); }));
-  S.vespaRainHurt = sprite(44, 44, (g) => { g.oy = 5; drawVespa(g, 0, true, 'hurt', true); });
-  S.vespaBare = sprite(44, 44, (g) => { g.oy = 5; drawVespa(g, 0, false); });
+  S.vespa = [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true); }));
+  S.vespaHurt = sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt'); });
+  S.vespaRain = [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true, 'ride', true); }));
+  S.vespaRainHurt = sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt', true); });
+  S.vespaBare = sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, false); });
   S.riderFly = sprite(30, 33, (g) => { g.oy = 2; drawRider(g, 0, 1, 'fly'); });
   S.puff = {}; for (const col of ['smoke', 'dust', 'dark']) S.puff[col] = [0, 1, 2, 3, 4].map((k) => sprite(23, 23, (g) => drawPuff(g, k, col), PUFF_COL[col][3]));
   S.explo = [0, 1, 2, 3, 4].map((k) => sprite(31, 31, (g) => drawExplo(g, k), k >= 3 ? '#26232f' : '#7a2a12'));
@@ -913,11 +968,14 @@ function buildSprites() {
   S.cow = sprite(23, 15, drawCow);
   S.sign = sprite(23, 36, drawSign);
   S.awas = sprite(23, 36, drawAwas);
-  // Laluan bersama, Kampung A (Ketupat), Kampung B (Lemang, tepi paya), Rumah Opah
+  // Laluan bersama, Kampung A (Ketupat), Kampung B (Lemang, bukit & buluh), Rumah Opah
   S.orang = [0, 1, 2].map((v) => [0, 1].map((f) => sprite(16, 26, (g) => drawCustomer(g, v, f))));
   S.treeFall = sprite(44, 81, drawTreeFall);
   S.chopper = [0, 1].map((f) => sprite(64, 36, (g) => { g.oy = 2; drawChopper(g, f); }));
   S.bamboo = sprite(36, 82, drawBamboo);
+  S.rumpun = [1, 2, 3].map((k) => sprite(66, 124, (g) => drawRumpun(g, k), '#1c3324'));
+  S.palas = [1, 2].map((k) => sprite(46, 50, (g) => drawPalas(g, k)));
+  S.rumpunFar = [4, 5].map((k) => sprite(66, 124, (g) => drawRumpun(g, k, true), null));
   S.rockMoss = sprite(18, 13, drawRockMoss);
   S.simpang = sprite(42, 46, drawSimpang);
   S.houseK = [0, 1, 2, 3].map((v) => sprite(82, 72, (g) => { g.oy = 2; drawKutai(g, v); }));
@@ -1494,13 +1552,13 @@ function addDecor(L, from, to, village) {
   const blocked = (a, b) => L.houses.some((h) => overlap(a, b, h.x - (h.kind === 'orang' ? 10 : 18), h.x + h.w + (h.open ? 52 : h.kind === 'opah' ? 70 : 6)))
     || L.crossings.some((c) => overlap(a, b, c.x - 30, c.x + c.len + 6)) || (L.forkX && overlap(a, b, L.forkX - 20, L.forkX + 60))
     || L.decor.some((d) => d.fixed && overlap(a, b, d.x - 4, d.x + (d.type === 'baker' ? 72 : 48))) || L.obs.some((o) => o.role === 'rhythm' && overlap(a, b, o.x - 40, o.x + o.w));
-  const types = village === 'lemang' ? ['nipah', 'nipah', 'bakau', 'bakau', 'buluh', 'pondok', 'banana'] : ['palm', 'palm', 'banana', 'bush', 'bush', 'pagar', 'jemuran', 'durianDeco'];
-  const width = { palm: 34, banana: 30, bush: 26, pagar: 40, jemuran: 42, durianDeco: 40, nipah: 38, bakau: 40, buluh: 34, pondok: 42 };
+  const types = village === 'lemang' ? ['rumpun', 'rumpun', 'rumpun', 'buluh', 'rumpun', 'pondok', 'banana'] : ['palas', 'palas', 'palas', 'palm', 'palas', 'bush', 'pagar', 'jemuran', 'durianDeco'];
+  const width = { palm: 34, banana: 30, bush: 26, pagar: 40, jemuran: 42, durianDeco: 40, nipah: 38, bakau: 40, buluh: 34, pondok: 42, rumpun: 50, palas: 36 };
   let d = from + 10;
   while (d < to) {
     const type = pick(types), w = width[type];
     if (!blocked(d, d + w)) L.decor.push({ type, x: d });
-    d += w + ri(10, 60);
+    d += w + (village === 'lemang' ? ri(-14, 12) : ri(10, 60));
   }
   const pelStart = Math.max(from, L.houses[Math.min(15, L.houses.length - 1)].x - 60);
   if (L.houses.length > 15) for (let p = pelStart; p < to; p += 46) if (!L.crossings.some((c) => overlap(p - 4, p + 8, c.x - 4, c.x + c.len + 4))) L.decor.push({ type: 'pelita', x: p });
@@ -1617,11 +1675,11 @@ const SKY_KETUPAT = [
   { t: 1.00, c: ['#070b26', '#141c4a', '#2a2f6a'], tint: [20, 30, 90, 0.30], dark: 0.64 },
 ].map((k) => ({ ...k, rgb: k.c.map(hex2rgb) }));
 // Kampung Lemang: hutan lebat — tengah hari sudah redup macam senja, kebiruan (bukan kekuningan)
-// Kampung B: hujan lebat di tepi paya — kelabu kebiruan, bukan kekuningan
+// Kampung B: hujan lebat di bukit buluh — kelabu kebiruan, bukan kekuningan
 const SKY_LEMANG = [
-  { t: 0.00, c: ['#4a5a6a', '#6a7a88', '#8a98a2'], tint: [40, 60, 90, 0.2], dark: 0.18 },
-  { t: 0.29, c: ['#3e4c5c', '#5a6878', '#7a8892'], tint: [40, 60, 90, 0.24], dark: 0.3 },
-  { t: 0.49, c: ['#3a4656', '#535f70', '#6e7a86'], tint: [40, 55, 95, 0.26], dark: 0.34 },
+  { t: 0.00, c: ['#5f7c90', '#8aa3b0', '#b4c6ca'], tint: [40, 70, 90, 0.1], dark: 0.06 },
+  { t: 0.29, c: ['#4f687c', '#76909e', '#a0b4ba'], tint: [40, 70, 90, 0.14], dark: 0.14 },
+  { t: 0.49, c: ['#465c70', '#687f90', '#8fa2ac'], tint: [40, 60, 95, 0.18], dark: 0.2 },
   { t: 0.56, c: ['#2a3448', '#3e4a62', '#56637a'], tint: [30, 40, 100, 0.3], dark: 0.45 },
   { t: 0.71, c: ['#222a3e', '#343e56', '#4a566e'], tint: [30, 40, 100, 0.3], dark: 0.5 },
   { t: 0.79, c: ['#070b1c', '#101a33', '#1c2a48'], tint: [20, 30, 90, 0.32], dark: 0.66 },
@@ -1774,15 +1832,105 @@ function chooseRoad(v) {
   extendLevel(G.level, v);
   G.village = v; G.route = v; G.lastVillage = v; Sfx.village = v; Sfx.sstep = 0;
   G.state = 'play'; showScreens(); setHud(true); G.wipe = 0.7;
-  G.banner = { mission: (v === 'lemang' ? 'JALAN B' : 'JALAN A') + (auto ? ' (RAWAK)' : ''), title: VILLAGES[v].name.toUpperCase(), sub: v === 'lemang' ? 'Hujan lebat di tepi paya!' : 'Cerah di kampung sawah!', t: 0, dur: 2.6 };
+  G.banner = { mission: (v === 'lemang' ? 'JALAN B' : 'JALAN A') + (auto ? ' (RAWAK)' : ''), title: VILLAGES[v].name.toUpperCase(), sub: v === 'lemang' ? 'Jalan berbukit & hutan buluh!' : 'Cerah di kampung sawah!', t: 0, dur: 2.6 };
   if (v === 'lemang') { G.lightning = 1; Sfx.thunder(); Sfx.rain(true); }
   hudCache = {}; updateHud();
 }
 
 // ============================================================
-// Kampung B: tepi sungai & paya, hujan lebat
+// Kampung B: hujan lebat; latar sungai hanya digunakan sebelum bukit bermula
 // ============================================================
 const RAIN = Array.from({ length: 120 }, (_, i) => ({ x: (hash(i * 7 + 1) * 0.5 + 0.5) * (W + 60), y: (hash(i * 11 + 3) * 0.5 + 0.5) * H, s: 0.6 + (hash(i * 5 + 9) * 0.5 + 0.5) * 0.8 }));
+// ============================================================
+// Kampung Lemang: bukit. Fizik kekal pada garis rata GY; bukit hanya anjakan
+// lukisan, jadi kesukaran kedua-dua kampung tetap sama.
+// ============================================================
+function hillAt(x) {
+  const L = G.level; if (!L || !L.forkX || !L.joinX) return 0;
+  const a = L.forkX + 150, b = L.joinX - 420, sm = (v) => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
+  const env = sm((x - a) / 260) * sm((b + 260 - x) / 260);
+  return env * (21 * Math.sin((x - a) / 88) + 6 * Math.sin((x - a) / 39 + 1)) + 0.07 * clamp(x - a, 0, Math.max(0, b - a));
+}
+function hillOn() { return isLemang() && G.state !== 'menu'; }
+function hillDy(sx) { return hillOn() ? Math.round(hillAt(G.cam + PX + 20) - hillAt(G.cam + sx)) : 0; }
+function hillAngle(sx = PX + 20) { if (!hillOn()) return 0; const x = G.cam + sx; return -Math.atan((hillAt(x + 14) - hillAt(x - 14)) / 28); }
+function onHill(c, d, fn) {                                 // lukis fn beranjak d, termasuk lampunya
+  if (!d) { fn(); return; }
+  const n = G.lights.length; c.translate(0, d); fn(); c.translate(0, -d);
+  for (let i = n; i < G.lights.length; i++) G.lights[i].y += d;
+}
+const hillCv = document.createElement('canvas'), hctx = hillCv.getContext('2d');
+function warpHill(c, y0, y1, fn) {                          // lapisan tanah: lukis rata, kemudian anjak ikut lajur
+  if (!hillOn()) { fn(c); return; }
+  if (hillCv.width !== W * SC || hillCv.height !== H * SC) { hillCv.width = W * SC; hillCv.height = H * SC; }
+  hctx.setTransform(1, 0, 0, 1, 0, 0); hctx.clearRect(0, 0, hillCv.width, hillCv.height); hctx.setTransform(SC, 0, 0, SC, 0, 0); hctx.imageSmoothingEnabled = false;
+  fn(hctx);
+  for (let x = 0; x < W;) { const d = hillDy(x); let e = x + 1; while (e < W && hillDy(e) === d) e++; c.drawImage(hillCv, x * SC, y0 * SC, (e - x) * SC, (y1 - y0) * SC, x, y0 + d, e - x, y1 - y0); x = e; }
+}
+const BULUH_JAUH = (() => { const r = mulberry32(41), o = []; for (let x = 0; x < 620; x += 13 + r() * 11) o.push({ x, v: (r() * 2) | 0, dy: r() * 12, s: 0.72 + r() * 0.3 }); return o; })();
+function ridge(c, k, par, base, amp, col, edge, trees) {
+  const o = G.cam * par;
+  for (let x = 0; x < W; x++) {
+    const u = x + Math.floor(o), t = trees ? Math.abs(((u * 7 + k * 13) % 11) - 5) * 0.55 + (hash((u >> 2) * 17 + k) + 1) * 1.4 : 0;
+    const y = Math.round(base - amp * (0.5 + 0.32 * Math.sin(u / 61 + k) + 0.18 * Math.sin(u / 23 + k * 2)) - t);
+    c.fillStyle = col; c.fillRect(x, y, 1, H - y); c.fillStyle = edge; c.fillRect(x, y, 1, trees ? 2 : 1);
+    if (trees && (u * 5 + k) % 7 === 0) { c.fillRect(x, y + 9, 1, 2); c.fillRect(x, y + 21 + (u % 5), 1, 2); }
+  }
+}
+const ridgeY = (u, k, base, amp) => base - amp * (0.5 + 0.32 * Math.sin(u / 61 + k) + 0.18 * Math.sin(u / 23 + k * 2));
+function mistBand(c, y, h, a) { for (let i = 0; i < h; i++) { c.fillStyle = `rgba(205,220,226,${a * Math.sin(Math.PI * (i + 0.5) / h)})`; c.fillRect(0, y + i, W, 1); } }
+function drawHillBack(c, t) {
+  const cam = G.cam, rk = rainK();
+  for (let k = 0; k < 10; k++) {
+    const x = ((k * 53 - cam * 0.03 - G.anim * 4) % (W + 80) + W + 80) % (W + 80) - 40, y = 38 + (k % 3) * 13;
+    c.globalAlpha = 0.85 * rk; c.fillStyle = '#323d4e'; pixCircle(c, Math.round(x), y, 20 + (k % 4) * 3); c.fillStyle = '#46546a'; pixCircle(c, Math.round(x) - 4, y - 5, 11 + (k % 3) * 3);
+  }
+  c.globalAlpha = 1;
+  ridge(c, 1, 0.04, 196, 104, '#6d8792', '#8299a2', false); mistBand(c, 128, 46, 0.42);
+  ridge(c, 4, 0.09, 214, 92, '#4d7068', '#648a7c', true); mistBand(c, 160, 40, 0.36);
+  // lereng tengah: jalan berliku naik bukit & rumah bertiang tinggi
+  ridge(c, 7, 0.17, 236, 78, '#3a6450', '#4f8062', true);
+  const o = cam * 0.17;
+  for (let x = 0; x < W; x++) { const u = x + Math.floor(o), y = ridgeY(u, 7, 236, 78) + 30 + 9 * Math.sin(u / 17); c.fillStyle = '#2c4e40'; c.fillRect(x, Math.round(y) - 1, 1, 6); c.fillStyle = '#8d9aa0'; c.fillRect(x, Math.round(y), 1, 4); if (u % 7 < 3) { c.fillStyle = '#e4d06a'; c.fillRect(x, Math.round(y) + 1, 1, 1); } }
+  for (let k = 0; k < 7; k++) {
+    let x = Math.round(k * 97 - (o % 679)); if (x < -50) x += 679; if (x > W) continue;
+    const y = Math.round(ridgeY(x + 18 + Math.floor(o), 7, 236, 78)) + 14, st = 12 + (k % 3) * 5;
+    c.fillStyle = '#4a3426'; for (const p of [4, 13, 23, 32]) c.fillRect(x + p, y - st - 2, 2, st + 8);
+    c.drawImage(S.houseK[k % 4], x, y - st - 32, 37, 33);
+    if (skyAt(t).dark > 0.05) { G.lights.push({ x: x + 11, y: y - st - 14, r: 9, i: 0.8 }); c.fillStyle = '#ffd66e'; c.fillRect(x + 6, y - st - 15, 4, 4); c.fillRect(x + 27, y - st - 15, 4, 4); }
+  }
+  mistBand(c, 196, 34, 0.3);
+  // hutan buluh jauh
+  const b0 = cam * 0.34;
+  ridge(c, 9, 0.34, 262, 26, '#2c5240', '#3a6a4e', true);
+  for (const b of BULUH_JAUH) { let x = Math.round(b.x - (b0 % 620)); if (x < -60) x += 620; if (x > W) continue; const w = Math.round(68 * b.s), h = Math.round(126 * b.s); c.drawImage(S.rumpunFar[b.v], x, Math.round(258 + b.dy - h), w, h); }
+  mistBand(c, 226, 30, 0.2);
+  // lereng dekat
+  const near = cam * 0.7;
+  for (let x = 0; x < W; x++) { const u = x + Math.floor(near), y = Math.round(246 + hillDy(x) * 0.8 + 4 * Math.sin(u / 21)); c.fillStyle = '#2b5a36'; c.fillRect(x, y, 1, H - y); c.fillStyle = '#4c8a48'; c.fillRect(x, y - ((u * 5) % 7 < 2 ? 3 : 0), 1, 2 + ((u * 5) % 7 < 2 ? 2 : 0)); }
+}
+function drawFrontHill(c) {                                 // tebing depan: rumput, paku-pakis & batu, tiada parit
+  c.fillStyle = '#4f8f3e'; c.fillRect(0, ROAD_BOT, W, 3); c.fillStyle = '#356e36'; c.fillRect(0, ROAD_BOT + 3, W, 9);
+  c.fillStyle = '#6b4630'; c.fillRect(0, ROAD_BOT + 12, W, 9); c.fillStyle = '#573725'; c.fillRect(0, ROAD_BOT + 21, W, H);
+  c.fillStyle = '#285a30'; c.fillRect(0, ROAD_BOT + 32, W, H);
+  const o = Math.floor(G.cam);
+  for (let x = 0; x < W; x++) {
+    const u = x + o, a = (u * 7) % 13, b = (u * 5) % 17;
+    if (a < 4) { c.fillStyle = '#6fb84c'; c.fillRect(x, ROAD_BOT - 2 + (a % 2), 1, 3); }
+    c.fillStyle = '#356e36'; c.fillRect(x, ROAD_BOT + 12, 1, 1 + (a % 5));
+    if (b < 5) { c.fillStyle = '#3f7f3c'; c.fillRect(x, ROAD_BOT + 30 - (b % 3) * 2, 1, 6); }
+    if (u % 29 < 5) { c.fillStyle = '#9a8a78'; c.fillRect(x, ROAD_BOT + 15 + ((u / 29) | 0) % 3, 1, 3); }
+    if (u % 61 < 9) { const q = Math.abs((u % 61) - 4); c.fillStyle = '#58a848'; c.fillRect(x, ROAD_BOT + 36 + q, 1, 2); c.fillStyle = '#7cc454'; c.fillRect(x, ROAD_BOT + 36 + q, 1, 1); }
+  }
+}
+function drawRumahBukit(c, h, sx) {                         // tiang & tangga dipanjangkan sampai ke tanah bukit
+  const up = houseLift(h, sx), y0 = ROAD_TOP + up - 2;
+  const post = (px, w) => { const y1 = ROAD_TOP + hillDy(px) + 3; c.fillStyle = PAL.ink; c.fillRect(px - 1, y0, w + 2, y1 - y0 + 1); c.fillStyle = PAL.woodS; c.fillRect(px, y0, w, y1 - y0); c.fillStyle = PAL.wood; c.fillRect(px, y0, 1, y1 - y0); c.fillStyle = '#8a8478'; c.fillRect(px - 1, y1 - 3, w + 2, 3); };
+  for (const p of [4, 22, 51, 69]) post(sx + p, 3);
+  const g1 = ROAD_TOP + hillDy(sx + 39) + 2; c.fillStyle = PAL.woodS; c.fillRect(sx + 33, y0, 1, g1 - y0); c.fillRect(sx + 45, y0, 1, g1 - y0);
+  for (let y = y0 + 1; y < g1; y += 4) { c.fillStyle = PAL.woodH; c.fillRect(sx + 34, y, 11, 1); c.fillStyle = PAL.woodS; c.fillRect(sx + 34, y + 1, 11, 1); }
+}
+function houseLift(h, sx) { if (!hillOn() || h.style !== 'kutai' || h.kind !== 'house') return hillDy(sx + 38); let m = 99; for (const p of [4, 22, 38, 51, 72]) m = Math.min(m, hillDy(sx + p)); return m - Math.round(15 * clamp(hillAt(h.x) / 30, 0, 1)); }
 function rainK() { const L = G.level; if (!isLemang() || !L) return 0; return L.joinX ? 1 - clamp((G.cam - (L.joinX - 420)) / 300, 0, 1) : 1; }
 function drawRiverBack(c, t) {
   const cam = G.cam, rk = rainK();
@@ -1875,7 +2023,7 @@ function drawRain(c, k) {
   c.fillStyle = 'rgba(225,236,255,0.75)';
   for (let i = 0; i < 16 * k; i++) {
     const ph = (G.anim * 3 + i * 0.37) % 1; if (ph > 0.3) continue;
-    const x = ((hash(i * 17 + Math.floor(G.anim * 3 + i * 0.37)) * 0.5 + 0.5) * W) | 0, y = 268 + ((i * 7) % 24);
+    const x = ((hash(i * 17 + Math.floor(G.anim * 3 + i * 0.37)) * 0.5 + 0.5) * W) | 0, y = 268 + ((i * 7) % 24) + hillDy(x);
     c.fillRect(x - 1, y, 1, 1); c.fillRect(x + 1, y, 1, 1); c.fillRect(x, y - 1, 1, 1);
   }
 }
@@ -1896,6 +2044,10 @@ function drawObstacles(c) {
     const sx = Math.round(o.x - G.cam);
     if (sx > W + 30) break; if (sx < -40) continue;
     const f = Math.floor(G.anim * 8 + o.x) % 2;
+    onHill(c, hillDy(sx + o.w / 2), () => drawObsOne(c, o, sx, f, lem));
+  }
+}
+function drawObsOne(c, o, sx, f, lem) {
     switch (o.type) {
       case 'lubang': {
         const w = o.w;
@@ -1922,9 +2074,14 @@ function drawObstacles(c) {
         if (o.state !== 'up') text(c, 'z', sx + 30 + Math.sin(G.anim * 2) * 2, GY - 26 - ((G.anim * 8) % 6), { size: 4, color: '#fff6dc' });
         break;
       case 'banjir': {
-        c.fillStyle = '#5a3420'; c.fillRect(sx - 2, ROAD_TOP + 3, o.w + 4, ROAD_BOT - ROAD_TOP - 6);
-        c.fillStyle = '#4a7a90'; c.fillRect(sx, ROAD_TOP + 4, o.w, ROAD_BOT - ROAD_TOP - 8);
-        c.fillStyle = '#8fc0d4'; for (let y = ROAD_TOP + 7; y < ROAD_BOT - 5; y += 5) c.fillRect(sx + 3 + ((y + Math.floor(G.anim * 8)) % 9), y, 6, 1);
+        const d0 = hillDy(sx + o.w / 2);                          // air ikut lengkung jalan
+        for (let x = -2; x < o.w + 2; x++) {
+          const y = hillDy(sx + x) - d0, e = Math.max(0, 3 - Math.min(x + 2, o.w + 1 - x));
+          c.fillStyle = '#5a3420'; c.fillRect(sx + x, ROAD_TOP + 3 + y + e, 1, ROAD_BOT - ROAD_TOP - 6 - e * 2);
+          if (x < 0 || x >= o.w) continue;
+          c.fillStyle = '#4a7a90'; c.fillRect(sx + x, ROAD_TOP + 5 + y + e, 1, ROAD_BOT - ROAD_TOP - 10 - e * 2);
+          for (let k = 0; k < 4; k++) if ((x + k * 5 + Math.floor(G.anim * 8)) % 11 < 5 && e === 0) { c.fillStyle = '#8fc0d4'; c.fillRect(sx + x, ROAD_TOP + 7 + k * 5 + y, 1, 1); }
+        }
         c.drawImage(S.dahan, sx + 4 + Math.round(Math.sin(G.anim * 2 + o.x) * 2), GY - 8 + Math.round(Math.sin(G.anim * 3) * 1), 22, 9);
         break;
       }
@@ -1969,8 +2126,8 @@ function drawObstacles(c) {
         break;
       }
     }
-  }
 }
+
 function drawChaser(c) {
   const m = G.chaser; if (!m || m.warn > 0) return;
   const dark = skyAt(G.tod).dark > 0.05;
@@ -2202,7 +2359,21 @@ function drawDecor(c) {
   for (const d of L.decor) {
     const sx = Math.round(d.x - G.cam);
     if (sx > W + 10) break; if (sx < -60) continue;
+    onHill(c, hillDy(sx + (d.type === 'rumpun' ? 32 : 18)), () => drawDecorOne(c, d, sx, dark));
+  }
+  drawForkSigns(c, dark);
+  for (const s of L.signs) {
+    const sx = Math.round(s.x - G.cam); if (sx < -30 || sx > W + 10) continue;
+    onHill(c, hillDy(sx + 11), () => {
+      c.drawImage(S.awas, sx, ROAD_TOP - 35);
+      text(c, 'AWAS', sx + 11.5, ROAD_TOP - 30, { size: 4, color: PAL.ink, outline: null });
+      text(c, 'PATAH', sx + 11.5, ROAD_TOP - 25, { size: 3, color: '#b0261e', outline: null });
+    });
+  }
+}
+function drawDecorOne(c, d, sx, dark) {
     if (d.type === 'palm') c.drawImage(S.palm, sx - 6, ROAD_TOP - 88);
+    else if (d.type === 'rumpun') c.drawImage(S.rumpun[Math.abs(Math.round(d.x)) % 3], sx - 4, ROAD_TOP - 121);
     else if (d.type === 'banana') c.drawImage(S.banana, sx, ROAD_TOP - 45);
     else if (d.type === 'bush') c.drawImage(S.bush, sx, ROAD_TOP - 14);
     else if (d.type === 'jemuran') c.drawImage(S.jemuran, sx, ROAD_TOP - 28);
@@ -2219,7 +2390,8 @@ function drawDecor(c) {
       c.fillStyle = '#e8dcc0'; c.fillRect(sx, ROAD_TOP - 9, 40, 2);
     } else if (d.type === 'durian' || d.type === 'durianDeco') c.drawImage(S.durianTree, sx - 4, ROAD_TOP - 88);
     else if (d.type === 'pokokpetir') c.drawImage(S.treeFall, sx - 2, ROAD_TOP - 79);
-    else if (d.type === 'buluh') c.drawImage(S.bamboo, sx, ROAD_TOP - 80);
+    else if (d.type === 'buluh') c.drawImage(S.rumpun[1], sx - 4, ROAD_TOP - 87, 47, 88);
+    else if (d.type === 'palas') c.drawImage(S.palas[Math.abs(Math.round(d.x)) % 2], sx - 2, ROAD_TOP - 49);
     else if (d.type === 'nipah') c.drawImage(S.nipah, sx, ROAD_TOP - 56);
     else if (d.type === 'bakau') c.drawImage(S.bakau, sx, ROAD_TOP - 44);
     else if (d.type === 'pondok') {
@@ -2236,14 +2408,6 @@ function drawDecor(c) {
       c.fillStyle = PAL.flame; c.fillRect(sx + 3, ROAD_TOP - 25 - fl, 2, 3);
       if (dark > 0.02) G.lights.push({ x: sx + 4, y: ROAD_TOP - 24, r: 26, i: 0.95 });
     }
-  }
-  drawForkSigns(c, dark);
-  for (const s of L.signs) {
-    const sx = Math.round(s.x - G.cam); if (sx < -30 || sx > W + 10) continue;
-    c.drawImage(S.awas, sx, ROAD_TOP - 35);
-    text(c, 'AWAS', sx + 11.5, ROAD_TOP - 30, { size: 4, color: PAL.ink, outline: null });
-    text(c, 'PATAH', sx + 11.5, ROAD_TOP - 25, { size: 3, color: '#b0261e', outline: null });
-  }
 }
 
 function drawHouses(c) {
@@ -2252,8 +2416,17 @@ function drawHouses(c) {
   for (const h of L.houses) {
     const sx = Math.round(h.x - G.cam);
     if (sx > W + 30) break; if (sx < -100) continue;
-    if (h.kind === 'orang') { drawCustomerEnt(c, h, sx, dark); continue; }
+    if (h.kind === 'orang') { onHill(c, hillDy(sx + 7), () => drawCustomerEnt(c, h, sx, dark)); continue; }
     if (h.kind === 'opah') { drawOpahEnt(c, h, sx, dark); continue; }
+    if (hillOn() && h.style === 'kutai') drawRumahBukit(c, h, sx);
+    onHill(c, houseLift(h, sx), () => drawHouseOne(c, h, sx, dark));
+    if (h.state !== 'deco') onHill(c, hillDy(sx - 3), () => {
+      c.drawImage(S.sign, sx - 14, ROAD_TOP - 35);
+      text(c, String(h.idx), sx - 2.5, ROAD_TOP - 28.5, { size: 6, color: '#fff', outline: null });
+    });
+  }
+}
+function drawHouseOne(c, h, sx, dark) {
     const kutai = h.style === 'kutai';
     c.drawImage((kutai ? S.houseK : S.house)[h.v], sx - 2, ROAD_TOP - 70);
     if (!kutai && h.v % 2 === 0) c.drawImage(S.tempayan, sx + 62, ROAD_TOP - 17);
@@ -2274,13 +2447,6 @@ function drawHouses(c) {
         c.fillStyle = ['#ff5a6a', '#ffd447', '#5ae0ff'][on]; c.fillRect(lx, ly, 2, 2);
       }
     }
-    // papan nombor rumah
-    if (h.state !== 'deco') {
-      const px = sx - 14;
-      c.drawImage(S.sign, px, ROAD_TOP - 35);
-      text(c, String(h.idx), px + 11.5, ROAD_TOP - 28.5, { size: 6, color: '#fff', outline: null });
-    }
-  }
 }
 
 function drawCustomerEnt(c, h, sx, dark) {
@@ -2313,7 +2479,7 @@ function drawItems(c) {
   for (const it of L.items) {
     if (it.taken) continue;
     const sx = Math.round(it.x - G.cam); if (sx > W + 20) break; if (sx < -20) continue;
-    const by = Math.round(it.y + Math.sin(G.anim * 4 + it.x * 0.1) * 1.5);
+    const by = hillDy(sx) + Math.round(it.y + Math.sin(G.anim * 4 + it.x * 0.1) * 1.5);
     let spr = it.type === 'jar' ? S.jar : it.type === 'ketupat' ? S.ketupat : it.type === 'duit' ? S.duit : S.kuih[it.k];
     c.drawImage(spr, sx - (spr.width >> 1), by - (spr.height >> 1));
     if ((it.type !== 'kuih' || (Math.floor(G.anim * 2 + it.x) % 5 === 0)) && Math.sin(G.anim * 6 + it.x) > 0.7) {
@@ -2330,6 +2496,12 @@ function drawGooseEnt(c) {
   c.fillStyle = 'rgba(20,10,30,0.25)'; c.fillRect(Math.round(gs.x) + 5, GY - 1, 16, 2);
 }
 
+// air menitik dari songkok, lengan baju, samping & peti; percikan kecil bila hujan kena badan
+const TITIS = [[2, -33, 9], [-13, -19, 12], [-2, -19, 13], [11, -23, 14], [8, -28, 8], [3, -15, 9], [-7, -19, 11]];
+function drawBasah(c, k) {
+  TITIS.forEach(([x, y, d], i) => { const ph = (G.anim * 1.7 + i * 0.37) % 1; c.fillStyle = i % 2 ? '#bfe8ff' : '#e6f7ff'; c.fillRect(Math.round((x - ph * 3) * k), Math.round((y + ph * ph * d) * k), k, 2 * k); });
+  for (let i = 0; i < 5; i++) { const n = Math.floor(G.anim * 7 + i * 0.7), ph = (G.anim * 7 + i * 0.7) % 1, hx = [4, -10, -5, 1, 8][(n + i) % 5], hy = [-41, -37, -37, -41, -31][(n + i) % 5]; c.fillStyle = `rgba(225,244,255,${0.9 - ph * 0.8})`; const e = Math.round(1 + ph * 2); c.fillRect((hx - e) * k, (hy - Math.round(ph * 2)) * k, k, k); c.fillRect((hx + e) * k, (hy - Math.round(ph * 2)) * k, k, k); }
+}
 function drawPlayer(c, scale = 1, cx = null) {
   const p = G.player;
   if (p.splashT > 0) return;
@@ -2346,11 +2518,12 @@ function drawPlayer(c, scale = 1, cx = null) {
   if (crashing) {
     const k = clamp(p.crashT / 0.9, 0, 1), lift = Math.sin(k * Math.PI) * 34;
     c.translate(Math.round(x + 22 + k * 20), Math.round(p.y - 18 - lift)); c.rotate(-Math.round(k * 12) * (Math.PI / 6));
-    c.drawImage(spr, -22, -23);
+    c.drawImage(spr, -28, -23); drawBoxLogo(c, -27, -16);
   } else {
-    const ang = p.grounded ? 0 : clamp(p.vy * 0.00045, -0.16, 0.16);
+    const ang = (p.grounded ? 0 : clamp(p.vy * 0.00045, -0.16, 0.16)) + (cx == null ? hillAngle() * (p.grounded ? 1 : 0.6) : 0);
     c.translate(x + 11 * scale, Math.round(p.y) - vib); c.rotate(ang);
-    c.drawImage(spr, -11 * scale, -41 * scale, spr.width * scale, spr.height * scale);
+    c.drawImage(spr, -17 * scale, -41 * scale, spr.width * scale, spr.height * scale); drawBoxLogo(c, -16 * scale, -34 * scale, scale);
+    if (rainy && rainK() > 0.1) drawBasah(c, scale);
   }
   c.restore();
   if (skyAt(G.tod).dark > 0.05 && !crashing) G.lights.push({ x: x + 39 * scale, y: Math.round(p.y) - 26 * scale, r: 30, i: 1, cone: true });
@@ -2370,7 +2543,7 @@ function drawFx(c) {
     const k = Math.min(frames.length - 1, Math.floor((f.t / f.dur) * frames.length));
     const spr = frames[k], w = Math.round(spr.width * f.sc), h = Math.round(spr.height * f.sc);
     c.globalAlpha = f.kind === 'puff' ? clamp(1.7 - (f.t / f.dur) * 1.7, 0, 1) : 1;
-    c.drawImage(spr, Math.round(f.x - w / 2), Math.round(f.y - h / 2), w, h);
+    c.drawImage(spr, Math.round(f.x - w / 2), Math.round(f.y - h / 2) + hillDy(f.x), w, h);
     if (f.kind === 'explo' && f.t < 0.3) G.lights.push({ x: f.x, y: f.y, r: 40 * f.sc, i: 1 });
   }
   c.globalAlpha = 1;
@@ -2392,16 +2565,16 @@ function drawPackages(c) {
   for (const pk of G.packages) {
     const k = clamp(pk.t / pk.dur, 0, 1);
     const tx = pk.tx - G.cam;
-    const x = lerp(pk.sx, tx, k), y = lerp(pk.sy, pk.ty, k) - Math.sin(k * Math.PI) * 42;
+    const x = lerp(pk.sx, tx, k), y = lerp(pk.sy, pk.ty + hillDy(tx), k) - Math.sin(k * Math.PI) * 42;
     const spr = pk.spr || S.gift; c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(Math.round(k * 7 / (Math.PI / 4)) * (Math.PI / 4)); c.drawImage(spr, -(spr.width >> 1), -(spr.height >> 1)); c.restore();
   }
 }
 
-function drawParticles(c, list) {
+function drawParticles(c, list, ground = false) {
   for (const p of list) {
     c.globalAlpha = p.fade === false ? 1 : clamp((p.life / p.max) * 1.6, 0, 1);
-    if (p.spr) { c.save(); c.translate(Math.round(p.x), Math.round(p.y)); c.rotate(Math.round((p.rot || 0) / (Math.PI / 4)) * (Math.PI / 4)); c.drawImage(p.spr, -(p.spr.width >> 1), -(p.spr.height >> 1)); c.restore(); }
-    else { c.fillStyle = p.color; const s = p.size || 1; c.fillRect(Math.round(p.x), Math.round(p.y), s, s); }
+    if (p.spr) { c.save(); c.translate(Math.round(p.x), Math.round(p.y) + (ground ? hillDy(p.x) : 0)); c.rotate(Math.round((p.rot || 0) / (Math.PI / 4)) * (Math.PI / 4)); c.drawImage(p.spr, -(p.spr.width >> 1), -(p.spr.height >> 1)); c.restore(); }
+    else { c.fillStyle = p.color; const s = p.size || 1; c.fillRect(Math.round(p.x), Math.round(p.y) + (ground ? hillDy(p.x) : 0), s, s); }
   }
   c.globalAlpha = 1;
 }
@@ -2432,12 +2605,12 @@ function drawMarkers(c) {
       continue;
     }
     if (h.open && h.state === 'done' && h.hits < h.max) {
-      const by = 170 + Math.round(Math.sin(G.anim * 6) * 2);
+      const by = Math.max(104, 170 + (hillOn() ? houseLift(h, sx) : 0)) + Math.round(Math.sin(G.anim * 6) * 2);
       text(c, 'TEKAN LAGI!', clamp(cx, 40, W - 40), by, { size: 5, color: '#ffd447' });
       continue;
     }
     if (orang && h.state === 'pending') {
-      const by = ROAD_TOP - 46 + Math.round(Math.sin(G.anim * 6) * 1.5);
+      const by = ROAD_TOP - 46 + hillDy(cx) + Math.round(Math.sin(G.anim * 6) * 1.5);
       c.font = `7px ${FONT_BODY}`; const tw = Math.ceil(c.measureText(h.name).width) + 8;
       const lx = clamp(cx, (tw >> 1) + 3, W - (tw >> 1) - 3);
       c.fillStyle = PAL.ink; c.fillRect(lx - (tw >> 1) - 1, by - 22, tw + 2, 10);
@@ -2449,7 +2622,7 @@ function drawMarkers(c) {
       continue;
     }
     if (h.state === 'pending') {
-      const by = 166 + Math.round(Math.sin(G.anim * 5) * 2);
+      const by = Math.max(104, 166 + (hillOn() ? houseLift(h, sx) : 0)) + Math.round(Math.sin(G.anim * 5) * 2);
       // label nama
       c.font = `7px ${FONT_BODY}`; const tw = Math.ceil(c.measureText(h.name).width) + 10;
       const lx = clamp(cx, (tw >> 1) + 3, W - (tw >> 1) - 3);
@@ -2462,7 +2635,7 @@ function drawMarkers(c) {
       c.fillStyle = PAL.ink; c.fillRect(cx - 4, by + 12, 9, 1); c.fillRect(cx - 3, by + 13, 7, 1); c.fillRect(cx - 2, by + 14, 5, 1); c.fillRect(cx - 1, by + 15, 3, 1);
       c.fillStyle = '#ffd447'; c.fillRect(cx - 3, by + 12, 7, 1); c.fillRect(cx - 2, by + 13, 5, 1); c.fillRect(cx - 1, by + 14, 3, 1);
     } else if (h.state === 'done' && h.thanks > 0) {
-      const a = clamp(h.thanks, 0, 1), by = (orang ? ROAD_TOP - 52 : 172) - Math.round((1.6 - h.thanks) * 6);
+      const a = clamp(h.thanks, 0, 1), by = Math.max(100, (orang ? ROAD_TOP - 52 : 172) + (hillOn() ? houseLift(h, sx) : 0)) - Math.round((1.6 - h.thanks) * 6);
       c.globalAlpha = a;
       c.fillStyle = PAL.ink; c.fillRect(cx - 34, by - 9, 68, 18);
       c.fillStyle = '#fff'; c.fillRect(cx - 33, by - 8, 66, 16); c.fillRect(cx - 3, by + 8, 5, 3);
@@ -2472,7 +2645,7 @@ function drawMarkers(c) {
       c.globalAlpha = 1;
     } else if (h.state === 'missed' && h.thanks > 0) {
       c.globalAlpha = clamp(h.thanks, 0, 1);
-      text(c, '?', cx, orang ? ROAD_TOP - 40 : 172, { size: 12, color: '#ff6b6b' });
+      text(c, '?', cx, (orang ? ROAD_TOP - 40 : 172) + hillDy(cx), { size: 12, color: '#ff6b6b' });
       c.globalAlpha = 1;
     }
   }
@@ -2611,23 +2784,28 @@ function render() {
   const shy = G.shake > 0 ? Math.round((Math.random() - 0.5) * 3 * (G.shake / 0.35)) : 0;
   wc.translate(shx, shy);
   const lem = isLemang();
-  if (lem) { drawRiverBack(wc, t); drawVergeR(wc); }
+  if (lem && hillOn()) { drawHillBack(wc, t); warpHill(wc, VERGE_TOP - 2, H, (c) => { drawVergeR(c); }); }
+  else if (lem) { drawRiverBack(wc, t); drawVergeR(wc); }
   else { drawClouds(wc, t); drawFarLayers(wc, t); drawSawah(wc, t); drawVerge(wc); }
   drawDecor(wc);
   drawHouses(wc);
-  if (lem) drawRoadR(wc); else drawRoad(wc);
-  if (G.level) for (const cr of G.level.crossings) { if (cr.x - G.cam > W + 10) break; drawCrossing(wc, cr); }
-  drawZones(wc);
+  warpHill(wc, 250, H, (c) => {
+    if (lem) drawRoadR(c); else drawRoad(c);
+    if (G.level) for (const cr of G.level.crossings) { if (cr.x - G.cam > W + 10) break; drawCrossing(c, cr); }
+    drawZones(c);
+  });
   drawObstacles(wc);
   drawItems(wc);
-  drawGooseEnt(wc);
-  drawChaser(wc);
+  onHill(wc, G.goose ? hillDy(G.goose.x + 13) : 0, () => drawGooseEnt(wc));
+  onHill(wc, G.chaser ? hillDy(G.chaser.x + 30) : 0, () => {
+    const cx = G.chaser ? G.chaser.x + 30 : 0; wc.save(); wc.translate(cx, GY); wc.rotate(hillAngle(cx)); wc.translate(-cx, -GY); drawChaser(wc); wc.restore();
+  });
   if (G.state === 'menu') drawPlayer(wc, G.menuScale, 70);
   else drawPlayer(wc);
   drawPackages(wc);
   drawFx(wc);
-  if (lem) drawFrontR(wc); else drawFrontCanal(wc);
-  drawParticles(wc, G.particles);
+  if (hillOn()) { wc.fillStyle = '#285a30'; wc.fillRect(0, H - 34, W, 34); warpHill(wc, ROAD_BOT - 3, H, drawFrontHill); } else if (lem) drawFrontR(wc); else drawFrontCanal(wc);
+  drawParticles(wc, G.particles, true);
   drawForeground(wc);
   let dark = 0;
   if (useWorld) { dark = drawLighting(t); ctx.drawImage(worldCv, 0, 0, W, H); } else ctx.restore();
@@ -2655,7 +2833,7 @@ function drawCrashScene(c) {
   }
   const bob = Math.round(Math.sin(G.anim * 3) * 2);
   // vespa terbalik
-  c.save(); c.translate(80, 86 + bob); c.rotate(-0.55); c.drawImage(S.vespaBare, -44, -44, 88, 88); c.restore();
+  c.save(); c.translate(80, 86 + bob); c.rotate(-0.55); c.drawImage(S.vespaBare, -56, -44, 100, 88); drawBoxLogo(c, -54, -30, 2); c.restore();
   // api & asap hitam berkepul (gaya arked)
   const cyc = Math.floor(G.anim * 8);
   c.drawImage(S.explo[1 + (cyc % 2)], 52, 92, 24, 24);
@@ -2698,7 +2876,7 @@ function assetPaper(c, title) {
 }
 function drawAssetSheet(c) {
   const cell = assetPaper(c, 'JALAN & KAMPUNG A');
-  c.drawImage(S.vespa[0], 10, 24, 66, 66); cell(44, 96, 'Busana Melayu');
+  c.drawImage(S.vespa[0], 6, 24, 75, 66); drawBoxLogo(c, 7.5, 34.5, 1.5); cell(44, 96, 'Busana Melayu');
   c.drawImage(S.ayam[0], 112, 48, 30, 26); for (let k = 0; k < 3; k++) c.drawImage(S.anak[k % 2], 146 + k * 14, 60, 16, 16);
   for (let x = 0; x < 30; x++) { const h = Math.max(1, Math.round(Math.sin(Math.PI * (x + 0.5) / 30) * 8)); c.fillStyle = Math.floor(x / 5) % 2 ? '#ffd23f' : '#1d1530'; c.fillRect(120 + x, 90 - h, 1, h); }
   c.drawImage(S.duit, 166, 76, 14, 18); cell(155, 100, 'Ayam, Bonggol, Duit Raya');
@@ -2714,7 +2892,7 @@ function drawAssetSheet(c) {
 
 function drawAssetSheet2(c) {
   const cell = assetPaper(c, 'KAMPUNG B & RUMAH OPAH');
-  c.drawImage(S.vespaRain[0], 10, 24, 60, 60); cell(40, 90, 'Baju Hujan & Beg Plastik');
+  c.drawImage(S.vespaRain[0], 6, 24, 75, 66); drawBoxLogo(c, 7.5, 34.5, 1.5); cell(40, 96, 'Basah Lencun');
   c.drawImage(S.houseK[0], 112, 26, 82, 72); cell(155, 104, 'Rumah Kutai (kelarai)');
   c.drawImage(S.katak[0], 8, 112, 24, 19); c.drawImage(S.katak[1], 34, 108, 24, 19); c.drawImage(S.payung[0], 64, 112, 30, 22); cell(50, 142, 'Katak & Payung Terbang');
   c.drawImage(S.treeFall, 108, 104, 26, 48); c.drawImage(S.dahan, 140, 132, 40, 17); cell(150, 160, 'Petir & Dahan Patah');
@@ -3352,6 +3530,7 @@ function setupFrame(name) {
     for (let i = 0; i < houseIdx; i++) { L0().houses[i].state = i % 7 === 3 ? 'missed' : 'done'; L0().houses[i].thanks = 0; }
     G.delivered = L0().houses.filter((x) => x.state === 'done').length; G.processed = houseIdx;
     G.phaseIdx = phaseOfTod(tod);
+    if (village) { rand = mulberry32(houseIdx * 7 + 5); addDecor(L0(), G.cam - 60, G.cam + W + 40, village); sortLevel(L0()); }
   };
   const obs = (type, sx, extra = {}) => { const dims = { lubang: [22, 3], batu: [15, 11], tahi: [14, 6], kelapa: [11, 10], bonggol: ROLE_DIM.bonggol, ayam: ROLE_DIM.ayam, mercun: ROLE_DIM.tap, katak: ROLE_DIM.tap, lembu: ROLE_DIM.hold, banjir: ROLE_DIM.hold, durian: ROLE_DIM.drop, dahan: ROLE_DIM.drop, meriam: ROLE_DIM.rhythm, petir: ROLE_DIM.rhythm, kera: ROLE_DIM.steal, payung: ROLE_DIM.steal }[type]; const role = { mercun: 'tap', katak: 'tap', lembu: 'hold', banjir: 'hold', durian: 'drop', dahan: 'drop', meriam: 'rhythm', petir: 'rhythm', kera: 'steal', payung: 'steal' }[type] || type; G.level.obs.push({ type, role, x: at(sx), w: dims[0], h: dims[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1, ...extra }); G.level.obs.sort((a, b) => a.x - b.x); };
   const item = (type, sx, y, k = 0) => { G.level.items.push({ type, k, x: at(sx), y, taken: false }); G.level.items.sort((a, b) => a.x - b.x); };
@@ -3462,6 +3641,13 @@ function setupFrame(name) {
       G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false; G.lightning = 0.35;
       G.chaser = { type: 'kereta', x: 4, warn: 0, hit: false, passed: false, hitT: 0, ex: 0, honk2: true };
       break;
+    case 'kg-b3':
+      stage(16, 104, 0.3, 'lemang'); G.score = 1960; G.kuih = 30; G.combo = 4; obs('batu', 196);
+      for (let k = 0; k < 4; k++) item('kuih', 62 + k * 13, GY - 34 - (k % 3 ? 8 : 0), k % 4);
+      break;
+    case 'kg-b4':
+      stage(21, 112, 0.68, 'lemang'); G.score = 2940; G.kuih = 44; obs('dahan', 84, { state: 'fall', fy: 232 }); item('jar', 60, GY - 60);
+      break;
     case 'kg-b-malam':
       stage(25, 110, 0.88, 'lemang'); G.score = 3720; G.lives = 2; G.kuih = 54;
       G.level.decor.push({ type: 'pondok', x: at(4) }); G.level.decor.sort((a, b) => a.x - b.x);
@@ -3472,7 +3658,7 @@ function setupFrame(name) {
       break;
     }
   }
-  if (['siang', 'petang', 'hantar', 'senja', 'malam', 'banner', 'jalan', 'kg-a1', 'kg-b1', 'kg-b-malam', 'opah'].includes(name)) for (let i = 0; i < 4; i++) G.fx.push({ kind: 'puff', x: PX - i * 9, y: GY - 8 - i * 3, t: i * 0.11, dur: 0.45, vx: 0, vy: 0, sc: 0.32, col: 'smoke', world: true });
+  if (['siang', 'petang', 'hantar', 'senja', 'malam', 'banner', 'jalan', 'kg-a1', 'kg-b1', 'kg-b3', 'kg-b-malam', 'opah'].includes(name)) for (let i = 0; i < 4; i++) G.fx.push({ kind: 'puff', x: PX - i * 9, y: GY - 8 - i * 3, t: i * 0.11, dur: 0.45, vx: 0, vy: 0, sc: 0.32, col: 'smoke', world: true });
   if (name === 'menu' || name === 'pdpa') for (let i = 0; i < 4; i++) G.fx.push({ kind: 'puff', x: 66 - i * 14, y: GY - 14 - i * 4, t: i * 0.13, dur: 0.55, vx: 0, vy: 0, sc: 0.6, col: 'smoke', world: true });
   updateHud();
 }

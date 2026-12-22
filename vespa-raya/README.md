@@ -41,7 +41,7 @@ npx serve vespa-raya
 3. **Hantaran 11–29 dalam kampung pilihan.** Kedua-dua kampung guna **benih rawak yang sama** untuk susunan halangan, jadi bilangan, jarak dan masa reaksi sama. Hanya "kulit" halangan berbeza.
 4. **Hantaran 30, Rumah Opah**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**. Tekan HANTAR 3x untuk bonus.
 
-| Peranan halangan | Kampung A: Kampung Ketupat (cerah, sawah) | Kampung B: Kampung Lemang (hujan lebat, tepi paya) |
+| Peranan halangan | Kampung A: Kampung Ketupat (cerah, sawah) | Kampung B: Kampung Lemang (hujan lebat, jalan berbukit, hutan buluh) |
 | --- | --- | --- |
 | Lompat pendek | Mercun di jalan | Katak melompat |
 | Lompat panjang | Lembu tidur tengah jalan | Banjir + batang hanyut |
@@ -51,7 +51,7 @@ npx serve vespa-raya
 | Curi markah (tak hilang nyawa) | Kera curi kuih | Payung makcik terbang |
 | Rumah | Rumah kampung tebar layar | Rumah Kutai: tiang tinggi, dinding kelarai, atap limas nipah |
 
-Di Kampung B penunggang memakai baju hujan plastik dan beg plastik merah atas songkok. Hujan berhenti dekat Rumah Opah.
+Di Kampung B penunggang tidak memakai baju hujan: baju Melayunya basah lencun dengan air menitik. Hujan berhenti dekat Rumah Opah.
 
 ## Muzik (gubahan asal)
 
@@ -147,9 +147,9 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | Peranan & jenis halangan | `fillHazards`, `ROLE_TYPE`, `ROLE_DIM`, `RHYTHM_PERIOD` |
 | Tingkah laku halangan | `updateObstacles`, `stealKuih`, `updateChasers` |
 | Warna jenama & logo dalam permainan | `BRAND`, `drawLogo`, `drawBillboard`, `placeBillboards` (`game.js`); `:root` (`style.css`) |
-| Pakaian penunggang (termasuk baju hujan) | `drawRider` |
+| Pakaian penunggang (termasuk basah lencun) | `drawRider` |
 | Rumah kampung / Kutai / Rumah Opah | `drawHouse`, `drawKutai`, `drawOpahHouse`, `drawOven` |
-| Latar hujan & paya | `drawRiverBack`, `drawRain`, `rainK` |
+| Bukit, buluh & hujan | `hillAt`, `drawHillBack`, `drawRumpun`, `drawRain`, `rainK` |
 | Nama penerima | `NAMES`, `NAMES_ORANG` |
 | Teks bila terlanggar | `HURT_TEXT`, `HURT_LEMANG` |
 | Letupan, asap, debu, serpihan | `drawExplo`, `drawPuff`, `fx()`, `debris()`, `hurt` |
