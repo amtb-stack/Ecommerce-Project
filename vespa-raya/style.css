@@ -183,12 +183,12 @@ body {
 .tap-ico::after { content: ""; position: absolute; inset: calc(var(--px) * 2.5); border-radius: 50%; background: var(--cream); }
 @keyframes tap { 50% { transform: scale(0.8); } }
 .btn-deliver {
-  --c: var(--red); --cd: var(--red-deep);
+  --c: var(--raya); --cd: var(--raya-deep);
   pointer-events: auto; font-size: calc(var(--px) * 8); padding: calc(var(--px) * 7.5) calc(var(--px) * 11); display: flex; align-items: center; gap: calc(var(--px) * 5);
   border: calc(var(--px) * 2.5) solid transparent;
-  background: linear-gradient(var(--c), var(--c)) padding-box, repeating-linear-gradient(-45deg, var(--gold) 0 calc(var(--px) * 3), var(--red-deep) calc(var(--px) * 3) calc(var(--px) * 6)) border-box;
+  background: linear-gradient(var(--c), var(--c)) padding-box, repeating-linear-gradient(-45deg, var(--gold) 0 calc(var(--px) * 3), var(--raya-deep) calc(var(--px) * 3) calc(var(--px) * 6)) border-box;
 }
-.btn-deliver.ready { --c: #ff3a3a; --cd: var(--red-deep); --fg: #fff; animation: ready 0.36s steps(2) infinite; }
+.btn-deliver.ready { --c: var(--raya-hi); --cd: var(--raya-deep); --fg: #fff; animation: ready 0.36s steps(2) infinite; }
 @keyframes ready { 50% { --c: var(--gold); --cd: var(--gold-deep); --fg: var(--ink); } }
 .btn-deliver.cool { filter: grayscale(0.6) brightness(0.8); }
 .gift-ico { width: calc(var(--px) * 9); height: calc(var(--px) * 9); background: var(--gift) center / contain no-repeat; image-rendering: pixelated; }

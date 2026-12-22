@@ -12,11 +12,11 @@ Semua grafik dilukis dengan kod (tiada fail imej), muzik & bunyi disintesis deng
 | --- | --- |
 | Logo | `assets/thebaker-logo.png` (merah), `assets/thebaker-logo-white.png` (putih), `assets/thebaker-hat.png`, `assets/favicon.png` |
 | Merah logo | `#ff0000` |
-| Merah UI (butang, HUD, panel) | `#e3141f`, gelap `#a00c16`, sangat gelap `#5e0a12` |
+| Hijau raya UI (butang, HUD, panel) | `#14814a`, cerah `#35b36c`, gelap `#0b5a33`; merah hanya pada motor, peti dan logo |
 | Putih & krim tepung | `#ffffff`, `#fff6ea` |
 
 Logo muncul di menu utama, setiap panel (PDPA, Cara Main, Papan Kedudukan, Rehat, Keputusan), skrin ALAHAI OPPS, lencana Misi Selesai, sudut kiri bawah semasa bermain, sepanduk misi, papan iklan tepi jalan dan ketuhar Rumah Opah.
-Penunggang memakai baju Melayu merah The Baker dengan samping songket hitam-emas, dan membawa peti penghantaran merah berikon topi chef.
+Penunggang memakai baju Melayu hijau zamrud dengan samping songket hitam-emas, dan membawa peti penghantaran merah berikon topi chef.
 
 ## Cara jalankan
 
