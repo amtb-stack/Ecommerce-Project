@@ -55,15 +55,15 @@ Di Kampung B penunggang tidak memakai baju hujan: baju Melayunya basah lencun de
 
 ## Muzik (gubahan asal)
 
-Dalam permainan, muzik mengikut ciri lagu raya klasik 1950-90an: tonaliti major, biola dan akordion dengan orkestra kecil, rebana dan gong, serta rentak joget dan pukulan kompang.
+Lagu dalam permainan ialah gubahan asal bergaya lagu rakyat dan raya, dirakam dengan sampel alat FluidR3 GM (lesen MIT) dan kompang sintesis. Untuk ubah melodi atau tempo, sunting `tools/lagu.py` dan jalankan semula, kemudian kemas kini `len` dalam `SONGS` jika tempoh berubah.
 
 | Keadaan | Rentak & alat |
 | --- | --- |
 | Menu, keputusan | Gamelan Melayu: saron, keromong, gambang, kenong, gong agung, gendang ibu/anak |
-| Jalan bersama & Kampung Ketupat | Joget raya, G major: biola, akordion, seruling, bass gambus, gendang, rebana, kompang, gong |
-| Kampung Lemang | Joget kompang, D major: kompang tiga lapis dan solo kompang, seruling, akordion, biola, gendang, gong (+ bunyi hujan & guruh) |
-| Fasa seterusnya | Makin meriah: akordion menggandakan melodi, seruling harmoni, kompang |
-| Nyawa tinggal 1 | Lagu sama lebih laju, degupan jantung, tremolo biola |
+| Jalan bersama & Kampung Ketupat | "Jalan ke Rumah Opah", G major: biola, akordion, seruling, gitar, bass, koir, kompang |
+| Kampung Lemang | "Kompang Bukit Buluh", A minor ke C major: kompang, seruling, akordion, biola, koir (+ bunyi hujan & guruh) |
+| Fasa seterusnya | Lagu sama, semakin laju sedikit |
+| Nyawa tinggal 1 | Rakaman versi tegang: 12% lebih laju, degupan jantung, biola tremolo |
 | ALAHAI OPPS | Trombon sedih "wah-wah-wah-waaah", boing, ba-dum-tss, kemudian tuba oom-pah + kazoo |
 
 ## Aliran skrin
@@ -153,7 +153,7 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | Nama penerima | `NAMES`, `NAMES_ORANG` |
 | Teks bila terlanggar | `HURT_TEXT`, `HURT_LEMANG` |
 | Letupan, asap, debu, serpihan | `drawExplo`, `drawPuff`, `fx()`, `debris()`, `hurt` |
-| Muzik & bunyi gagal | `SONG_JOGET`, `SONG_KOMPANG`, `SONG_MENU`, `Sfx.crash`, `Sfx.stepDizzy` |
+| Muzik & bunyi gagal | `SONGS`, `tools/lagu.py`, `SONG_MENU`, `Sfx.crash`, `Sfx.stepDizzy` |
 | Markah hantaran / combo | `deliver`, `comboMult` |
 
 Teks butang & panel ada dalam `index.html`; gaya dalam `style.css`.

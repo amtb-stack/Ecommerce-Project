@@ -1006,8 +1006,8 @@ function heartURI(fill, shine) {
 // ============================================================
 // Audio — gamelan Melayu & zapin raya (gubahan asal, disintesis WebAudio)
 //   menu   : gamelan Melayu (saron, keromong, gambang, kenong, gong agung, gendang ibu/anak)
-//   Kg. Ketupat : joget raya, G major (biola, akordion, seruling, gambus bas, gendang, rebana, kompang, gong)
-//   Kg. Lemang  : joget kompang, D major (kompang 3 lapis + solo, seruling, akordion, biola, gendang, gong)
+//   Kg. Ketupat : "Jalan ke Rumah Opah", G major (rakaman, lihat SONGS)
+//   Kg. Lemang  : "Kompang Bukit Buluh", A minor ke C major (rakaman, lihat SONGS)
 //   tegang : versi dramatik bila nyawa tinggal satu
 //   pening : lagu "pening-pening" untuk skrin ALAHAI OPPS
 // ============================================================
@@ -1032,66 +1032,15 @@ const SONG_MENU = { beats: MENU_TUNE.map(MIDI), len: MENU_TUNE.length * 4 };
 const PENTA = []; for (let o = 3; o <= 7; o++) for (const n of [2, 4, 6, 9, 11]) PENTA.push(o * 12 + n);
 const pentaIdx = (m) => { let best = 0; for (let i = 0; i < PENTA.length; i++) if (Math.abs(PENTA[i] - m) < Math.abs(PENTA[best] - m)) best = i; return best; };
 const GENDANG_IBU = 'D..T.DT.', GENDANG_ANAK = '.t.t..t.';
-// Kompang raya: induk (P), anak (p), peningkah (K)
-const KOMPANG_A = 'P.pK.pP.pK.p', KOMPANG_B = 'P.pKP.pKP.pK';
-// ---- Lagu raya klasik (gubahan asal) ----
-// Ciri lagu raya 1950-90an: tonaliti major, biola + akordion + orkestra kecil, rebana & gong,
-// dengan rentak joget dan pukulan kompang.
-function chord(name) { const m = name.match(/^([A-G][#b]?)(m?)(7?)$/); return { root: MIDI(m[1] + '3'), iv: m[2] ? [0, 3, 7] : m[3] ? [0, 4, 7, 10] : [0, 4, 7] }; }
-function harm(m, scale, steps) {
-  // naik/turun `steps` darjah dalam skala (cth. 2 = harmoni ketiga)
-  const pcs = scale.map((x) => x % 12), pc = ((m % 12) + 12) % 12, i = pcs.indexOf(pc);
-  if (i < 0) return m + (steps > 0 ? 4 : -3);
-  const j = i + steps, oct = Math.floor(j / 7), jj = ((j % 7) + 7) % 7;
-  const rel = (k) => (pcs[k] - pcs[0] + 12) % 12;
-  return m - rel(i) + rel(jj) + 12 * oct;
-}
-// Rentak joget: 12 langkah sebar (4 ketukan x 3), melodi berayun tiga lawan bas dua
-// Kampung Ketupat: joget raya, G major, biola & akordion di hadapan
-const SONG_JOGET = seqToSong([
-  [['D5', 2], ['E5', 1], ['D5', 2], ['B4', 1], ['G4', 2], ['A4', 1], ['B4', 3]],
-  [['C5', 2], ['B4', 1], ['A4', 2], ['B4', 1], ['C5', 3], ['A4', 3]],
-  [['A4', 2], ['B4', 1], ['C5', 2], ['D5', 1], ['E5', 2], ['D5', 1], ['C5', 3]],
-  [['B4', 2], ['C5', 1], ['B4', 2], ['A4', 1], ['G4', 4], ['-', 2]],
-  [['D5', 2], ['E5', 1], ['D5', 2], ['B4', 1], ['G4', 2], ['A4', 1], ['B4', 3]],
-  [['E5', 2], ['F#5', 1], ['G5', 2], ['E5', 1], ['C5', 3], ['E5', 3]],
-  [['D5', 2], ['C5', 1], ['B4', 2], ['A4', 1], ['F#4', 2], ['A4', 1], ['C5', 3]],
-  [['B4', 2], ['A4', 1], ['G4', 5], ['-', 4]],
-  [['G5', 3], ['F#5', 1], ['E5', 2], ['B4', 3], ['E5', 3]],
-  [['E5', 3], ['D5', 1], ['C5', 2], ['G4', 3], ['C5', 3]],
-  [['D5', 1], ['E5', 1], ['D5', 1], ['B4', 3], ['D5', 3], ['G5', 3]],
-  [['F#5', 2], ['E5', 1], ['D5', 2], ['C5', 1], ['A4', 4], ['-', 2]],
-  [['G5', 3], ['F#5', 1], ['E5', 2], ['B4', 3], ['E5', 3]],
-  [['E5', 2], ['G5', 1], ['E5', 2], ['D5', 1], ['C5', 3], ['E5', 3]],
-  [['D5', 2], ['E5', 1], ['D5', 1], ['C5', 1], ['A4', 1], ['F#4', 2], ['A4', 1], ['C5', 3]],
-  [['G4', 2], ['B4', 1], ['D5', 3], ['G5', 4], ['-', 2]],
-], null, 12);
-SONG_JOGET.chords = ['G', 'D7', 'D7', 'G', 'G', 'C', 'D7', 'G', 'Em', 'C', 'G', 'D7', 'Em', 'C', 'D7', 'G'].map(chord);
-const JOGET_SCALE = [67, 69, 71, 72, 74, 76, 78];
-const JOGET_BPM = [0, 116, 121, 126, 131];
-// Kampung Lemang: joget kompang, D major; kompang memimpin dan ada solo pada bar 8 & 16
-const SONG_KOMPANG = seqToSong([
-  [['A4', 3], ['D5', 3], ['F#5', 2], ['E5', 1], ['D5', 3]],
-  [['B4', 2], ['D5', 1], ['B4', 3], ['A4', 4], ['-', 2]],
-  [['E5', 3], ['C#5', 3], ['E5', 2], ['F#5', 1], ['G5', 3]],
-  [['F#5', 2], ['E5', 1], ['D5', 3], ['D5', 4], ['-', 2]],
-  [['A4', 3], ['D5', 3], ['F#5', 2], ['E5', 1], ['D5', 3]],
-  [['B4', 2], ['C#5', 1], ['D5', 3], ['G5', 3], ['F#5', 3]],
-  [['E5', 2], ['F#5', 1], ['E5', 2], ['C#5', 1], ['A4', 2], ['B4', 1], ['C#5', 3]],
-  [['D5', 3], ['-', 9]],
-  [['F#5', 2], ['F#5', 1], ['E5', 2], ['D5', 1], ['B4', 3], ['D5', 3]],
-  [['G5', 2], ['F#5', 1], ['E5', 2], ['D5', 1], ['B4', 3], ['G4', 3]],
-  [['A4', 2], ['B4', 1], ['D5', 2], ['E5', 1], ['F#5', 3], ['A5', 3]],
-  [['G5', 2], ['F#5', 1], ['E5', 3], ['E5', 4], ['-', 2]],
-  [['F#5', 2], ['F#5', 1], ['E5', 2], ['D5', 1], ['B4', 3], ['D5', 3]],
-  [['E5', 2], ['F#5', 1], ['G5', 3], ['B5', 3], ['G5', 3]],
-  [['F#5', 2], ['E5', 1], ['C#5', 2], ['B4', 1], ['A4', 2], ['C#5', 1], ['E5', 3]],
-  [['D5', 3], ['-', 9]],
-], null, 12);
-SONG_KOMPANG.chords = ['D', 'D', 'A7', 'D', 'D', 'G', 'A7', 'D', 'Bm', 'G', 'D', 'A7', 'Bm', 'Em', 'A7', 'D'].map(chord);
-const KOMPANG_SCALE = [62, 64, 66, 67, 69, 71, 73];
-const KOMPANG_BPM = [0, 112, 117, 122, 127];
-const GENDANG_JOGET = 'D.tT.tD.DT.t', REBANA_J = '..t..t..t..t', HEART_J = 'B.B...B.B...', KOMPANG_SOLO = 'PpKPpKPKPKKK';
+// ---- Lagu dalam permainan ----
+// Gubahan asal bergaya lagu rakyat & raya, dirakam dengan sampel alat sebenar (tools/lagu.py).
+// `len` = tempoh satu pusingan; fail ada 0.25 saat ekor di kedua-dua hujung supaya gelung tidak putus.
+const SONGS = {
+  ketupat: { src: 'assets/lagu-ketupat.mp3', len: 62.950820 },
+  'ketupat-tegang': { src: 'assets/lagu-ketupat-tegang.mp3', len: 56.206089 },
+  lemang: { src: 'assets/lagu-lemang.mp3', len: 60.952381 },
+  'lemang-tegang': { src: 'assets/lagu-lemang-tegang.mp3', len: 54.421769 },
+};
 
 const Sfx = {
   ctx: null, master: null, musicGain: null, muted: store.get('vrtb_muted', false),
@@ -1099,7 +1048,7 @@ const Sfx = {
   init() {
     if (FRAME) return;
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
-    try { const AC = window.AudioContext || window.webkitAudioContext; this.attach(new AC()); } catch (e) { this.ctx = null; }
+    try { const AC = window.AudioContext || window.webkitAudioContext; this.attach(new AC()); this.loadSongs(); } catch (e) { this.ctx = null; }
   },
   attach(ctx, forceOn) {
     this.ctx = ctx; this.ksCache = {};
@@ -1311,78 +1260,52 @@ const Sfx = {
     const changed = track !== this.track || !this.musicOn;
     this.track = track; if (level != null) this.level = level;
     if (!changed) return;
-    this.stopMusic(); this.musicOn = true; this.sstep = 0; this.cur = null; this.nextT = this.ctx.currentTime + 0.08;
+    this.stopMusic(); this.musicOn = true; this.sstep = 0; this.nextT = this.ctx.currentTime + 0.08;
     this.timer = setInterval(() => this.pump(), 25); this.pump();
   },
   setLevel(l) { this.level = l; },
   setTense(on) { this.tense = on; },
-  stopMusic() { this.musicOn = false; clearInterval(this.timer); this.timer = null; },
+  stopMusic() { this.musicOn = false; clearInterval(this.timer); this.timer = null; if (this.ctx) this.stopSong(); },
   pump() {
     if (!this.musicOn || !this.ctx) return;
+    if (this.track !== 'menu' && this.track !== 'dizzy' && this.syncSong()) { this.nextT = this.ctx.currentTime + 0.05; return; }
     while (this.nextT < this.ctx.currentTime + 0.15) this.nextT += this.playStep(this.nextT);
   },
   // satu langkah muzik; pulangkan tempoh langkah (saat)
   playStep(t) {
     if (this.track === 'menu') { this.stepMenu(this.sstep++, t); return 60 / 92 / 4; }
     if (this.track === 'dizzy') { this.stepDizzy(this.sstep++, t); return 60 / 104 / 4; }
-    const st = this.sstep++;
-    return this.village === 'lemang' ? this.stepKompang(st, t) : this.stepJoget(st, t);
+    this.stepMenu(this.sstep++, t); return 60 / 112 / 4;            // sandaran jika rakaman gagal dimuat
   },
-  // kompang tiga lapis: ibu, anak & peningkah saling mengisi
-  kompangRow(t, b, bar, vol) {
-    const k1 = KOMPANG_A[b], k2 = KOMPANG_B[(b + 1) % 12];
-    if (k1 === 'P') this.kompang(t, vol, true); else if (k1 === 'K') this.kompang(t, vol, false); else if (k1 === 'p') this.kompang(t, vol * 0.5, false);
-    if (k2 === 'K') this.kompang(t + 0.008, vol * 0.6, false); else if (k2 === 'P') this.kompang(t + 0.008, vol * 0.35, true);
-  },
-  jogetBass(t, b, bar, ch, next, d) {
-    // bar ganjil: dua-dua (0,6) + pikap; bar genap: tiga lawan empat (0,4,8), ayunan khas joget
-    const r = ch.root, f = r + 7;
-    if (bar % 2 === 0) { if (b === 0) this.gambus(mf(r), t, 0.34, d * 3, { dark: true }); else if (b === 6) this.gambus(mf(f), t, 0.3, d * 3, { dark: true }); else if (b === 9) this.gambus(mf(r + 12), t, 0.2, d * 2, { dark: true }); }
-    else { if (b === 0) this.gambus(mf(r), t, 0.34, d * 3, { dark: true }); else if (b === 4) this.gambus(mf(f), t, 0.27, d * 3, { dark: true }); else if (b === 8) this.gambus(mf(next.root), t, 0.27, d * 3, { dark: true }); }
-  },
-  jogetDrum(t, b, L) {
-    const gd = GENDANG_JOGET[b]; if (gd === 'D') this.gDung(t, 0.42); else if (gd === 'T') this.gTak(t, 0.24); else if (gd === 't') this.gTak(t, 0.1);
-    if (L >= 2 && REBANA_J[b] === 't') this.tak(t, 0.07, 3400);
-    if (L >= 2 && b % 3 === 0) this.tamb(t, b % 6 ? 0.045 : 0.025);
-  },
-  tenseLayer(t, b, ch, d) { if (HEART_J[b] === 'B') this.dok(t, 0.5); this.violin(mf(ch.root + (b % 2 ? 24 : 27 - (ch.iv[1] === 4 ? 0 : 3))), t, d * 0.8, 0.018); },
-  stepJoget(step, t) {
-    const S0 = SONG_JOGET, s = step % S0.len, bar = (s / 12) | 0, b = s % 12, L = this.level || 1, T = this.tense;
-    const d = 60 / (JOGET_BPM[L] * (T ? 1.12 : 1)) / 3, ch = S0.chords[bar], next = S0.chords[(bar + 1) % S0.bars];
-    if (b === 0 && bar % 4 === 0) this.gong(t, bar % 8 ? 0.26 : 0.42);
-    const on = S0.onset[s];
-    if (on) {
-      const second = bar >= 8;                                       // rangkap kedua: akordion ambil melodi, biola mengiring
-      if (second) { this.accNote(mf(on.m), t, on.len * d * 0.9, 0.05); this.violin(mf(harm(on.m, JOGET_SCALE, -2)), t, on.len * d * 0.95, 0.05); }
-      else { this.violin(mf(on.m), t, on.len * d * 0.95, 0.1); if (L >= 2) this.accNote(mf(on.m - 12), t, on.len * d * 0.9, 0.026); }
-      if (L >= 3 && !T) this.flute(mf(harm(on.m, JOGET_SCALE, 2) + 12), t, on.len * d * 0.9, 0.028);
-      if (L >= 4) this.violin(mf(on.m + 12), t, on.len * d * 0.9, 0.026);
+  // ---------- lagu rakaman (permainan) ----------
+  async loadSongs() {
+    if (this.songsAsked) return; this.songsAsked = true;
+    for (const [key, sg] of Object.entries(SONGS)) {
+      try {
+        const src = (window.VRTB_SONGS && window.VRTB_SONGS[key]) || sg.src; let ab;
+        if (src.startsWith('data:')) { const bin = atob(src.slice(src.indexOf(',') + 1)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); ab = u.buffer; }
+        else { const r = await fetch(src); if (!r.ok) throw new Error(r.status); ab = await r.arrayBuffer(); }
+        sg.buf = await new Promise((ok, no) => { const p = this.ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); });
+      } catch (e) { sg.failed = true; }
     }
-    this.jogetBass(t, b, bar, ch, next, d);
-    if (b === 3 || b === 9 || (b === 11 && bar % 2)) this.accChordQ(ch, t, d * 1.2, 0.024);
-    this.jogetDrum(t, b, L);
-    this.kompangRow(t, b, bar, bar % 4 === 3 ? 0.17 : L >= 3 ? 0.12 : 0.085);
-    if (T) this.tenseLayer(t, b, ch, d);
-    return d;
   },
-  stepKompang(step, t) {
-    const S0 = SONG_KOMPANG, s = step % S0.len, bar = (s / 12) | 0, b = s % 12, L = this.level || 1, T = this.tense;
-    const d = 60 / (KOMPANG_BPM[L] * (T ? 1.12 : 1)) / 3, ch = S0.chords[bar], next = S0.chords[(bar + 1) % S0.bars], solo = bar % 8 === 7;
-    if (b === 0 && bar % 4 === 0) this.gong(t, bar % 8 ? 0.28 : 0.45);
-    const on = S0.onset[s];
-    if (on) {
-      this.flute(mf(on.m), t, on.len * d * 0.95, 0.085);
-      this.accNote(mf(on.m), t, on.len * d * 0.9, 0.024);
-      if (L >= 2) this.violin(mf(harm(on.m, KOMPANG_SCALE, -2)), t, on.len * d * 0.9, 0.04);
-      if (L >= 4) this.violin(mf(on.m + 12), t, on.len * d * 0.9, 0.024);
-    }
-    if (solo && b >= 3) {                                            // solo kompang beramai-ramai
-      const k = KOMPANG_SOLO[b]; this.kompang(t, k === 'p' ? 0.14 : 0.3, k === 'P'); this.kompang(t + 0.012, k === 'p' ? 0.06 : 0.16, k === 'P'); if (b % 3 === 0) this.dung(t, 0.3);
-    } else { this.jogetBass(t, b, bar, ch, next, d); this.kompangRow(t, b, bar, 0.2); if (b === 3 || b === 9) this.accChordQ(ch, t, d * 1.2, 0.02); }
-    this.jogetDrum(t, b, L);
-    if (L >= 3 && b % 3 === 0) this.ching(t, 0.02);
-    if (T) this.tenseLayer(t, b, ch, d);
-    return d;
+  stopSong(fade = 0.12) {
+    const c = this.cur; if (!c) return; this.cur = null; const t = this.ctx.currentTime;
+    c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + fade); c.s.stop(t + fade + 0.05);
+  },
+  // pilih rakaman ikut kampung & keadaan tegang, silang-pudar bila bertukar. Pulangkan false jika rakaman gagal dimuat.
+  syncSong() {
+    const base = this.village === 'lemang' ? 'lemang' : 'ketupat'; let key = this.tense ? base + '-tegang' : base;
+    if (!SONGS[key].buf && SONGS[base].buf) key = base;
+    const sg = SONGS[key]; if (!sg.buf) return !sg.failed;
+    const rate = 1 + 0.012 * ((this.level || 1) - 1);
+    if (this.cur && this.cur.key === key) { if (this.cur.rate !== rate) { this.cur.rate = rate; this.cur.s.playbackRate.linearRampToValueAtTime(rate, this.ctx.currentTime + 1.5); } return true; }
+    const t = this.ctx.currentTime, had = !!this.cur; this.stopSong(0.35);
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    s.buffer = sg.buf; s.loop = true; s.loopStart = 0.15; s.loopEnd = 0.15 + sg.len; s.playbackRate.setValueAtTime(rate, t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.7, t + (had ? 0.35 : 0.04)); s.connect(g); g.connect(this.musicGain); s.start(t, 0.25);
+    this.cur = { key, s, g, rate };
+    return true;
   },
   stepMenu(step, t) {
     const M = SONG_MENU, s = step % M.len, beat = s >> 2, sub = s & 3, n = M.beats[beat], nx = M.beats[(beat + 1) % M.beats.length], inP = beat % 16;
@@ -1412,23 +1335,6 @@ const Sfx = {
     if (s === 30) this.env('sine', 1600, t, 0.45, 0.04, this.musicGain, { f0: 500, glide: 0.45 });
     if (s === 63) this.env('sawtooth', 300, t, 0.18, 0.05, this.musicGain, { f0: 340 });
     if (b === 6 || b === 14) this.tak(t, 0.06, 2200);
-  },
-  // rakam muzik secara luar talian (untuk ujian / demo)
-  async renderDemo(parts, sr = 44100) {
-    const total = parts.reduce((a, p) => a + p.secs, 0);
-    const off = new OfflineAudioContext(1, Math.ceil(sr * (total + 1)), sr);
-    const keep = { ctx: this.ctx, master: this.master, musicGain: this.musicGain, noiseBuf: this.noiseBuf, ksCache: this.ksCache, track: this.track, level: this.level, tense: this.tense, village: this.village, cur: this.cur, sstep: this.sstep };
-    this.attach(off, true);
-    let t0 = 0.05;
-    for (const p of parts) {
-      this.track = p.track; this.level = p.level || 1; this.tense = !!p.tense; this.village = p.village || 'ketupat'; this.cur = null; this.sstep = 0;
-      let t = t0;
-      while (t < t0 + p.secs) t += this.playStep(t);
-      t0 += p.secs;
-    }
-    const buf = await off.startRendering();
-    Object.assign(this, keep);
-    return buf.getChannelData(0);
   },
 };
 function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* tiada */ } }
