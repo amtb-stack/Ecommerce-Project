@@ -1,12 +1,13 @@
 # Ecommerce-Project
 Project to amplify Ecommerce to copilot
 
-## Analytics skills
+## ecommanalysis skill
 
-Claude Code skills in `.claude/skills/`. Run one with `/<name>`, or describe the task and Claude picks one.
+A Claude Code skill in `.claude/skills/ecommanalysis/`. Run `/ecommanalysis <analysis or question>`, for example
+`/ecommanalysis gmv-decomposition`, or describe the task. It contains the 30 analyses below.
 They are written for this project from general analytics practice and are not official products of any company.
 
-| Skill | What it does |
+| Analysis | What it does |
 |---|---|
 | `weekly-business-review` | Build a weekly or monthly ecommerce business review that links controllable input metrics to output metrics |
 | `gmv-decomposition` | Explain why GMV, revenue or sales rose or fell by splitting the change into traffic, conversion, order value and mix |
