@@ -1351,6 +1351,9 @@ function speedAtIdx(i) { return lerp(SPEED_MIN, SPEED_MAX, i / (TOTAL - 1)); }
 // jadi kesukaran (bilangan, jarak, masa reaksi) sentiasa sama.
 // ============================================================
 const SHARED_STOPS = 10;
+// Zon bahaya: hantaran 20 ke atas. Halangan berat bertanda -2, batu bergolek, jatuhan berkembar, pengejar tambahan.
+const DANGER_FROM = 19, DANGER_CHASERS = [21, 25];
+const isHeavy = (role, i) => i >= DANGER_FROM && (role === 'drop' || (role === 'rhythm' && i >= 24));
 const ROLE_TYPE = {
   ketupat: { tap: 'mercun', hold: 'guni', drop: 'durian', rhythm: 'meriam', steal: 'wau', chaser: 'motor' },
   lemang: { tap: 'batang', hold: 'banjir', drop: 'dahan', rhythm: 'petir', steal: 'payung', chaser: 'kayu' },
@@ -1434,7 +1437,7 @@ function extendLevel(L, village) {
   }
   L.lastHouseX = L.houses[TOTAL - 1].x; L.endX = L.lastHouseX + 420;
   // pokok untuk halangan dari atas
-  for (const o of L.obs) if (o.role === 'drop' && o.x > L.forkX) L.decor.push({ type: village === 'lemang' ? 'pokokpetir' : 'durian', x: o.x - 16, fixed: true });
+  for (const o of L.obs) if (o.role === 'drop' && !o.twin && o.x > L.forkX) L.decor.push({ type: village === 'lemang' ? 'pokokpetir' : 'durian', x: o.x - 16, fixed: true });
   placeBillboards(L, [L.houses[TOTAL - 1].x - 104], [11, 17, 23]);
   addDecor(L, L.forkX + 520, L.endX + 400, village);
   for (const c of L.crossings) if (c.broken && c.x > L.forkX && !L.signs.some((s) => s.x === c.x - 30)) L.signs.push({ x: c.x - 30 });
@@ -1458,7 +1461,7 @@ function addDecor(L, from, to, village) {
 }
 
 function fillHazards(L, a, b, i, ph, sp, seg, village) {
-  const minGap = sp * 0.85 + 24;
+  const danger = seg === 'kampung' && i >= DANGER_FROM, minGap = sp * (danger ? 0.78 : 0.85) + 24;
   let cur = a + rr(10, 40);
   const W0 = seg === 'shared'
     ? [{ basic: 3, bonggol: 2.2, tong: i >= 2 ? 1.2 : 0, tayar: i >= 3 ? 1 : 0, broken: i >= 6 ? 0.8 : 0, bridge: 1, kuih: 1.4, duit: 0.5 },
@@ -1467,8 +1470,9 @@ function fillHazards(L, a, b, i, ph, sp, seg, village) {
        { basic: 2, tap: 2, hold: 1.4, drop: 1.6, rhythm: 1.2, steal: 1, broken: 0.6, kuih: 1.4, duit: 0.5 },
        { basic: 1.8, tap: 2, hold: 1.8, drop: 1.8, rhythm: 1.6, steal: 1.2, broken: 1.4, kuih: 1.1, duit: 0.5 },
        { basic: 1.8, tap: 2.2, hold: 2, drop: 1.8, rhythm: 1.8, steal: 1.2, broken: 1.6, kuih: 1, duit: 0.4 }][Math.max(1, ph)];
-  const count = seg === 'shared' ? [i < 2 ? 1 : 2, 2][Math.min(ph, 1)] : [2, 2, 3, 3][ph];
-  if (seg === 'kampung' && i === 18) { L.chasers.push({ x: cur + 30 - PX - Math.round(sp * 1.7), type: ROLE_TYPE[village].chaser }); cur += 30 + minGap * 2.2; }
+  if (danger) Object.assign(W0, { basic: 2, tap: 1.6, drop: 2.6, rhythm: 2.2, steal: 0.8, kuih: 0.5, duit: 0.3 });
+  const count = seg === 'shared' ? [i < 2 ? 1 : 2, 2][Math.min(ph, 1)] : danger ? 4 : [2, 2, 3, 3][ph];
+  if (seg === 'kampung' && (i === 18 || DANGER_CHASERS.includes(i))) { L.chasers.push({ x: cur + 30 - PX - Math.round(sp * 1.7), type: ROLE_TYPE[village].chaser }); cur += 30 + minGap * 2.2; }
   let placed = 0, guard = 0;
   while (cur < b - 16 && guard++ < 20) {
     let total = 0; for (const k in W0) total += W0[k];
@@ -1495,8 +1499,10 @@ function fillHazards(L, a, b, i, ph, sp, seg, village) {
     } else {
       const type = role === 'basic' ? (rand() < 0.5 ? 'lubang' : 'batu') : (seg === 'shared' ? role : ROLE_TYPE[village][role]);
       const dim = role === 'basic' ? (type === 'lubang' ? [ri(18, 24), 3] : ROLE_DIM.batu) : ROLE_DIM[role];
-      const o = { type, role, x: cur, w: dim[0], h: dim[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: rand() * RHYTHM_PERIOD, cyc: -1 };
+      const roll = danger && type === 'batu'; if (roll) cur += 30;            // ruang tambahan sebab batu datang mendekat
+      const o = { type, role, roll, dmg: isHeavy(role, i) ? 2 : 1, x: cur, w: dim[0], h: dim[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: rand() * RHYTHM_PERIOD, cyc: -1 };
       L.obs.push(o); placed++;
+      if (role === 'drop' && i >= 21 && rand() < 0.5) { L.obs.push({ ...o, x: cur + 24, twin: true }); cur += 24; }
       if (role !== 'drop' && role !== 'rhythm' && rand() < 0.45) for (let k = 0; k < 3; k++) L.items.push({ type: 'kuih', k: ri(0, 3), x: cur + o.w / 2 - 14 + k * 14, y: GY - 34 - (k === 1 ? 8 : 0), taken: false });
       cur += o.w + minGap * rr(role === 'hold' || role === 'tong' ? 1.25 : 1, 1.5);
     }
@@ -1640,6 +1646,7 @@ function updateObstacles(dt) {
     if (o.x > camR) break; if (o.x + o.w < camL) continue;
     const sx = o.x - G.cam;
     if (o.type === 'tong') { if (sx < W + 20 && !o.hit) o.x -= 16 * dt; }
+    else if (o.roll) { if (sx < W + 20 && !o.hit) { o.x -= 24 * dt; o.dust = (o.dust || 0) - dt; if (o.dust <= 0) { o.dust = 0.16; fx('puff', sx + 14, GY - 3, { col: 'dust', dur: 0.35, vx: 20, sc: 0.3 }); } } }
     else if (o.role === 'steal') {
       if (o.state === 'wait' && sx < W + 10) { o.state = 'go'; Sfx.whoosh(); }
       if (o.state === 'go') o.x -= 48 * dt;
@@ -1673,7 +1680,7 @@ function updateObstacles(dt) {
     else if (o.role === 'steal') hit = o.state === 'go' && overlap(PX + 13, PX + 30, osx + 2, osx + o.w - 2) && p.y > GY - o.h + 3;
     else hit = overlap(PX + 13, PX + 30, osx + 3, osx + o.w - 3) && p.y > GY - o.h + 3;
     if (!hit) continue;
-    if (o.role === 'steal') stealKuih(o); else hurt(o.type, o);
+    if (o.role === 'steal') stealKuih(o); else hurt(o.type, o, false, o.dmg || 1);
   }
 }
 function stealKuih(o) {
@@ -1937,8 +1944,15 @@ function drawObstacles(c) {
     const sx = Math.round(o.x - G.cam);
     if (sx > W + 30) break; if (sx < -40) continue;
     const f = Math.floor(G.anim * 8 + o.x) % 2;
-    onHill(c, hillDy(sx + o.w / 2), () => drawObsOne(c, o, sx, f, lem));
+    onHill(c, hillDy(sx + o.w / 2), () => { drawObsOne(c, o, sx, f, lem); if (o.dmg > 1 && !o.hit && !o.twin) drawDanger(c, sx + o.w / 2); });
   }
+}
+function drawDanger(c, cx) {                                   // papan amaran halangan berat: -2 nyawa
+  const y = GY - 50 + Math.round(Math.sin(G.anim * 6) * 1.5), on = Math.floor(G.anim * 6) % 2; cx = Math.round(cx);
+  c.fillStyle = PAL.ink; c.fillRect(cx - 10, y, 20, 12); c.fillStyle = on ? '#ffd447' : '#ff9a1e'; c.fillRect(cx - 9, y + 1, 18, 10);
+  c.fillStyle = PAL.ink; c.fillRect(cx - 2, y + 12, 4, 1); c.fillRect(cx - 1, y + 13, 2, 1);
+  text(c, '-2', cx, y + 6.5, { size: 6, color: PAL.ink, outline: null });
+  G.lights.push({ x: cx, y: y + 6, r: 16, i: 0.8 });
 }
 function drawObsOne(c, o, sx, f, lem) {
     switch (o.type) {
@@ -1948,7 +1962,12 @@ function drawObsOne(c, o, sx, f, lem) {
         else { c.fillStyle = '#3d3a48'; c.fillRect(sx + 3, GY - 3, w - 6, 1); c.fillRect(sx + 1, GY - 2, w - 2, 3); c.fillRect(sx + 3, GY + 1, w - 6, 1); c.fillStyle = '#17141f'; c.fillRect(sx + 4, GY - 2, w - 8, 3); c.fillRect(sx + 2, GY - 1, w - 4, 1); c.fillStyle = PAL.roadH; c.fillRect(sx + 3, GY + 2, w - 6, 1); }
         break;
       }
-      case 'batu': c.drawImage(lem ? S.rockMoss : S.rock, sx - 1, GY - 12); break;
+      case 'batu': {
+        const spr = lem ? S.rockMoss : S.rock;
+        if (o.roll && !o.hit) { const hop = Math.abs(Math.sin(G.anim * 11)) * 2; c.save(); c.translate(sx + 7, GY - 6 - hop); c.rotate(-Math.floor(G.anim * 10) * Math.PI / 4); c.drawImage(spr, -spr.width / 2, -spr.height / 2); c.restore(); }
+        else c.drawImage(spr, sx - 1, GY - 12);
+        break;
+      }
       case 'bonggol':
         for (let x = 0; x < o.w; x++) { const h = Math.max(1, Math.round(Math.sin(Math.PI * (x + 0.5) / o.w) * 5)); c.fillStyle = Math.floor(x / 3) % 2 ? '#ffd23f' : '#1d1530'; c.fillRect(sx + x, GY - h, 1, h); }
         c.fillStyle = '#1d1530'; c.fillRect(sx, GY, o.w, 1);
@@ -2909,7 +2928,8 @@ function hurt(kind, o, force, dmg = 1) {
   G.lives = Math.max(0, G.lives - dmg); G.combo = 0; p.inv = 1.7; G.shake = 0.35; G.flash = 0.22;
   Sfx.hit(); vibrate(90);
   if (kind === 'guni') Sfx.thud(); else if (kind === 'mercun') Sfx.pom(); else if (kind === 'batang') Sfx.tuk(); else if (kind === 'banjir') Sfx.splash(); else if (kind === 'kayu') { Sfx.thud(); Sfx.krak(); } else if (kind === 'petir') Sfx.zap(); else if (kind === 'tong') Sfx.klang(); else if (kind === 'tayar') Sfx.golek();
-  popup((isLemang() && HURT_LEMANG[kind]) || HURT_TEXT[kind] || 'ADUH!', PX + 50, GY - 56, '#ff7b7b', 6.5, 1.2);
+  const msg = (isLemang() && HURT_LEMANG[kind]) || HURT_TEXT[kind] || 'ADUH!';
+  popup(dmg > 1 && !msg.endsWith('-2') ? msg + ' -2' : msg, PX + 50, GY - 56, '#ff7b7b', 6.5, 1.2);
   G.hitstop = 0.08;
   if (kind !== 'parit') {
     const hx = PX + 40, hy = GY - 12;
@@ -3034,6 +3054,9 @@ function updatePlay(dt) {
   G.tod = todAt(G.cam);
   const ph = phaseOfTod(G.tod);
   if (ph !== G.phaseIdx) { G.phaseIdx = ph; G.banner = { mission: `MISI ${ph + 1}`, title: VIL().phases[ph].name, sub: VIL().phases[ph].sub, t: 0, dur: 2.4 }; Sfx.phase(); Sfx.setLevel(ph + 1); }
+  if (!G.dangerOn && L.extended && G.cam + PX > L.houses[DANGER_FROM - 1].x + 60) {
+    G.dangerOn = true; G.banner = { mission: 'HANTARAN 20+', title: 'ZON BAHAYA!', sub: 'Tanda -2: hilang 2 nyawa', t: 0, dur: 2.6 }; Sfx.phase(); vibrate(60);
+  }
   updatePlayer(dt);
   updateObstacles(dt);
   // item
@@ -3251,7 +3274,7 @@ function startGame(seed) {
   G.village = 'shared'; G.route = null;
   const sd = seed != null ? seed : (Date.now() & 0x7fffffff);
   G.level = buildLevel(sd);
-  G.chaser = null; G.chaserIdx = 0; G.lightning = 0; G.wipe = 0; G.rainStopped = false; G.ltT = null; Sfx.village = 'shared';
+  G.chaser = null; G.dangerOn = false; G.chaserIdx = 0; G.lightning = 0; G.wipe = 0; G.rainStopped = false; G.ltT = null; Sfx.village = 'shared';
   Object.assign(G, { state: 'play', cam: 0, speed: SPEED_MIN, tod: 0, todForced: null, score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0, tayar: null, phaseIdx: 0, banner: null, countdown: 2.1, goTimer: 0, deliverCd: 0, paused: false, jumps: 0, tayarIdx: 0, finalBonus: 0, recorded: false });
   G.player = newPlayer(); G.fx.length = 0; G.hitstop = 0; G.particles.length = 0; G.popups.length = 0; G.packages.length = 0; G.fireworks.length = 0; G.confetti.length = 0;
   hudCache = {}; buildHearts(); updateHud();
@@ -3533,6 +3556,17 @@ function setupFrame(name) {
       G.level.decor.push({ type: 'pokokpetir', x: at(170), fixed: true }); G.level.decor.sort((a, b) => a.x - b.x);
       G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false; G.lightning = 0.35;
       G.chaser = { type: 'kayu', x: 4, warn: 0, hit: false, passed: false, hitT: 0, ex: 0, honk2: true };
+      break;
+    case 'bahaya-a':
+      stage(22, 330, 0.78, 'ketupat'); G.score = 3120; G.kuih = 48; G.time = 0; G.dangerOn = true;
+      obs('durian', 92, { dmg: 2, state: 'fall', fy: GY - 60 }); obs('durian', 116, { dmg: 2, twin: true, state: 'wait' }); obs('batu', 176, { roll: true });
+      G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false;
+      G.banner = { mission: 'HANTARAN 20+', title: 'ZON BAHAYA!', sub: 'Tanda -2: hilang 2 nyawa', t: 1, dur: 2.6 };
+      break;
+    case 'bahaya-b':
+      stage(22, 330, 0.78, 'lemang'); G.score = 3120; G.kuih = 48; G.time = 0; G.dangerOn = true;
+      obs('batu', 92, { roll: true }); obs('petir', 158, { ph: 1.3, dmg: 2 });
+      G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false; G.lightning = 0.2;
       break;
     case 'kg-b3':
       stage(16, 104, 0.3, 'lemang'); G.score = 1960; G.kuih = 30; G.combo = 4; obs('batu', 196);

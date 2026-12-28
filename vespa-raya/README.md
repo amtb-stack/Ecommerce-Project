@@ -39,6 +39,7 @@ npx serve vespa-raya
 1. **Hantaran 1–10, jalan bersama** (siang): lubang, batu, bonggol, tong & tempurung bergolek, tayar golek dari belakang, jambatan patah, duit raya, satu rumah terbuka.
 2. **SIMPANG**: pemain ada **5 saat** untuk pilih Kampung A (atas) atau Kampung B (bawah). Halangan tidak didedahkan. Kalau tiada pilihan, jalan dipilih rawak.
 3. **Hantaran 11–29 dalam kampung pilihan.** Kedua-dua kampung guna **benih rawak yang sama** untuk susunan halangan, jadi bilangan, jarak dan masa reaksi sama. Hanya "kulit" halangan berbeza.
+   **Zon bahaya (hantaran 20 ke atas):** durian/dahan bertanda **-2** (hilang 2 nyawa), begitu juga meriam/petir mulai hantaran 25; durian/dahan jatuh berkembar; batu bergolek ke arah pemain; dua pengejar tambahan; jarak halangan lebih rapat. Tetapan: `DANGER_FROM`, `DANGER_CHASERS`, `isHeavy`.
 4. **Hantaran 30, Rumah Opah**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**. Tekan HANTAR 3x untuk bonus.
 
 | Peranan halangan | Kampung A: Kampung Ketupat (cerah, sawah) | Kampung B: Kampung Lemang (hujan lebat, jalan berbukit, hutan buluh) |
@@ -132,7 +133,7 @@ Papan kedudukan awam hanya mendedahkan nama, skor dan kampung. Telefon dan e-mel
 ## Pratonton setiap frame
 
 Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
-`menu`, `pdpa`, `caramain`, `jalan`, `simpang`, `kg-a1`, `kg-a2`, `kg-b1`, `kg-b2`, `kg-b-malam`, `opah`, `jatuh`, `keputusan`, `langgar`, `aset`, `aset2`.
+`menu`, `pdpa`, `caramain`, `jalan`, `simpang`, `kg-a1`, `kg-a2`, `kg-b1`, `kg-b2`, `kg-b-malam`, `bahaya-a`, `bahaya-b`, `opah`, `jatuh`, `keputusan`, `langgar`, `aset`, `aset2`.
 
 ## Di mana nak ubah
 
