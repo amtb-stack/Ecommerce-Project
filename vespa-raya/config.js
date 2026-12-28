@@ -26,9 +26,9 @@ window.VRTB_CONFIG = {
   contest: {
     on: true,
     tiers: [
-      { no: 1, min: 26, prize: 'diskaun Shopee paling besar' }, // cth: 'Shopee RM20'
-      { no: 2, min: 20, prize: 'diskaun Shopee sederhana' },
-      { no: 3, min: 15, prize: 'diskaun Shopee' },
+      { no: 1, min: 26, prize: 'Voucher Shopee 1' }, // nama yang dipapar kepada pemain
+      { no: 2, min: 20, prize: 'Voucher Shopee 2' },
+      { no: 3, min: 15, prize: 'Voucher Shopee 3' },
     ],
     start: '', end: '', // dipapar kepada pemain, cth: '1 Mac 2027', '14 Mac 2027'
   },

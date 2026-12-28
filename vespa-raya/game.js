@@ -3245,7 +3245,7 @@ function applyConfig() {
   document.querySelectorAll('[data-cfg]').forEach((el) => { const v = CFG[el.dataset.cfg]; if (v) el.textContent = v; });
   const ct = CFG.contest || {}, on = !!ct.on; $('btn-hadiah').hidden = !on;
   if (on) {
-    TIERS.forEach((t, i) => { const li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'); b.textContent = i === 0 ? `${t.min} BALANG KE ATAS` : `${t.min}-${TIERS[i - 1].min - 1} BALANG`; sp.textContent = `Voucher ${t.no}: ${t.prize}`; li.append(b, sp); $('prize-list').append(li); });
+    TIERS.forEach((t, i) => { const li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'); b.textContent = i === 0 ? `${t.min} BALANG KE ATAS` : `${t.min}-${TIERS[i - 1].min - 1} BALANG`; sp.textContent = t.prize; li.append(b, sp); $('prize-list').append(li); });
     const d = [ct.start, ct.end].filter(Boolean).join(' hingga '); $('prize-date').textContent = d ? 'Tempoh: ' + d : 'Tarikh pertandingan akan diumumkan';
   }
   document.querySelectorAll('.policy-local').forEach((el) => (el.hidden = Net.on));
@@ -3308,9 +3308,9 @@ function renderVoucher(el, now, demo) {
     mk('h3', 'sub-title', 'BELUM DAPAT VOUCHER'); mk('p', 'v-prize', `Hantar ${last.min} balang ke atas untuk menang. Terbaik anda: ${best}.`); return;
   }
   const up = TIERS[TIERS.indexOf(t) - 1];
-  mk('h3', 'sub-title', `TAHNIAH! VOUCHER ${t.no}`); mk('p', 'v-prize', `${best} balang: ${t.prize}`);
+  mk('h3', 'sub-title', `TAHNIAH! VOUCHER ${t.no}`); mk('p', 'v-prize', `${best} balang dihantar. Anda dapat ${t.prize}!`);
   const b = mk('button', 'btn btn-gold', 'TEBUS VOUCHER ' + t.no); b.type = 'button';
-  const note = mk('p', 'v-note', up ? `Sekali tebus sahaja. Main lagi & hantar ${up.min} balang untuk voucher ${up.no}!` : 'Ini voucher terbaik. Sekali tebus sahaja.');
+  const note = mk('p', 'v-note', up ? `Sekali tebus sahaja. Main lagi & hantar ${up.min} balang untuk voucher ${up.no}!` : 'Sekali tebus sahaja untuk setiap pemain.');
   let sure = !up;
   b.addEventListener('click', async () => {
     if (!Net.on) { note.textContent = 'Mod pratonton: kod sebenar keluar selepas game diterbitkan.'; return; }
