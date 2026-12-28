@@ -167,13 +167,13 @@ const Net = {
     })().finally(() => { this.busy = null; });
     return this.busy;
   },
-  // tebus voucher: pelayan semak hantaran terbaik pemain ini, kemudian beri kod dari Google Sheet
-  async claim() {
+  // tebus voucher: pelayan semak rekod pemain ini, kemudian beri kod dari Google Sheet
+  async claim(tier) {
     if (!this.on) return { ok: false, error: 'pratonton' };
     if (!(await this.flush())) return { ok: false, error: 'talian' };
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 20000);
     try {
-      const r = await fetch(CFG.endpoint, { method: 'POST', body: JSON.stringify({ claim: { pid: this.pid } }), ...(ctl ? { signal: ctl.signal } : {}) });
+      const r = await fetch(CFG.endpoint, { method: 'POST', body: JSON.stringify({ claim: { pid: this.pid, tier } }), ...(ctl ? { signal: ctl.signal } : {}) });
       return await r.json();
     } catch (e) { return { ok: false, error: 'talian' }; } finally { clearTimeout(tm); }
   },
@@ -3282,6 +3282,7 @@ function recordGame(result) {
   if (G.recorded || !G.level) return Promise.resolve(false);
   G.recorded = true; syncScore();
   if (G.delivered > store.get('vrtb_best', 0)) store.set('vrtb_best', G.delivered);
+  const won = tierOf(G.delivered), have = store.get('vrtb_menang', []); if (won && !have.includes(won.no)) store.set('vrtb_menang', have.concat(won.no).sort());
   return Net.send('game', {
     name: G.playerName, result, score: G.score, delivered: G.delivered, total: TOTAL,
     time: time1(G.time), avoided: G.avoided, faced: G.faced, kuih: G.kuih, combo: G.bestCombo, lives: G.lives, route: G.route || '', seed: G.level.seed,
@@ -3291,35 +3292,39 @@ function recordGame(result) {
 // ---------- voucher ikut bilangan balang dihantar ----------
 const TIERS = (CFG.contest && CFG.contest.on && CFG.contest.tiers) || [];             // [{ no, min, max, prize }], terbaik dahulu
 const tierOf = (n) => TIERS.find((t) => n >= t.min) || null;
-const CLAIM_ERR = { talian: 'Talian terputus. Cuba lagi sebentar.', telefon: 'Nombor telefon ini sudah menebus voucher.', habis: 'Maaf, voucher ini sudah habis ditebus.', tamat: 'Pertandingan belum bermula atau sudah tamat.', layak: 'Rekod belum layak. Cuba lagi sebentar.', sibuk: 'Ramai sedang menebus. Cuba lagi sebentar.' };
-function renderVoucher(el, now, demo) {
-  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; el.append(e); return e; };
-  el.replaceChildren(); el.hidden = !TIERS.length; if (!TIERS.length) return;
-  const got = demo ? null : store.get('vrtb_voucher', null), best = demo ? now : Math.max(now || 0, store.get('vrtb_best', 0)), t = tierOf(best);
-  el.classList.toggle('win', !!(got || t));
+const CLAIM_ERR = { talian: 'Talian terputus. Cuba lagi sebentar.', telefon: 'Nombor telefon ini sudah menebus voucher ini.', habis: 'Maaf, voucher ini sudah habis ditebus.', tamat: 'Pertandingan belum bermula atau sudah tamat.', layak: 'Rekod belum layak. Cuba lagi sebentar.', sibuk: 'Ramai sedang menebus. Cuba lagi sebentar.' };
+// satu permainan = satu voucher ikut bilangan balang; setiap voucher boleh ditebus sekali oleh setiap pemain
+function voucherCard(el, t, n) {
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; e.textContent = txt; el.append(e); return e; };
+  const got = FRAME ? null : store.get('vrtb_kod', {})[t.no];
   if (got) {
-    mk('h3', 'sub-title', 'VOUCHER ' + got.tier + ' ANDA'); mk('p', 'v-prize', got.prize); mk('p', 'v-code', got.code);
+    mk('h3', 'sub-title', t.prize.toUpperCase()); mk('p', 'v-code', got);
     const b = mk('button', 'btn btn-blue', 'SALIN KOD'); b.type = 'button';
-    b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(got.code); toast('Kod disalin!'); } catch (e) { toast('Tekan lama pada kod untuk salin.'); } });
+    b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(got); toast('Kod disalin!'); } catch (e) { toast('Tekan lama pada kod untuk salin.'); } });
     return;
   }
-  if (!t) {
-    const last = TIERS[TIERS.length - 1];
-    mk('h3', 'sub-title', 'BELUM DAPAT VOUCHER'); mk('p', 'v-prize', `Hantar ${last.min} balang ke atas untuk menang. Terbaik anda: ${best}.`); return;
-  }
-  const up = TIERS[TIERS.indexOf(t) - 1];
-  mk('h3', 'sub-title', `TAHNIAH! VOUCHER ${t.no}`); mk('p', 'v-prize', `${best} balang dihantar. Anda dapat ${t.prize}!`);
+  mk('h3', 'sub-title', n ? `TAHNIAH! ${n} BALANG` : 'BELUM DITEBUS');
   const b = mk('button', 'btn btn-gold', 'TEBUS VOUCHER ' + t.no); b.type = 'button';
-  const note = mk('p', 'v-note', up ? `Sekali tebus sahaja. Main lagi & hantar ${up.min} balang untuk voucher ${up.no}!` : 'Sekali tebus sahaja untuk setiap pemain.');
-  let sure = !up;
+  const note = mk('p', 'v-note', 'Setiap voucher boleh ditebus sekali. Main lagi untuk voucher lain!');
   b.addEventListener('click', async () => {
     if (!Net.on) { note.textContent = 'Mod pratonton: kod sebenar keluar selepas game diterbitkan.'; return; }
-    if (!sure) { sure = true; b.textContent = 'PASTI? TEKAN LAGI'; return; }                         // elak tertebus voucher rendah
     b.disabled = true; note.textContent = 'Menyemak...';
-    const j = await Net.claim();
-    if (j && j.ok && j.code) { store.set('vrtb_voucher', { tier: j.tier, prize: (TIERS.find((x) => x.no === j.tier) || t).prize, code: String(j.code) }); Sfx.life(); document.querySelectorAll('.voucher').forEach((e) => renderVoucher(e, 0)); }
+    const j = await Net.claim(t.no);
+    if (j && j.ok && j.code) { store.set('vrtb_kod', { ...store.get('vrtb_kod', {}), [t.no]: String(j.code) }); Sfx.life(); el.replaceChildren(); voucherCard(el, t, n); }
     else { b.disabled = false; note.textContent = CLAIM_ERR[j && j.error] || CLAIM_ERR.talian; }
   });
+}
+function renderVoucher(el, n) {
+  const t = tierOf(n); el.replaceChildren(); el.hidden = !TIERS.length; el.classList.toggle('win', !!t);
+  if (t) { voucherCard(el, t, n); return; }
+  if (!TIERS.length) return;
+  const h = document.createElement('h3'), p = document.createElement('p'); h.className = 'sub-title'; h.textContent = 'BELUM DAPAT VOUCHER';
+  p.textContent = `Hantar ${TIERS[TIERS.length - 1].min} balang ke atas untuk menang. Terbaik anda: ${Math.max(n, store.get('vrtb_best', 0))}.`; el.append(h, p);
+}
+function renderMyVouchers() {                                              // skrin MENANG VOUCHER: semua yang sudah dimenangi
+  const box = $('v-menu'), won = store.get('vrtb_menang', []); box.replaceChildren();
+  TIERS.filter((t) => won.includes(t.no)).forEach((t) => { const d = document.createElement('div'); d.className = 'voucher subpanel win'; voucherCard(d, t, 0); box.append(d); });
+  box.hidden = !box.children.length;
 }
 
 function enterMenu() {
@@ -3350,7 +3355,7 @@ function showCrash() {
   const left = TOTAL - G.processed;
   $('crash-sub').textContent = `${G.delivered} kuih sampai, ${left} rumah masih menunggu`;
   $('v-crash').hidden = true; $('crash-brand').hidden = false;
-  if (tierOf(G.delivered) || FRAME === 'jatuh-voucher') { renderVoucher($('v-crash'), G.delivered, !!FRAME); $('crash-brand').hidden = true; }
+  if (tierOf(G.delivered)) { renderVoucher($('v-crash'), G.delivered); $('crash-brand').hidden = true; }
 }
 
 function showResult(sample) {
@@ -3359,7 +3364,7 @@ function showResult(sample) {
   const m = G.parts || {}, row = (id, v, k) => { const el = $(id), b = document.createElement('small'); el.textContent = v + ' '; b.textContent = Number(m[k] || 0).toFixed(1); el.append(b); };
   row('r-del', `${G.delivered}/${TOTAL}`, 'hantar'); row('r-dodge', `${G.avoided}/${G.tot ? G.tot.obs : G.faced}`, 'elak'); row('r-lives', `${G.lives}/3`, 'nyawa'); row('r-time', fmtTime1(G.time), 'masa'); row('r-kuih', String(G.kuih), 'kuih');
   $('r-score').textContent = G.score.toFixed(1) + '/100';
-  renderVoucher($('v-result'), G.delivered, sample);
+  renderVoucher($('v-result'), G.delivered);
 }
 
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 1800); }
@@ -3430,7 +3435,7 @@ function bindUI() {
   });
   $('btn-pdpa-back').addEventListener('click', () => showScreens('scr-menu'));
   for (const [id, v] of [['btn-fork-a', 'ketupat'], ['btn-fork-b', 'lemang']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); chooseRoad(v); });
-  $('btn-hadiah').addEventListener('click', () => { const has = store.get('vrtb_voucher', null) || tierOf(store.get('vrtb_best', 0)); if (has) renderVoucher($('v-menu'), 0); $('v-menu').hidden = !has; showScreens('scr-hadiah'); });
+  $('btn-hadiah').addEventListener('click', () => { renderMyVouchers(); showScreens('scr-hadiah'); });
   $('btn-hadiah-close').addEventListener('click', () => showScreens('scr-menu'));
   $('btn-howto').addEventListener('click', () => showScreens('scr-howto'));
   $('btn-howto-close').addEventListener('click', () => showScreens('scr-menu'));

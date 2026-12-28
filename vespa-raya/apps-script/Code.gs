@@ -46,7 +46,7 @@ function doPost(e) {
   if (!lock.tryLock(20000)) return json_({ ok: false, error: 'sibuk' });
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (body.claim) return json_(claim_(SpreadsheetApp.getActive(), str_(body.claim.pid, 64)));
+    if (body.claim) return json_(claim_(SpreadsheetApp.getActive(), str_(body.claim.pid, 64), Number(body.claim.tier)));
     const recs = Array.isArray(body.records) ? body.records.slice(0, 20) : [];
     const cache = CacheService.getScriptCache();
     const ss = SpreadsheetApp.getActive();
@@ -76,33 +76,36 @@ function rows_(sh, w) { return sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.
 function digit_(v) { return String(v).replace(/\D/g, ''); }
 function masa_(s) { return s ? new Date(s.replace(' ', 'T') + ':00+08:00').getTime() : null; }
 
-// Beri satu kod voucher. Dipanggil dalam kunci (lock), jadi kod tidak diberi dua kali.
-function claim_(ss, pid) {
-  if (!pid) return { ok: false, error: 'layak' };
-  const cs = sheet_(ss, SHEET_CLAIMS, HEAD_CLAIMS), claims = rows_(cs, HEAD_CLAIMS.length);
+// Beri satu kod voucher. Setiap voucher (1/2/3) boleh ditebus sekali oleh setiap nombor telefon.
+// Layak jika ada satu permainan dengan bilangan balang dalam julat voucher itu.
+// Dipanggil dalam kunci (lock), jadi kod tidak diberi dua kali.
+function claim_(ss, pid, want) {
+  const ti = HAD_BALANG.findIndex((h) => h[0] === want);
+  if (!pid || ti < 0) return { ok: false, error: 'layak' };
+  const cs = sheet_(ss, SHEET_CLAIMS, HEAD_CLAIMS), claims = rows_(cs, HEAD_CLAIMS.length).filter((v) => Number(v[5]) === want);
   const mine = claims.find((v) => String(v[1]) === pid);
-  if (mine) return { ok: true, tier: Number(mine[5]), code: String(mine[6]).replace(/^'/, '') };         // sudah tebus: kod sama
+  if (mine) return { ok: true, tier: want, code: String(mine[6]).replace(/^'/, '') };         // sudah tebus: kod sama
   const now = Date.now(), a = masa_(TARIKH_MULA), z = masa_(TARIKH_TAMAT);
   if ((a && now < a) || (z && now >= z + 60000)) return { ok: false, error: 'tamat' };
   const pl = rows_(ss.getSheetByName(SHEET_PLAYERS), HEAD_PLAYERS.length).find((v) => String(v[1]) === pid);
   if (!pl) return { ok: false, error: 'layak' };
   const tel = digit_(pl[3]);
   if (tel && claims.some((v) => digit_(v[3]) === tel)) return { ok: false, error: 'telefon' };
+  const lo = HAD_BALANG[ti][1], hi = ti ? HAD_BALANG[ti - 1][1] - 1 : 30;
   let best = null;
   rows_(ss.getSheetByName(SHEET_GAMES), HEAD_GAMES.length).forEach((v) => {
     const at = new Date(v[0]).getTime(), d = Number(v[5]) || 0;
-    if (String(v[1]) !== pid || (a && at < a) || (Number(v[6]) || 0) < d * SAAT_SEBALANG) return;
+    if (String(v[1]) !== pid || (a && at < a) || d < lo || d > hi || (Number(v[6]) || 0) < d * SAAT_SEBALANG) return;
     if (!best || d > best.d) best = { d: d, id: String(v[13]) };
   });
-  const tier = best && HAD_BALANG.find((h) => best.d >= h[1]);
-  if (!tier) return { ok: false, error: 'layak' };
+  if (!best) return { ok: false, error: 'layak' };
   const vs = sheet_(ss, SHEET_CODES, HEAD_CODES), codes = rows_(vs, HEAD_CODES.length);
-  const i = codes.findIndex((v) => Number(v[0]) === tier[0] && String(v[1]).trim() && (v[2] === '' || (Number(v[3]) || 0) < Number(v[2])));
+  const i = codes.findIndex((v) => Number(v[0]) === want && String(v[1]).trim() && (v[2] === '' || (Number(v[3]) || 0) < Number(v[2])));
   if (i < 0) return { ok: false, error: 'habis' };
   const code = String(codes[i][1]).trim();
   vs.getRange(i + 2, 4, 1, 1).setValues([[(Number(codes[i][3]) || 0) + 1]]);
-  cs.appendRow([new Date(), pid, txt_(String(pl[2]).replace(/^'/, '')), tel ? "'" + pl[3].toString().replace(/^'/, '') : '', best.d, tier[0], txt_(code), best.id]);
-  return { ok: true, tier: tier[0], code: code };
+  cs.appendRow([new Date(), pid, txt_(String(pl[2]).replace(/^'/, '')), tel ? "'" + pl[3].toString().replace(/^'/, '') : '', best.d, want, txt_(code), best.id]);
+  return { ok: true, tier: want, code: code };
 }
 
 function savePlayer_(ss, r, pid) {

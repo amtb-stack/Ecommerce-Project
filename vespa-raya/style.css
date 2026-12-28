@@ -422,3 +422,7 @@ body {
 .voucher .v-code { font-family: var(--f-pix); font-size: calc(var(--px) * 9); color: var(--raya); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
 #v-crash { width: calc(var(--px) * 180); margin-top: calc(var(--px) * 8); }
 .voucher[hidden], .crash-brand[hidden] { display: none; }
+.v-list { display: flex; flex-direction: column; gap: calc(var(--px) * 3); }
+.v-list[hidden] { display: none; }
+#scr-hadiah .panel { max-height: 100%; overflow-y: auto; touch-action: pan-y; }
+#scr-hadiah .panel > * { flex-shrink: 0; }

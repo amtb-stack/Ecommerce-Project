@@ -81,7 +81,7 @@ Nyawa habis → skrin "ALAHAI! OPPS!".
 | 15 hingga 19 | Voucher 3 |
 | Bawah 15 | Tiada |
 
-- Hantaran terbaik dikira, walaupun nyawa habis. Pemain tekan **TEBUS** untuk dapat kod. Satu nombor telefon = satu voucher.
+- Satu permainan = satu voucher ikut bilangan balang, walaupun nyawa habis. Pemain tekan **TEBUS** untuk dapat kod. Setiap voucher boleh ditebus sekali bagi satu nombor telefon, jadi seorang boleh kumpul ketiga-tiganya.
 - Kod disimpan dalam helaian **Voucher** (Google Sheet) sahaja, tidak dalam kod laman. Satu baris setiap kod; `Had Tebusan` = berapa kali kod itu boleh diberi (kosong = tiada had).
 - Helaian **Tebusan** mencatat siapa dapat kod apa.
 - Tahap balang: `contest.tiers` (`config.js`) dan `HAD_BALANG` (`Code.gs`) mesti sama. Tempoh: `TARIKH_MULA`, `TARIKH_TAMAT` (`Code.gs`).
