@@ -78,6 +78,12 @@ const PHASES_LEMANG = [
   { name: 'SENJA', sub: 'Lemang dibakar di pondok' },
   { name: 'MALAM', sub: 'Menuju Rumah Opah!' },
 ];
+const PHASES_BENDANG = [
+  { name: 'SIANG', sub: 'Bendang berair, angin sepoi' },
+  { name: 'PETANG', sub: 'Awas kelapa & jerami golek!' },
+  { name: 'SENJA', sub: 'Langit jatuh ke dalam sawah' },
+  { name: 'MALAM', sub: 'Bulan di permukaan bendang' },
+];
 const NAMES_ORANG = ['Mak Jah', 'Pak Wahab', 'Adik Mira', 'Tok Ngah', 'Kak Ani', 'Abang Lan', 'Nenek Esah', 'Pak Hamid',
   'Adik Danish', 'Mak Su Ros', 'Pak Cik Rahman', 'Kak Zura', 'Atok Yusof', 'Adik Aiman', 'Mak Long Senah'];
 const HURT_LEMANG = { lubang: 'PLOK! LOPAK LUMPUR!', batu: 'ADUH! BATU BERLUMUT!' };
@@ -85,6 +91,7 @@ const HURT_TEXT = {
   bonggol: 'BUK! BONGGOL!', tong: 'KELENTANG! TONG GOLEK!', mercun: 'POM! MERCUN!', guni: 'GEDEBUK! GUNI BERAS!', durian: 'ALAMAK, DURIAN!',
   meriam: 'DUMM! MERIAM BULUH!', motor: 'DUM! MOTOR TERLEPAS! -2', batang: 'TUK! BATANG BULUH!', banjir: 'BASAH KUYUP!',
   dahan: 'PRAK! DAHAN PATAH!', petir: 'ZZZT! KENA RENJATAN!', kayu: 'DUM! KAYU GOLEK! -2',
+  bal: 'BUK! BAL JERAMI!', selut: 'PLOK! MASUK SELUT!', pam: 'PSSH! KENA PAM AIR!', gulung: 'DUM! JERAMI GOLEK! -2',
   lubang: 'ALAMAK! LUBANG!', batu: 'ADUH! BATU!', tahi: 'EEE! SELUT!',
   tayar: 'BOING! TAYAR GOLEK!', kelapa: 'BUK! KELAPA!', parit: 'PLUP! MASUK PARIT!',
 };
@@ -906,14 +913,94 @@ function drawPalas(g, seed = 1) {
 }
 function drawRockMoss(g) { drawRock(g); g.hline(3, 9, 2, '#4a9a48'); g.px(2, 3, '#3a7a3a'); g.px(10, 3, '#4a9a48'); g.px(5, 1, '#58b060'); }
 function drawSimpang(g) {
-  g.rect(19, 10, 3, 34, '#6e4a2e'); g.vline(19, 10, 43, '#8a6038');
-  g.poly([[2, 2], [32, 2], [38, 7], [32, 12], [2, 12]], '#1f7a46'); g.hline(3, 32, 3, '#ffffff'); g.hline(3, 32, 11, '#ffffff');
-  g.poly([[38, 15], [8, 15], [2, 20], [8, 25], [38, 25]], '#1f7a46'); g.hline(8, 37, 16, '#ffffff'); g.hline(8, 37, 24, '#ffffff');
+  g.rect(19, 8, 3, 50, '#6e4a2e'); g.vline(19, 8, 57, '#8a6038');
+  for (const [y, r] of [[1, 1], [15, 0], [29, 1]]) {
+    g.poly(r ? [[2, y], [32, y], [38, y + 5.5], [32, y + 11], [2, y + 11]] : [[38, y], [8, y], [2, y + 5.5], [8, y + 11], [38, y + 11]], '#1f7a46');
+    g.hline(r ? 3 : 8, r ? 32 : 37, y + 1, '#ffffff'); g.hline(r ? 3 : 8, r ? 32 : 37, y + 10, '#ffffff');
+  }
 }
 
 // ============================================================
 // Sprite registry
 // ============================================================
+// ---------------- Kampung Bendang ----------------
+const BENDANG_VARIANTS = [
+  { wall: ['#3fb0a8', '#2f8f8a', '#7fd8ce'], shut: '#fff3d0', roof: ['#a8492f', '#7f3220', '#cf6a48'] },
+  { wall: ['#f0c04a', '#cf9a30', '#ffe08a'], shut: '#2f8f6a', roof: ['#6b5a52', '#4c3f3a', '#8e7a70'] },
+  { wall: ['#f3efe2', '#cfc8b4', '#ffffff'], shut: '#3a78b8', roof: ['#a8492f', '#7f3220', '#cf6a48'] },
+  { wall: ['#e88a72', '#c2654f', '#ffb8a0'], shut: '#fff3d0', roof: ['#4f6a5a', '#384d42', '#74937f'] },
+];
+function drawRumahPanjang(g, v) {                           // rumah bumbung panjang utara: rabung lurus, papan layar, serambi
+  const P = PAL, V = BENDANG_VARIANTS[v];
+  for (const x of [5, 20, 53, 69]) { g.rect(x, 52, 4, 17, P.woodS); g.vline(x + 1, 52, 66, P.wood); g.rect(x - 1, 66, 6, 3, '#b9b4a8'); }
+  g.rect(2, 49, 75, 4, P.woodS); g.hline(2, 76, 49, P.woodH);
+  g.rect(4, 26, 71, 23, V.wall[0]); for (let y = 32; y < 49; y += 3) g.hline(4, 74, y, V.wall[1]);
+  g.rect(4, 26, 71, 2, V.wall[2]);
+  for (let x = 5; x < 74; x += 4) { g.px(x, 30, '#ffffff'); g.px(x + 1, 29, '#ffffff'); g.px(x + 2, 30, '#ffffff'); }    // kerawang
+  const win = (x) => { g.rect(x, 34, 11, 11, '#ffffff'); g.rect(x + 1, 35, 9, 9, '#33241c'); g.vline(x + 5, 35, 43, '#ffffff'); g.hline(x + 1, x + 9, 39, '#ffffff'); g.rect(x - 4, 34, 4, 11, V.shut); g.rect(x + 11, 34, 4, 11, V.shut); for (let y = 36; y < 44; y += 2) { g.px(x - 3, y, P.woodS); g.px(x - 2, y, P.woodS); g.px(x + 12, y, P.woodS); g.px(x + 13, y, P.woodS); } };
+  win(11); win(56);
+  g.rect(33, 32, 13, 17, '#ffffff'); g.rect(34, 33, 11, 16, '#7a4a2a'); g.vline(39, 33, 48, P.woodS); g.px(37, 41, P.gold); g.px(41, 41, P.gold);
+  for (let i = 0; i < 4; i++) { g.rect(31 - i, 53 + i * 4, 17 + i * 2, 4, i % 2 ? '#d8d2c2' : '#efeadc'); g.hline(31 - i, 47 + i, 56 + i * 4, '#a8a294'); }   // tangga batu
+  g.poly([[-1, 28], [79, 28], [73, 5], [5, 5]], V.roof[0]);
+  for (let y = 8; y < 28; y += 4) { g.hline(Math.round(5 - (y - 5) * 0.26), Math.round(73 + (y - 5) * 0.26), y, V.roof[1]); for (let x = (y % 8) ? 4 : 8; x < 74; x += 8) g.px(x, y - 1, V.roof[1]); }
+  g.rect(4, 3, 71, 2, V.roof[2]);
+  for (const [a, b] of [[4, -1], [74, 79]]) { g.line(a, 3, b, 28, '#fff3d0'); g.line(a + (a < 9 ? 1 : -1), 3, b + (a < 9 ? 1 : -1), 28, '#e2c78a'); }   // papan layar
+  g.line(4, 3, 1, 0, '#fff3d0'); g.line(74, 3, 77, 0, '#fff3d0');
+  g.poly([[26, 32], [53, 32], [48, 20], [31, 20]], V.roof[2]); g.hline(26, 52, 31, V.roof[1]); g.hline(29, 50, 25, V.roof[1]);   // bumbung serambi
+}
+function drawDangau(g) {                                    // pondok rehat di tepi bendang
+  for (const x of [6, 34]) { g.vline(x, 16, 44, '#6e4a2e'); g.vline(x + 1, 16, 44, '#9a6a40'); }
+  g.rect(3, 30, 36, 3, '#6e4a2e'); g.hline(3, 38, 30, '#c08a54'); g.rect(8, 25, 26, 1, '#9a6a40'); for (let x = 10; x < 34; x += 5) g.vline(x, 26, 29, '#9a6a40');
+  g.line(9, 44, 15, 32, '#8a5a34'); g.line(13, 44, 19, 32, '#8a5a34'); for (let k = 0; k < 3; k++) g.hline(11 + k * 2, 14 + k * 2, 41 - k * 4, '#c08a54');
+  g.poly([[-1, 17], [42, 17], [28, 2], [13, 2]], '#c9a24e'); for (let y = 5; y < 17; y += 3) g.hline(Math.round(13 - (y - 2) * 0.93), Math.round(28 + (y - 2) * 0.93), y, '#9a7630');
+  for (let x = 0; x < 42; x += 2) g.px(x, 17 + (x % 4 ? 1 : 0), '#9a7630'); g.hline(13, 28, 1, '#e8c878');
+  g.ell(24, 28, 3, 2, '#d94f6e'); g.px(23, 27, '#ffb0c0');                                                    // bakul & kain
+}
+function drawJerami(g) {                                    // longgok jerami
+  g.ell(13, 17, 12, 9, '#c8952e'); g.poly([[2, 16], [24, 16], [13, 0]], '#e0b040'); g.ell(12, 16, 9.5, 7, '#e0b040'); g.rect(0, 24, 27, 4, '#c8952e');
+  for (let i = 0; i < 34; i++) { const x = 2 + (i * 7) % 23, y = 8 + (i * 5) % 17; if (Math.abs(x - 13) < y * 0.62) { g.px(x, y, i % 3 ? '#f7dc84' : '#9a6c1c'); g.px(x + 1, y + 1, i % 3 ? '#f7dc84' : '#9a6c1c'); } }
+  g.vline(13, -1, 3, '#7a5228');
+}
+function drawOrang2(g) {                                    // orang-orang (patung jerami)
+  g.vline(12, 12, 37, '#7a5228'); g.hline(1, 24, 17, '#7a5228');
+  g.poly([[5, 15], [20, 15], [19, 28], [6, 28]], '#c8433c'); for (let y = 16; y < 28; y += 3) g.hline(6, 19, y, '#f2c14e'); for (let x = 8; x < 20; x += 4) g.vline(x, 15, 27, '#8f2a2a');
+  g.rect(1, 15, 5, 4, '#c8433c'); g.rect(20, 15, 5, 4, '#c8433c'); for (const x of [0, 25]) { g.px(x, 15, '#f7dc84'); g.px(x, 17, '#f7dc84'); g.px(x, 19, '#f7dc84'); }
+  for (let x = 6; x < 20; x += 2) g.vline(x, 28, 30 + (x % 4 ? 1 : 0), '#e0b040');
+  g.circ(12, 10, 3.6, '#f0d08a'); g.px(11, 10, PAL.ink); g.px(14, 10, PAL.ink); g.hline(11, 14, 12, '#a8492f');
+  g.poly([[3, 8], [22, 8], [13, 0]], '#d8b060'); g.hline(4, 21, 7, '#a07c34'); g.line(8, 5, 13, 1, '#f7dc84');
+}
+function drawKincir(g, f) {                                 // kincir air kayu
+  g.line(22, 21, 10, 44, '#5a3a22'); g.line(22, 21, 34, 44, '#5a3a22'); g.line(23, 21, 11, 44, '#8a5a34'); g.line(23, 21, 35, 44, '#8a5a34');
+  for (let a = 0; a < 48; a++) { const q = a / 48 * Math.PI * 2; g.px(22 + Math.cos(q) * 18, 21 + Math.sin(q) * 18, '#9a6a40'); g.px(22 + Math.cos(q) * 15, 21 + Math.sin(q) * 15, '#6e4a2e'); }
+  for (let k = 0; k < 8; k++) {
+    const q = (k + f / 3) / 8 * Math.PI * 2, c = Math.cos(q), n = Math.sin(q); g.line(22, 21, 22 + c * 17, 21 + n * 17, k % 2 ? '#9a6a40' : '#7a5230');
+    const bx = 22 + c * 18, by = 21 + n * 18; g.line(bx - n * 3, by + c * 3, bx + n * 2, by - c * 2, '#c08a54'); if (c < 0.2) { g.px(bx, by, '#8fd8f0'); g.px(bx + 1, by + 1, '#d8f6ff'); }
+  }
+  g.circ(22, 21, 2.4, '#c08a54'); g.px(22, 21, '#5a3a22');
+}
+function drawLalang(g) { for (let k = 0; k < 13; k++) { const x = 2 + k * 2, h = 7 + (k * 5) % 9, d = (k % 3) - 0.4; g.line(x, 21, x + d * 2, 21 - h, k % 2 ? '#4fae4a' : '#2f8a42'); if (k % 3 === 0) { g.line(x + d * 2, 21 - h, x + d * 2 + 2, 17 - h, '#f3ead0'); g.px(x + d * 2 + 1, 18 - h, '#ffffff'); } } }
+function drawPadi(g, k) {                                   // rumpun padi hadapan, tangkai menguning
+  for (let i = 0; i < 9; i++) { const d = (i - 4) * 1.5, h = 17 + (i * 7 + k * 5) % 8; g.line(13 + d * 0.75, 28, 13 + d, 28 - h * 0.6, i % 2 ? '#2f9a48' : '#5cc45a'); g.line(13 + d, 28 - h * 0.6, 13 + d * 1.6 + 1, 28 - h, i % 2 ? '#48b452' : '#8ade6a'); }
+  for (let i = 0; i < 4; i++) { const x = 5 + i * 5 + k % 2, y = 6 + (i * 3 + k * 2) % 5; g.line(12 + (x - 12) * 0.5, y + 6, x, y, '#a8c04a'); g.line(x, y, x + 3, y + 3, '#f2c84a'); g.px(x + 1, y, '#ffe890'); g.px(x + 3, y + 4, '#c8952e'); }
+}
+function drawBal(g) { g.rect(0, 1, 14, 8, '#e0b040'); g.hline(1, 12, 0, '#f7dc84'); g.rect(11, 1, 3, 8, '#b8862a'); for (let i = 0; i < 12; i++) g.px((i * 5) % 11, 2 + (i * 3) % 6, i % 2 ? '#f7dc84' : '#b8862a'); g.vline(3, 0, 8, '#8f2a2a'); g.vline(8, 0, 8, '#8f2a2a'); }
+function drawPam(g) {                                       // pam air sawah + paip
+  g.rect(2, 6, 14, 9, '#d8402f'); g.hline(2, 15, 6, '#ff7a5a'); g.rect(4, 9, 6, 4, '#7a1f1a'); g.rect(5, 2, 3, 4, '#5a6270'); g.rect(1, 15, 17, 3, '#4a4f5c'); g.circ(16, 11, 3.6, '#5a6270'); g.circ(16, 11, 2, '#9aa4b4');
+  g.rect(18, 9, 13, 4, '#3f78c0'); g.hline(18, 30, 9, '#8fc0f0'); g.rect(30, 8, 3, 6, '#2a5590'); g.px(6, 1, '#8a8f9a');
+}
+function drawCaping(g, f) { g.poly(f ? [[0, 8], [17, 5], [7, 0]] : [[0, 6], [17, 8], [9, 0]], '#e0bc68'); g.line(1, f ? 8 : 6, 16, f ? 5 : 8, '#a07c34'); g.line(7, 2, 4, 6, '#fff0b8'); g.line(9, 2, 12, 6, '#b8944a'); g.line(8, 1, 8, 6, '#c8433c'); }
+function drawGulung(g, f) {                                 // bal jerami besar bergolek
+  const R = 14;
+  for (let x = 12; x < 58; x++) for (let y = -R; y <= R; y++) {
+    const e = x > 54 ? (x - 54) * 1.3 : 0; if (Math.abs(y) > R - e) continue;
+    const u = Math.floor((Math.asin(clamp(y / R, -1, 1)) + Math.PI / 2) * 7 + f * 1.75);
+    let col = ['#d8a838', '#e6bc50', '#c8952e', '#efcb68'][((u % 4) + 4) % 4]; if (((x * 5 + u * 11) % 23) < 3) col = '#a87820'; if (y < -R + 3) col = '#fae08c'; else if (y > R - 4) col = '#8a5f18'; if (x === 26 || x === 42) col = '#8f2a2a';
+    g.px(x, 15 + y, col);
+  }
+  g.ell(12, 15, 9, 14, '#a87820'); g.ell(12, 15, 8, 13, '#efcb68'); g.ell(12, 15, 6.2, 10, '#c8952e'); g.ell(12, 15, 5, 8, '#efcb68'); g.ell(12, 15, 3.2, 5.2, '#c8952e'); g.ell(12, 15, 1.8, 3, '#fae08c');
+  const q = f * Math.PI / 2; g.line(12, 15, 12 + Math.cos(q) * 6.5, 15 + Math.sin(q) * 11, '#8a5f18');
+}
+
 const S = {};
 function buildSprites() {
   S.vespa = [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true); }));
@@ -960,8 +1047,13 @@ function buildSprites() {
   S.palas = [1, 2].map((k) => sprite(46, 50, (g) => drawPalas(g, k)));
   S.rumpunFar = [4, 5].map((k) => sprite(66, 124, (g) => drawRumpun(g, k, true), null));
   S.rockMoss = sprite(18, 13, drawRockMoss);
-  S.simpang = sprite(42, 46, drawSimpang);
+  S.simpang = sprite(42, 60, drawSimpang);
   S.houseK = [0, 1, 2, 3].map((v) => sprite(82, 72, (g) => { g.oy = 2; drawKutai(g, v); }));
+  S.houseB = [0, 1, 2, 3].map((v) => sprite(82, 72, (g) => { g.oy = 2; drawRumahPanjang(g, v); }));
+  S.dangau = sprite(44, 47, drawDangau); S.jerami = sprite(29, 31, (g) => { g.oy = 2; drawJerami(g); }); S.orang2 = sprite(28, 40, drawOrang2);
+  S.kincir = [0, 1, 2].map((f) => sprite(46, 47, (g) => drawKincir(g, f))); S.lalang = sprite(32, 24, drawLalang, '#1f5a34');
+  S.padi = [0, 1, 2].map((k) => sprite(28, 31, (g) => drawPadi(g, k), '#1c6238')); S.bal = sprite(16, 11, drawBal); S.pam = sprite(36, 20, drawPam);
+  S.caping = [0, 1].map((f) => sprite(20, 11, (g) => drawCaping(g, f))); S.gulung = [0, 1, 2, 3].map((f) => sprite(62, 32, (g) => drawGulung(g, f)));
   S.opahHouse = sprite(154, 102, (g) => { g.oy = 2; drawOpahHouse(g); });
   S.oven = sprite(48, 50, drawOven);
   S.billboard = sprite(66, 44, drawBillboard);
@@ -1357,6 +1449,7 @@ const isHeavy = (role, i) => i >= DANGER_FROM && (role === 'drop' || (role === '
 const ROLE_TYPE = {
   ketupat: { tap: 'mercun', hold: 'guni', drop: 'durian', rhythm: 'meriam', steal: 'wau', chaser: 'motor' },
   lemang: { tap: 'batang', hold: 'banjir', drop: 'dahan', rhythm: 'petir', steal: 'payung', chaser: 'kayu' },
+  bendang: { tap: 'bal', hold: 'selut', drop: 'kelapa', rhythm: 'pam', steal: 'caping', chaser: 'gulung' },
 };
 const ROLE_DIM = { bonggol: [18, 5], tong: [34, 9], batu: [15, 11], tap: [14, 8], hold: [32, 12], drop: [16, 10], rhythm: [26, 10], steal: [14, 12] };
 const RHYTHM_PERIOD = 1.5, RHYTHM_ON = 0.4;
@@ -1421,7 +1514,7 @@ function extendLevel(L, village) {
   rand = mulberry32(L.seed * 31 + 7);                                   // sama untuk A & B
   const nrng = mulberry32(L.seed * 13 + (village === 'lemang' ? 2 : 1));
   const names = shuffleWith(village === 'lemang' ? NAMES_ORANG.concat(NAMES.slice(15)) : NAMES.slice(10).concat(NAMES_ORANG.slice(0, 6)), nrng);
-  const style = village === 'lemang' ? 'kutai' : 'ketupat';
+  const style = village === 'lemang' ? 'kutai' : village;
   const kets = new Set([17, 24]);
   let x = L.forkX + 260;
   for (let i = SHARED_STOPS; i < TOTAL; i++) {
@@ -1437,7 +1530,7 @@ function extendLevel(L, village) {
   }
   L.lastHouseX = L.houses[TOTAL - 1].x; L.endX = L.lastHouseX + 420;
   // pokok untuk halangan dari atas
-  for (const o of L.obs) if (o.role === 'drop' && !o.twin && o.x > L.forkX) L.decor.push({ type: village === 'lemang' ? 'pokokpetir' : 'durian', x: o.x - 16, fixed: true });
+  for (const o of L.obs) if (o.role === 'drop' && !o.twin && o.x > L.forkX) L.decor.push({ type: { lemang: 'pokokpetir', bendang: 'kelapa' }[village] || 'durian', x: o.x - 16, fixed: true });
   placeBillboards(L, [L.houses[TOTAL - 1].x - 104], [11, 17, 23]);
   addDecor(L, L.forkX + 520, L.endX + 400, village);
   for (const c of L.crossings) if (c.broken && c.x > L.forkX && !L.signs.some((s) => s.x === c.x - 30)) L.signs.push({ x: c.x - 30 });
@@ -1448,8 +1541,8 @@ function addDecor(L, from, to, village) {
   const blocked = (a, b) => L.houses.some((h) => overlap(a, b, h.x - (h.kind === 'orang' ? 10 : 18), h.x + h.w + (h.open ? 52 : h.kind === 'opah' ? 70 : 6)))
     || L.crossings.some((c) => overlap(a, b, c.x - 30, c.x + c.len + 6)) || (L.forkX && overlap(a, b, L.forkX - 20, L.forkX + 60))
     || L.decor.some((d) => d.fixed && overlap(a, b, d.x - 4, d.x + (d.type === 'baker' ? 72 : 48))) || L.obs.some((o) => o.role === 'rhythm' && overlap(a, b, o.x - 40, o.x + o.w));
-  const types = village === 'lemang' ? ['rumpun', 'rumpun', 'rumpun', 'buluh', 'rumpun', 'pondok', 'banana'] : ['palas', 'palas', 'palas', 'palm', 'palas', 'bush', 'pagar', 'jemuran', 'durianDeco'];
-  const width = { palm: 34, banana: 30, bush: 26, pagar: 40, jemuran: 42, durianDeco: 40, nipah: 38, bakau: 40, buluh: 34, pondok: 42, rumpun: 50, palas: 36 };
+  const types = village === 'lemang' ? ['rumpun', 'rumpun', 'rumpun', 'buluh', 'rumpun', 'pondok', 'banana'] : village === 'bendang' ? ['dangau', 'jerami', 'palm', 'orang2', 'lalang', 'kincir', 'lalang', 'jerami', 'palm'] : ['palas', 'palas', 'palas', 'palm', 'palas', 'bush', 'pagar', 'jemuran', 'durianDeco'];
+  const width = { palm: 34, banana: 30, bush: 26, pagar: 40, jemuran: 42, durianDeco: 40, nipah: 38, bakau: 40, buluh: 34, pondok: 42, rumpun: 50, palas: 36, dangau: 44, jerami: 28, orang2: 28, kincir: 48, lalang: 30 };
   let d = from + 10;
   while (d < to) {
     const type = pick(types), w = width[type];
@@ -1584,11 +1677,23 @@ const SKY_LEMANG = [
   { t: 0.79, c: ['#070b1c', '#101a33', '#1c2a48'], tint: [20, 30, 90, 0.32], dark: 0.66 },
   { t: 1.00, c: ['#070b1c', '#101a33', '#1c2a48'], tint: [20, 30, 90, 0.32], dark: 0.66 },
 ].map((k) => ({ ...k, rgb: k.c.map(hex2rgb) }));
+// Kampung Bendang: siang biru kehijauan, petang pic, senja merah jambu (dipantul oleh air sawah)
+const SKY_BENDANG = [
+  { t: 0.00, c: ['#2f9fd6', '#86d6ee', '#e2f8f2'], tint: [0, 0, 0, 0], dark: 0 },
+  { t: 0.29, c: ['#3f9fd2', '#a4dcea', '#fff0cc'], tint: [255, 210, 140, 0.05], dark: 0 },
+  { t: 0.47, c: ['#4a8fcb', '#c8d8dc', '#ffdca4'], tint: [255, 190, 120, 0.08], dark: 0 },
+  { t: 0.56, c: ['#43409a', '#e07aa6', '#ffc489'], tint: [220, 90, 140, 0.17], dark: 0.03 },
+  { t: 0.71, c: ['#2f2f7e', '#c65f9a', '#ffae78'], tint: [190, 70, 140, 0.22], dark: 0.12 },
+  { t: 0.79, c: ['#050f2c', '#10305e', '#2a6488'], tint: [20, 50, 100, 0.26], dark: 0.58 },
+  { t: 1.00, c: ['#050f2c', '#10305e', '#2a6488'], tint: [20, 50, 100, 0.26], dark: 0.58 },
+].map((k) => ({ ...k, rgb: k.c.map(hex2rgb) }));
 const VILLAGES = {
   shared: { id: 'shared', name: 'Jalan Kampung', short: 'Jalan Kampung', sky: SKY_KETUPAT, phases: PHASES, clock: [[0, 8], [0.27, 14.5], [0.53, 18.4], [0.77, 19.9], [1, 22.5]] },
   ketupat: { id: 'ketupat', name: 'Kampung Ketupat', short: 'Kg. Ketupat', sky: SKY_KETUPAT, phases: PHASES, clock: [[0, 8], [0.27, 14.5], [0.53, 18.4], [0.77, 19.9], [1, 22.5]] },
   lemang: { id: 'lemang', name: 'Kampung Lemang', short: 'Kg. Lemang', sky: SKY_LEMANG, phases: PHASES_LEMANG, clock: [[0, 8], [0.27, 14.5], [0.53, 18.4], [0.77, 19.9], [1, 22.5]] },
+  bendang: { id: 'bendang', name: 'Kampung Bendang', short: 'Kg. Bendang', sky: SKY_BENDANG, phases: PHASES_BENDANG, clock: [[0, 8], [0.27, 14.5], [0.53, 18.4], [0.77, 19.9], [1, 22.5]] },
 };
+const isBendang = () => G.village === 'bendang';
 const VIL = () => VILLAGES[G.village] || VILLAGES.ketupat;
 const isLemang = () => G.village === 'lemang';
 function skyAt(t) {
@@ -1668,6 +1773,7 @@ function updateObstacles(dt) {
       if (r.on && r.cyc !== o.cyc && sx > -30 && sx < W + 10) {
         o.cyc = r.cyc;
         if (o.type === 'meriam') { fx('explo', sx + o.w / 2, GY - 8, { dur: 0.38, sc: 0.85 }); fx('puff', sx + o.w / 2, GY - 16, { col: 'smoke', dur: 0.7, vy: -20, sc: 0.9 }); Sfx.dum(); }
+        else if (o.type === 'pam') Sfx.splash();
         else { G.lightning = Math.max(G.lightning, 0.75); Sfx.zap(); }
       }
     }
@@ -1675,7 +1781,7 @@ function updateObstacles(dt) {
     if (o.hit || p.inv > 0 || p.splashT > 0) continue;
     const osx = o.x - G.cam;
     let hit = false;
-    if (o.type === 'lubang' || o.type === 'banjir') hit = p.grounded && overlap(PX + 13, PX + 29, osx + 5, osx + o.w - 5);
+    if (o.type === 'lubang' || o.type === 'banjir' || o.type === 'selut') hit = p.grounded && overlap(PX + 13, PX + 29, osx + 5, osx + o.w - 5);
     else if (o.role === 'drop') hit = o.state === 'ground' ? (overlap(PX + 13, PX + 30, osx + 3, osx + o.w - 3) && p.y > GY - o.h + 3) : o.state === 'fall' ? (overlap(PX + 10, PX + 32, osx + 2, osx + o.w - 2) && o.fy + 5 > p.y - 30 && o.fy - 5 < p.y) : false;
     else if (o.role === 'rhythm') hit = rhythmState(o).on && p.y > GY - 10 && overlap(PX + 13, PX + 30, osx + 2, osx + o.w - 2);
     else if (o.role === 'steal') hit = o.state === 'go' && overlap(PX + 13, PX + 30, osx + 2, osx + o.w - 2) && p.y > GY - o.h + 3;
@@ -1693,7 +1799,7 @@ function stealKuih(o) {
   o.hit = true; o.state = 'flee';
   const loss = Math.min(G.kuih, 3); G.kuih -= loss; G.combo = 0;
   Sfx.steal(); G.shake = 0.15; vibrate(40);
-  popup(o.type === 'wau' ? 'EH, WAU! KUIH KENA SAMBAR!' : 'PAYUNG MAKCIK! KUIH TERCAMPAK!', PX + 60, GY - 58, '#ffb070', 5, 1.3);
+  popup(o.type === 'wau' ? 'EH, WAU! KUIH KENA SAMBAR!' : o.type === 'caping' ? 'TOPI TERBANG! KUIH TERCAMPAK!' : 'PAYUNG MAKCIK! KUIH TERCAMPAK!', PX + 60, GY - 58, '#ffb070', 5, 1.3);
   popup('-' + loss + ' KUIH', PX + 30, GY - 46, '#ff7b7b', 7, 1);
   debris(PX + 6, G.player.y - 26, 4, S.kuih, { vx0: -40, vx1: 60, up0: 60, up1: 120 });
   updateHud();
@@ -1715,7 +1821,7 @@ function updateChasers(dt) {
     else for (let k = 0; k < 2; k++) G.particles.push({ x: m.x + 6 + rr(0, 40), y: GY - 3, vx: rr(-60, 10), vy: -rr(40, 100), g: 380, life: 0.5, max: 0.5, color: pick(['#8a5a34', '#6b4226', '#5a9a40', '#b9ccd6']), size: 2, world: false });
   }
   if (!m.hit && p.inv <= 0 && p.splashT <= 0 && overlap(m.x + 6, m.x + 56, PX + 13, PX + 30) && p.y > GY - 14) { m.hit = true; m.hitT = 0.01; hurt(m.type, null, false, 2); }
-  if (!m.passed && m.x + 6 > PX + 30) { m.passed = true; dodge(!m.hit && p.inv <= 0, m.type === 'motor' ? 'ELAK MOTOR!' : 'ELAK KAYU!', PX + 56); }
+  if (!m.passed && m.x + 6 > PX + 30) { m.passed = true; dodge(!m.hit && p.inv <= 0, m.type === 'motor' ? 'ELAK MOTOR!' : m.type === 'gulung' ? 'ELAK JERAMI!' : 'ELAK KAYU!', PX + 56); }
   if (m.x > W + 90) G.chaser = null;
 }
 
@@ -1733,11 +1839,11 @@ function checkFork() {
 function chooseRoad(v) {
   if (G.state !== 'fork') return;
   const auto = v == null;
-  if (auto) v = Math.random() < 0.5 ? 'ketupat' : 'lemang';
+  if (auto) v = ['ketupat', 'lemang', 'bendang'][Math.floor(Math.random() * 3)];
   extendLevel(G.level, v);
   G.village = v; G.route = v; G.lastVillage = v; Sfx.village = v; Sfx.sstep = 0;
   G.state = 'play'; showScreens(); setHud(true); G.wipe = 0.7;
-  G.banner = { mission: (v === 'lemang' ? 'JALAN B' : 'JALAN A') + (auto ? ' (RAWAK)' : ''), title: VILLAGES[v].name.toUpperCase(), sub: v === 'lemang' ? 'Jalan berbukit & hutan buluh!' : 'Cerah di kampung sawah!', t: 0, dur: 2.6 };
+  G.banner = { mission: { ketupat: 'JALAN A', lemang: 'JALAN B', bendang: 'JALAN C' }[v] + (auto ? ' (RAWAK)' : ''), title: VILLAGES[v].name.toUpperCase(), sub: v === 'lemang' ? 'Jalan berbukit & hutan buluh!' : v === 'bendang' ? 'Bendang berair, awas selut!' : 'Cerah di kampung sawah!', t: 0, dur: 2.6 };
   if (v === 'lemang') { G.lightning = 1; Sfx.thunder(); Sfx.rain(true); }
   hudCache = {}; updateHud();
 }
@@ -1882,6 +1988,83 @@ function drawRiverBack(c, t) {
     }
   }
 }
+// ============================================================
+// Kampung Bendang: sawah berair memantulkan langit, gunung, matahari & bulan
+// ============================================================
+const BD = { hor: 190, bot: VERGE_TOP - 1 }, bdS = (y) => 0.13 + 0.87 * (y - BD.hor) / (BD.bot - BD.hor);
+const bdGunung = (u) => { u = ((u % 620) + 620) % 620; const p = (m, w, h) => h * Math.exp(-(((u - m) / w) ** 2)); return p(360, 58, 62) + p(300, 34, 20) + p(436, 42, 28) + p(110, 80, 24) + p(200, 46, 17) + p(560, 50, 26) + 6 + (hash(u >> 1) + 1) * 0.7; };
+const bdAir = (y0, y1, y, sk) => { const f = clamp((y - y0) / (y1 - y0), 0, 1); return f < 0.5 ? mixRgb(sk.c[2], sk.c[1], f * 2) : mixRgb(sk.c[1], sk.c[0], (f - 0.5) * 1.3); };
+function bdPetak(k, b) { return (hash(k * 37 + b * 101 + 5) * 0.5 + 0.5); }        // <0.52 baru diairkan, selebihnya padi
+function drawBendangBack(c, t) {
+  const cam = G.cam, sk = skyAt(t), hor = BD.hor, hz = sk.c[2];
+  drawClouds(c, t);
+  const o = Math.floor(cam * 0.04), g1 = mixRgb([74, 134, 164], hz, 0.22), g2 = mixRgb([120, 176, 196], hz, 0.3);
+  for (let x = 0; x < W; x++) { const h = Math.round(bdGunung(x + o)); c.fillStyle = rgbStr(g1); c.fillRect(x, hor - h, 1, h); c.fillStyle = rgbStr(g2); c.fillRect(x, hor - h, 1, 1); if (((x + o) * 7 + h) % 9 < 3 && h > 22) c.fillRect(x, hor - h + 4 + ((x + o) % 5), 1, 4); }
+  for (let i = 0; i < 16; i++) { c.fillStyle = rgbStr(hz, 0.55 * Math.sin(Math.PI * i / 16)); c.fillRect(0, hor - 20 + i, W, 1); }                         // kabus kaki gunung
+  // air: cermin langit
+  for (let y = hor; y <= BD.bot; y++) { c.fillStyle = rgbStr(mixRgb(bdAir(hor, BD.bot, y, sk), [40, 120, 140], 0.1)); c.fillRect(0, y, W, 1); }
+  for (let x = 0; x < W; x++) { const h = Math.round(bdGunung(x + o) * 0.62); c.fillStyle = rgbStr(g1, 0.42); c.fillRect(x, hor, 1, h); }
+  if (t < 0.74) {                                                                                                                                     // laluan cahaya matahari
+    const k = clamp(t / 0.72, 0, 1), sx = Math.round(lerp(168, 112, k)); c.fillStyle = rgbStr(mixRgb([255, 246, 190], [255, 170, 110], clamp((t - 0.25) / 0.45, 0, 1)), 0.75);
+    for (let y = hor + 2; y < BD.bot; y += 3) { const w = 5 + (y - hor) * 0.16 + Math.sin(G.anim * 3 + y) * 3; c.fillRect(Math.round(sx - w / 2 + Math.sin(y * 1.7 + G.anim) * 2), y, Math.round(w), 1); }
+  } else { c.fillStyle = 'rgba(255,244,200,0.85)'; for (let y = hor + 2; y < BD.bot; y += 3) { const w = 5 + Math.sin(G.anim * 2 + y) * 3; c.fillRect(Math.round(168 - w / 2 + Math.sin(y * 1.3 + G.anim) * 2), y, Math.round(w), 1); } G.lights.push({ x: 168, y: 220, r: 34, i: 0.55 }); }
+  // garisan pokok & kampung di kaki langit
+  const o2 = Math.floor(cam * 0.1);
+  for (let x = 0; x < W; x++) { const u = x + o2, h = 4 + Math.round(2.4 * Math.sin(u / 9) + 1.6 * Math.sin(u / 3.7) + (hash(u >> 1) + 1)); c.fillStyle = '#2f7a56'; c.fillRect(x, hor - h, 1, h + 1); c.fillStyle = '#58a46a'; c.fillRect(x, hor - h, 1, 1); c.fillStyle = 'rgba(30,90,70,0.4)'; c.fillRect(x, hor + 1, 1, Math.round(h * 0.7)); }
+  for (const it of FAR_ITEMS) { let x = Math.round(it.x - ((cam * 0.13) % 640)); if (x < -30) x += 640; if (x > W) continue; if (it.t === 'house') c.drawImage(S.houseFar, x, hor - 12, 17, 14); else c.drawImage(S.palmFar, x, hor - 27, 15, 28); }
+  // petak padi, batas & tiupan angin (perspektif)
+  const camB = cam * 0.62, P = 150, X0 = (x, sv) => (x - 108) / sv + camB, bands = [197, 210, 230, BD.bot + 6];
+  let y = hor + 9, row = 0;
+  while (y < BD.bot + 3) {
+    const sv = bdS(Math.min(y, BD.bot)), stp = 9, b = bands.findIndex((q) => y < q), a = Math.floor(X0(-6, sv) / stp), z = Math.ceil(X0(W + 6, sv) / stp);
+    for (let m = a; m <= z; m++) {
+      const X = m * stp + (row % 2) * 4.5, k = Math.floor(X / P), v = bdPetak(k, b); if (v < 0.52) { if ((m + row * 2) % 7 || row % 2) continue; }
+      const u = X - k * P; if (u < 9 || u > P - 7) continue;
+      const wv = Math.sin(X * 0.035 - G.anim * 2.2 + y * 0.09), h = Math.max(2, Math.round((v < 0.52 ? 5 : v > 0.72 ? 13 : 10) * sv + (wv > 0.5 ? 1 : 0))), x = Math.round(108 + (X - camB) * sv), w = sv > 0.55 ? 2 : 1;
+      const col = v > 0.72 ? ['#3aa24a', '#a4e06a', '#23783e'] : ['#2f9a58', '#74d07a', '#1f7348'];
+      c.fillStyle = 'rgba(18,84,64,0.35)'; c.fillRect(x, y, w, Math.max(1, h >> 1));
+      c.fillStyle = col[0]; c.fillRect(x, y - h, w, h); c.fillStyle = col[2]; c.fillRect(x - 1, y - Math.ceil(h * 0.6), 1, Math.ceil(h * 0.6));
+      c.fillStyle = wv > 0.35 ? '#d8f7a0' : col[1]; c.fillRect(x + (wv > 0.35 ? 1 : 0), y - h, 1, Math.max(1, Math.round(h * 0.45))); if (w > 1) c.fillRect(x + 2, y - h + 2, 1, Math.max(1, h >> 1));
+    }
+    y += 2 + Math.round(sv * 6.5); row++;
+    const nb = bands.findIndex((q) => y < q); if (nb !== b && nb > 0) { const w = 2 + nb; c.fillStyle = '#6a5a34'; c.fillRect(0, bands[b] - 1, W, w); c.fillStyle = '#7cc45a'; c.fillRect(0, bands[b] - 2, W, Math.max(1, nb)); }
+  }
+  for (let k = Math.floor(X0(-20, bdS(hor + 3)) / P); k * P < X0(W + 20, bdS(hor + 3)); k++) for (let yy = hor + 3; yy <= BD.bot; yy++) {      // batas serong
+    const sv = bdS(yy), x = Math.round(108 + (k * P - camB) * sv), w = Math.max(1, Math.round(6 * sv)); if (x > W || x + w < 0) continue;
+    c.fillStyle = '#7cc45a'; c.fillRect(x, yy, w, 1); if (w > 2) { c.fillStyle = '#b08a52'; c.fillRect(x + 1, yy, w - 2, 1); }
+  }
+  for (let k = Math.floor((camB - 300) / 330); k < (camB + 300) / 330; k++) {                                                                   // dangau & orang-orang di tengah bendang
+    const yy = k % 2 ? 226 : 214, sv = bdS(yy) * 0.95, x = 108 + (k * 330 + 60 - camB) * bdS(yy), spr = k % 2 ? S.orang2 : S.dangau; c.drawImage(spr, Math.round(x), Math.round(yy - spr.height * sv), Math.round(spr.width * sv), Math.round(spr.height * sv));
+  }
+}
+function drawVergeB(c) {
+  c.fillStyle = '#2f8a42'; c.fillRect(0, VERGE_TOP - 1, W, 1); c.fillStyle = '#58b450'; c.fillRect(0, VERGE_TOP, W, ROAD_TOP - VERGE_TOP);
+  const o = G.cam % 11;
+  for (let x = -o; x < W + 11; x += 11) { const w = Math.sin((x + G.cam) * 0.06 - G.anim * 2.4) > 0.2 ? 1 : 0; x = Math.round(x); c.fillStyle = '#2f8a42'; c.fillRect(x, VERGE_TOP + 5, 1, 5); c.fillRect(x + 5, VERGE_TOP + 1, 1, 4); c.fillStyle = '#a8e87a'; c.fillRect(x + 1 + w, VERGE_TOP + 3, 1, 5); c.fillRect(x + 6 + w, VERGE_TOP, 1, 4); }
+}
+function drawRoadB(c) {                                     // jalan batas: tanah kuning, bekas tayar, rumput di tengah
+  c.fillStyle = '#4fa84a'; c.fillRect(0, ROAD_TOP, W, 2); c.fillStyle = '#cf9f62'; c.fillRect(0, ROAD_TOP + 2, W, ROAD_BOT - ROAD_TOP - 4); c.fillStyle = '#ecc88c'; c.fillRect(0, ROAD_TOP + 2, W, 1);
+  c.fillStyle = '#b08048'; c.fillRect(0, 270, W, 3); c.fillRect(0, 283, W, 4); c.fillStyle = '#946636'; c.fillRect(0, 272, W, 1); c.fillRect(0, 286, W, 1); c.fillStyle = '#4fa84a'; c.fillRect(0, ROAD_BOT - 2, W, 2);
+  for (let x = -(G.cam % 13); x < W; x += 13) { const r = Math.round(x); c.fillStyle = '#5aa84a'; c.fillRect(r, 276, 5, 1); c.fillRect(r + 1, 274, 1, 2); c.fillStyle = '#9ad86a'; c.fillRect(r + 3, 275, 1, 1); c.fillStyle = '#946636'; c.fillRect(r + 8, 289, 2, 1); }
+}
+function drawFrontB(c, t) {                                 // sawah hadapan
+  const sk = skyAt(t), y0 = CANAL_TOP;
+  c.fillStyle = '#58b450'; c.fillRect(0, ROAD_BOT, W, 3); c.fillStyle = '#8a6438'; c.fillRect(0, ROAD_BOT + 3, W, y0 - ROAD_BOT - 3); c.fillStyle = '#2f8a42'; for (let x = -(G.cam % 9); x < W; x += 9) c.fillRect(Math.round(x), ROAD_BOT + 2, 2, 3);
+  for (let y = y0; y < H; y += 2) { c.fillStyle = rgbStr(mixRgb(bdAir(y0, H, y, sk), [30, 110, 130], 0.24)); c.fillRect(0, y, W, 2); }
+  const mo = Math.floor(G.cam * 0.04), gm = mixRgb([74, 134, 164], sk.c[2], 0.22);                                      // bayang gunung di air hadapan
+  c.fillStyle = rgbStr(gm, 0.34); for (let x = 0; x < W; x++) { const h = Math.round(bdGunung(x + mo) * 0.9); if (h > 14) c.fillRect(x + (x >> 2) % 2, y0, 1, h - 8); }
+  if (t < 0.74) { const k = clamp(t / 0.72, 0, 1), sx = lerp(168, 112, k); c.fillStyle = rgbStr(mixRgb([255, 246, 190], [255, 170, 110], clamp((t - 0.25) / 0.45, 0, 1)), 0.6); for (let y = y0 + 3; y < H - 6; y += 4) { const w = 16 + Math.sin(G.anim * 3 + y) * 6; c.fillRect(Math.round(sx - w / 2 + Math.sin(y * 1.7) * 3), y, Math.round(w), 1); } }
+  else { c.fillStyle = 'rgba(255,244,200,0.8)'; for (let y = y0 + 3; y < H - 6; y += 4) { const w = 12 + Math.sin(G.anim * 2 + y) * 5; c.fillRect(Math.round(168 - w / 2 + Math.sin(y * 1.3) * 3), y, Math.round(w), 1); } G.lights.push({ x: 168, y: 335, r: 40, i: 0.6 }); }
+  c.fillStyle = 'rgba(255,255,255,0.45)'; for (let k = 0; k < 14; k++) { const x = (((k * 47 - G.cam * 1.05 + Math.sin(G.anim + k) * 3) % (W + 30)) + W + 30) % (W + 30) - 15; c.fillRect(Math.round(x), y0 + 5 + ((k * 13) % 74), 5 + k % 6, 1); }
+  for (const [yb, par, st] of [[327, 1.06, 38], [383, 1.28, 31]]) {
+    const off = G.cam * par, a = Math.floor(off / st) - 1;
+    for (let k = a; k < a + W / st + 3; k++) { const h = hash(k * 19 + yb); if (yb < 350 && h < -0.35) continue; const x = Math.round(k * st - off + h * 5), sw = Math.round(Math.sin(k * 0.6 - G.anim * 2.4)), spr = S.padi[Math.abs(k) % 3]; c.fillStyle = 'rgba(14,74,60,0.4)'; c.fillRect(x + 4, yb - 1, 20, 3); c.fillRect(x + 8, yb + 2, 12, 2); c.drawImage(spr, 0, 0, 28, 16, x + sw, yb - 31, 28, 16); c.drawImage(spr, 0, 16, 28, 15, x, yb - 15, 28, 15); }
+  }
+}
+const DAUN = Array.from({ length: 16 }, (_, i) => ({ x: (hash(i * 7 + 2) * 0.5 + 0.5) * 260, y: 120 + (hash(i * 11 + 5) * 0.5 + 0.5) * 130, s: 0.7 + (hash(i * 3 + 8) * 0.5 + 0.5) * 0.7 }));
+function drawAngin(c) {                                     // angin bendang: jalur angin & sekam terbang
+  for (let i = 0; i < DAUN.length; i++) { const d = DAUN[i], x = (((d.x - G.anim * 60 * d.s - G.cam * 0.5) % 260) + 260) % 260 - 20, y = d.y + Math.sin(G.anim * 2 + i) * 6; c.fillStyle = i % 3 ? '#f7dc84' : '#a8e87a'; c.fillRect(Math.round(x), Math.round(y), 2, 1); c.fillRect(Math.round(x) + 1, Math.round(y) + 1, 1, 1); if (i % 5 === 0) { c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(Math.round(x) - 20, Math.round(y) - 14, 18, 1); c.fillRect(Math.round(x) - 14, Math.round(y) - 11, 10, 1); } }
+}
 function drawVergeR(c) {
   c.fillStyle = '#244f2c'; c.fillRect(0, VERGE_TOP - 1, W, 1);
   c.fillStyle = '#2f5a3a'; c.fillRect(0, VERGE_TOP, W, ROAD_TOP - VERGE_TOP);
@@ -1985,6 +2168,21 @@ function drawObsOne(c, o, sx, f, lem) {
         c.drawImage(S.mercun, sx, GY - 12);
         if (f) { c.fillStyle = '#ffd447'; c.fillRect(sx + 11, GY - 15, 1, 1); c.fillRect(sx + 12, GY - 14, 1, 1); c.fillStyle = '#ff7a2a'; c.fillRect(sx + 10, GY - 14, 1, 1); }
         break;
+      case 'bal': c.drawImage(S.bal, sx - 1, GY - 10); break;
+      case 'selut': {
+        for (let x = -2; x < o.w + 2; x++) { const e = Math.max(0, 3 - Math.min(x + 2, o.w + 1 - x)); c.fillStyle = '#5c4224'; c.fillRect(sx + x, ROAD_TOP + 3 + e, 1, ROAD_BOT - ROAD_TOP - 6 - e * 2); if (x < 1 || x >= o.w - 1) continue; c.fillStyle = '#7a5a34'; c.fillRect(sx + x, ROAD_TOP + 5 + e, 1, ROAD_BOT - ROAD_TOP - 10 - e * 2); }
+        c.fillStyle = '#b8d8dc'; c.fillRect(sx + 5, ROAD_TOP + 7, 11, 1); c.fillRect(sx + 14, ROAD_TOP + 14, 12, 1); c.fillRect(sx + 6, ROAD_TOP + 20, 7, 1);
+        for (let k = 0; k < 3; k++) { const ph = (G.anim * 0.9 + k * 0.33) % 1, bx = sx + 7 + k * 9, by = ROAD_TOP + 11 + (k * 5) % 9; c.fillStyle = '#a07c4c'; pixCircle(c, bx, by, ph < 0.7 ? Math.round(ph * 3) : 0); }
+        c.drawImage(S.padi[1], sx + 19, GY - 17, 14, 16); break;
+      }
+      case 'pam': {
+        c.drawImage(S.pam, sx - 30, ROAD_TOP - 17);
+        const r = rhythmState(o); c.fillStyle = 'rgba(70,130,160,0.55)'; c.fillRect(sx + 2, GY - 1, o.w - 4, 3);
+        if (r.on) { for (let k = 0; k < 46; k++) { const q = (k * 0.137 + G.anim * 3) % 1, x = sx + 3 + q * (o.w - 4) + Math.sin(k * 2.3) * 2, y = ROAD_TOP - 5 - Math.sin(q * Math.PI * 0.85 + 0.35) * 13 + q * 27 + (k % 5); c.fillStyle = k % 3 ? '#8fdcf6' : '#ffffff'; c.fillRect(Math.round(x), Math.round(y), 2, 2); } c.fillStyle = '#ffffff'; for (let k = 0; k < 7; k++) c.fillRect(sx + 4 + k * 3, GY - 4 - ((k * 5 + Math.floor(G.anim * 20)) % 9), 1, 3); }
+        else if (r.warn && Math.floor(G.anim * 10) % 2 === 0) { c.fillStyle = '#8fdcf6'; c.fillRect(sx + 3, ROAD_TOP - 6, 3, 3); text(c, '!', sx + o.w / 2, GY - 14, { size: 6, color: '#8fdcf6' }); }
+        break;
+      }
+      case 'caping': { const y = GY - 15 + Math.round(o.fy) + (o.state === 'go' ? Math.round(Math.sin(G.anim * 9) * 2) : 0); c.drawImage(S.caping[f], sx - 2, y); if (o.state === 'flee') c.drawImage(S.kuih[0], sx + 4, y - 8); break; }
       case 'batang': c.drawImage(S.batang, sx - 1, GY - 10); break;
       case 'guni':
         c.drawImage(S.guni[o.state === 'up' ? 1 : 0], sx - 3, GY - 23);
@@ -2001,8 +2199,8 @@ function drawObsOne(c, o, sx, f, lem) {
         c.drawImage(S.dahan, sx + 4 + Math.round(Math.sin(G.anim * 2 + o.x) * 2), GY - 8 + Math.round(Math.sin(G.anim * 3) * 1), 22, 9);
         break;
       }
-      case 'durian': case 'dahan': {
-        const spr = o.type === 'durian' ? S.durian : S.dahan, ox = o.type === 'dahan' ? -6 : 1;
+      case 'durian': case 'dahan': case 'kelapa': {
+        const spr = o.type === 'durian' ? S.durian : o.type === 'kelapa' ? S.coconut : S.dahan, ox = o.type === 'dahan' ? -6 : 1;
         if (o.state === 'wait' || o.state === 'strike' || o.state === 'fall') {
           if (Math.floor(G.anim * 6) % 2 === 0) c.drawImage(S.warn, sx, GY - 16);
           const k = o.state === 'fall' ? clamp((o.fy - (ROAD_TOP - 72)) / (GY - ROAD_TOP + 66), 0, 1) : 0;
@@ -2055,7 +2253,7 @@ function drawChaser(c) {
   } else {
     const bump = Math.floor(G.anim * 9) % 4 === 0 ? 2 : 0;
     c.fillStyle = `rgba(20,10,30,${bump ? 0.2 : 0.32})`; c.fillRect(Math.round(m.x) + 6, GY - 1, 52, 3);
-    c.drawImage(S.kayu[Math.floor(G.anim * 12) % 4], Math.round(m.x), GY - 30 - bump);
+    c.drawImage((m.type === 'gulung' ? S.gulung : S.kayu)[Math.floor(G.anim * 12) % 4], Math.round(m.x), GY - 30 - bump);
     if (dark) G.lights.push({ x: m.x + 32, y: GY - 16, r: 34, i: 0.7 });
   }
 }
@@ -2065,10 +2263,8 @@ function drawForkSigns(c, dark) {
   if (fx0 > -140 && fx0 < W + 40) {
     // cabang jalan ke atas (Kampung A) & jalan terus (Kampung B)
     if (!isLemang() || fx0 > -60) { c.fillStyle = '#b48a5a'; c.beginPath(); c.moveTo(fx0 + 30, ROAD_TOP + 1); c.lineTo(fx0 + 66, ROAD_TOP + 1); c.lineTo(fx0 + 130, 236); c.lineTo(fx0 + 104, 236); c.closePath(); c.fill(); c.fillStyle = '#8e6640'; c.fillRect(fx0 + 44, ROAD_TOP - 6, 2, 2); c.fillRect(fx0 + 70, 250, 2, 2); }
-    c.drawImage(S.simpang, fx0, ROAD_TOP - 45);
-    const known = L.extended, a = known ? (L.village === 'ketupat' ? 'KG.KETUPAT' : 'KG. A') : 'KG. A ?', b = known ? (L.village === 'lemang' ? 'KG.LEMANG' : 'KG. B') : 'KG. B ?';
-    text(c, a, fx0 + 18, ROAD_TOP - 37.5, { size: 3.6, color: '#ffffff', outline: null });
-    text(c, b, fx0 + 22, ROAD_TOP - 24.5, { size: 3.6, color: '#ffffff', outline: null });
+    c.drawImage(S.simpang, fx0, ROAD_TOP - 59);
+    [['ketupat', 'A', 'KETUPAT'], ['lemang', 'B', 'LEMANG'], ['bendang', 'C', 'BENDANG']].forEach(([id, k, n], q) => text(c, L.extended ? (L.village === id ? 'KG.' + n : 'KG. ' + k) : `KG. ${k} ?`, fx0 + (q === 1 ? 22 : 18), ROAD_TOP - 51.5 + q * 14, { size: 3.6, color: '#ffffff', outline: null }));
     if (dark > 0.02) G.lights.push({ x: fx0 + 20, y: ROAD_TOP - 30, r: 26, i: 0.8 });
   }
   if (L.joinX) {
@@ -2288,7 +2484,12 @@ function drawDecor(c) {
   }
 }
 function drawDecorOne(c, d, sx, dark) {
-    if (d.type === 'palm') c.drawImage(S.palm, sx - 6, ROAD_TOP - 88);
+    if (d.type === 'dangau') c.drawImage(S.dangau, sx, ROAD_TOP - 44);
+    else if (d.type === 'jerami') c.drawImage(S.jerami, sx, ROAD_TOP - 29);
+    else if (d.type === 'orang2') c.drawImage(S.orang2, sx, ROAD_TOP - 37 );
+    else if (d.type === 'kincir') c.drawImage(S.kincir[Math.floor(G.anim * 7) % 3], sx, ROAD_TOP - 44);
+    else if (d.type === 'lalang') c.drawImage(S.lalang, sx, ROAD_TOP - 21);
+    else if (d.type === 'palm' || d.type === 'kelapa') c.drawImage(S.palm, sx - 6, ROAD_TOP - 88);
     else if (d.type === 'rumpun') c.drawImage(S.rumpun[Math.abs(Math.round(d.x)) % 3], sx - 4, ROAD_TOP - 121);
     else if (d.type === 'banana') c.drawImage(S.banana, sx, ROAD_TOP - 45);
     else if (d.type === 'bush') c.drawImage(S.bush, sx, ROAD_TOP - 14);
@@ -2344,7 +2545,7 @@ function drawHouses(c) {
 }
 function drawHouseOne(c, h, sx, dark) {
     const kutai = h.style === 'kutai';
-    c.drawImage((kutai ? S.houseK : S.house)[h.v], sx - 2, ROAD_TOP - 70);
+    c.drawImage((kutai ? S.houseK : h.style === 'bendang' ? S.houseB : S.house)[h.v], sx - 2, ROAD_TOP - 70);
     if (!kutai && h.v % 2 === 0) c.drawImage(S.tempayan, sx + 62, ROAD_TOP - 17);
     if (h.open) c.drawImage(S.khemah, sx + 80, ROAD_TOP - 27);
     if (kutai && rainK() > 0.2) { c.fillStyle = 'rgba(200,225,255,0.7)'; for (let k = 0; k < 6; k++) { const dx = 4 + k * 13, ph = (G.anim * 1.6 + k * 0.37) % 1; c.fillRect(sx + dx, ROAD_TOP - 38 + Math.round(ph * 22), 1, 2); } }
@@ -2698,14 +2899,15 @@ function render() {
   const shx = G.shake > 0 ? Math.round((Math.random() - 0.5) * 4 * (G.shake / 0.35)) : 0;
   const shy = G.shake > 0 ? Math.round((Math.random() - 0.5) * 3 * (G.shake / 0.35)) : 0;
   wc.translate(shx, shy);
-  const lem = isLemang();
+  const lem = isLemang(), ben = isBendang();
   if (lem && hillOn()) { drawHillBack(wc, t); warpHill(wc, VERGE_TOP - 2, H, (c) => { drawVergeR(c); }); }
   else if (lem) { drawRiverBack(wc, t); drawVergeR(wc); }
+  else if (ben) { drawBendangBack(wc, t); drawVergeB(wc); }
   else { drawClouds(wc, t); drawFarLayers(wc, t); drawSawah(wc, t); drawVerge(wc); }
   drawDecor(wc);
   drawHouses(wc);
   warpHill(wc, 250, H, (c) => {
-    if (lem) drawRoadR(c); else drawRoad(c);
+    if (lem) drawRoadR(c); else if (ben) drawRoadB(c); else drawRoad(c);
     if (G.level) for (const cr of G.level.crossings) { if (cr.x - G.cam > W + 10) break; drawCrossing(c, cr); }
     drawZones(c);
   });
@@ -2719,9 +2921,9 @@ function render() {
   else drawPlayer(wc);
   drawPackages(wc);
   drawFx(wc);
-  if (hillOn()) { wc.fillStyle = '#285a30'; wc.fillRect(0, H - 34, W, 34); warpHill(wc, ROAD_BOT - 3, H, drawFrontHill); } else if (lem) drawFrontR(wc); else drawFrontCanal(wc);
+  if (hillOn()) { wc.fillStyle = '#285a30'; wc.fillRect(0, H - 34, W, 34); warpHill(wc, ROAD_BOT - 3, H, drawFrontHill); } else if (lem) drawFrontR(wc); else if (ben) drawFrontB(wc, t); else drawFrontCanal(wc);
   drawParticles(wc, G.particles, true);
-  drawForeground(wc);
+  if (ben) drawAngin(wc); else drawForeground(wc);
   let dark = 0;
   if (useWorld) { dark = drawLighting(t); ctx.drawImage(worldCv, 0, 0, W, H); } else ctx.restore();
   if (lem) drawRain(ctx, rainK());
@@ -2960,7 +3162,7 @@ function hurt(kind, o, force, dmg = 1) {
   if (o) o.hit = true;
   G.lives = Math.max(0, G.lives - dmg); G.combo = 0; p.inv = 1.7; G.slowT = SLOW_T; G.turboT = 0; G.shake = 0.35; G.flash = 0.22;
   Sfx.hit(); vibrate(90);
-  if (kind === 'guni') Sfx.thud(); else if (kind === 'mercun') Sfx.pom(); else if (kind === 'batang') Sfx.tuk(); else if (kind === 'banjir') Sfx.splash(); else if (kind === 'kayu') { Sfx.thud(); Sfx.krak(); } else if (kind === 'petir') Sfx.zap(); else if (kind === 'tong') Sfx.klang(); else if (kind === 'tayar') Sfx.golek();
+  if (kind === 'guni') Sfx.thud(); else if (kind === 'mercun') Sfx.pom(); else if (kind === 'batang') Sfx.tuk(); else if (kind === 'banjir' || kind === 'selut' || kind === 'pam') Sfx.splash(); else if (kind === 'bal' || kind === 'gulung') Sfx.thud(); else if (kind === 'kayu') { Sfx.thud(); Sfx.krak(); } else if (kind === 'petir') Sfx.zap(); else if (kind === 'tong') Sfx.klang(); else if (kind === 'tayar') Sfx.golek();
   const msg = (isLemang() && HURT_LEMANG[kind]) || HURT_TEXT[kind] || 'ADUH!';
   popup(dmg > 1 && !msg.endsWith('-2') ? msg + ' -2' : msg, PX + 50, GY - 56, '#ff7b7b', 6.5, 1.2);
   G.hitstop = 0.08;
@@ -2969,7 +3171,9 @@ function hurt(kind, o, force, dmg = 1) {
     if (['batu', 'tayar', 'motor', 'kayu', 'mercun', 'guni', 'tong', 'batang', 'durian', 'dahan', 'meriam', 'bonggol'].includes(kind)) fx('explo', hx, hy - 4, { dur: 0.42, sc: kind === 'motor' || kind === 'kayu' ? 1.5 : 1.1 });
     if (kind === 'petir') { G.lightning = 1; for (let k = 0; k < 6; k++) G.particles.push({ x: hx + rr(-10, 10), y: hy + rr(-10, 4), vx: rr(-60, 60), vy: -rr(20, 80), g: 200, life: 0.4, max: 0.4, color: pick(['#8ff0ff', '#ffffff', '#fff6b0']), size: 2, world: true }); }
     if (kind === 'kayu') { debris(hx, GY - 10, 8, [S.chips.wood, S.chips.leaf]); G.shake = 0.55; }
-    if (kind === 'banjir') burst(hx - 8, GY - 4, 14, ['#bfe6ff', '#ffffff', '#7fb8d8'], { ang: -Math.PI / 2, spread: 1, min: 50, max: 120, g: 320, life: 0.6, size: 2 });
+    if (kind === 'bal' || kind === 'gulung') { burst(hx, GY - 8, 18, ['#f7dc84', '#e0b040', '#c8952e'], { ang: -Math.PI / 2, spread: 1.3, min: 40, max: 130, g: 260, life: 0.8, size: 2 }); if (kind === 'gulung') G.shake = 0.55; }
+    if (kind === 'selut') burst(hx - 8, GY - 4, 14, ['#7a5a34', '#5c4224', '#a07c4c'], { ang: -Math.PI / 2, spread: 1, min: 50, max: 120, g: 320, life: 0.6, size: 2 });
+    if (kind === 'banjir' || kind === 'pam') burst(hx - 8, GY - 4, 14, ['#bfe6ff', '#ffffff', '#7fb8d8'], { ang: -Math.PI / 2, spread: 1, min: 50, max: 120, g: 320, life: 0.6, size: 2 });
     if (kind === 'tong') debris(hx, GY - 8, 5, [S.bolt, S.chips.coco]);
     if (kind === 'motor') { fx('explo', hx - 16, hy + 2, { dur: 0.5, sc: 1 }); debris(hx, GY - 10, 5, [S.bolt]); G.shake = 0.55; }
     if (kind === 'guni') burst(hx, GY - 8, 16, ['#ffffff', '#f3e0b4', '#e8dcc0'], { ang: -Math.PI / 2, spread: 1.2, min: 40, max: 110, g: 300, life: 0.7, size: 1 });
@@ -3408,7 +3612,7 @@ function bindUI() {
       else if (k === 'Enter' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'd' || k === 'D' || k === 'x' || k === 'X') { e.preventDefault(); if (!e.repeat) deliver(); }
     }
     if ((k === 'p' || k === 'P' || k === 'Escape') && G.state === 'play') { e.preventDefault(); pause(!G.paused); }
-    if (G.state === 'fork') { if (k === 'ArrowUp' || k === 'a' || k === 'A' || k === 'w' || k === 'W') { e.preventDefault(); chooseRoad('ketupat'); } else if (k === 'ArrowDown' || k === 'b' || k === 'B' || k === 's' || k === 'S') { e.preventDefault(); chooseRoad('lemang'); } }
+    if (G.state === 'fork') { if (k === 'ArrowUp' || k === 'a' || k === 'A' || k === 'w' || k === 'W') { e.preventDefault(); chooseRoad('ketupat'); } else if (k === 'ArrowRight' || k === 'b' || k === 'B') { e.preventDefault(); chooseRoad('lemang'); } else if (k === 'ArrowDown' || k === 'c' || k === 'C' || k === 's' || k === 'S') { e.preventDefault(); chooseRoad('bendang'); } }
     if (G.state === 'done' && (k === ' ' || k === 'Enter')) { e.preventDefault(); if (G.doneT > 0.8) showResult(); }
   });
   window.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'z' || e.key === 'Z') G.player.holding = false; });
@@ -3428,7 +3632,7 @@ function bindUI() {
     submitPdpa();
   });
   $('btn-pdpa-back').addEventListener('click', () => showScreens('scr-menu'));
-  for (const [id, v] of [['btn-fork-a', 'ketupat'], ['btn-fork-b', 'lemang']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); chooseRoad(v); });
+  for (const [id, v] of [['btn-fork-a', 'ketupat'], ['btn-fork-b', 'lemang'], ['btn-fork-c', 'bendang']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); chooseRoad(v); });
   $('btn-hadiah').addEventListener('click', () => { renderMyVouchers(); showScreens('scr-hadiah'); });
   $('btn-hadiah-close').addEventListener('click', () => showScreens('scr-menu'));
   $('btn-howto').addEventListener('click', () => showScreens('scr-howto'));
@@ -3476,7 +3680,7 @@ function setupFrame(name) {
     G.phaseIdx = phaseOfTod(tod);
     if (village) { rand = mulberry32(houseIdx * 7 + 5); addDecor(L0(), G.cam - 60, G.cam + W + 40, village); sortLevel(L0()); }
   };
-  const obs = (type, sx, extra = {}) => { const dims = { lubang: [22, 3], batu: [15, 11], tahi: [14, 6], kelapa: [11, 10], bonggol: ROLE_DIM.bonggol, tong: ROLE_DIM.ayam, mercun: ROLE_DIM.tap, batang: ROLE_DIM.tap, guni: ROLE_DIM.hold, banjir: ROLE_DIM.hold, durian: ROLE_DIM.drop, dahan: ROLE_DIM.drop, meriam: ROLE_DIM.rhythm, petir: ROLE_DIM.rhythm, wau: ROLE_DIM.steal, payung: ROLE_DIM.steal }[type]; const role = { mercun: 'tap', batang: 'tap', guni: 'hold', banjir: 'hold', durian: 'drop', dahan: 'drop', meriam: 'rhythm', petir: 'rhythm', wau: 'steal', payung: 'steal' }[type] || type; G.level.obs.push({ type, role, x: at(sx), w: dims[0], h: dims[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1, ...extra }); G.level.obs.sort((a, b) => a.x - b.x); };
+  const obs = (type, sx, extra = {}) => { const dims = { lubang: [22, 3], batu: [15, 11], tahi: [14, 6], kelapa: ROLE_DIM.drop, bonggol: ROLE_DIM.bonggol, tong: ROLE_DIM.ayam, mercun: ROLE_DIM.tap, batang: ROLE_DIM.tap, guni: ROLE_DIM.hold, banjir: ROLE_DIM.hold, durian: ROLE_DIM.drop, dahan: ROLE_DIM.drop, meriam: ROLE_DIM.rhythm, petir: ROLE_DIM.rhythm, wau: ROLE_DIM.steal, payung: ROLE_DIM.steal, bal: ROLE_DIM.tap, selut: ROLE_DIM.hold, pam: ROLE_DIM.rhythm, caping: ROLE_DIM.steal }[type]; const role = { mercun: 'tap', batang: 'tap', guni: 'hold', banjir: 'hold', durian: 'drop', dahan: 'drop', meriam: 'rhythm', petir: 'rhythm', wau: 'steal', payung: 'steal', bal: 'tap', selut: 'hold', kelapa: 'drop', pam: 'rhythm', caping: 'steal' }[type] || type; G.level.obs.push({ type, role, x: at(sx), w: dims[0], h: dims[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1, ...extra }); G.level.obs.sort((a, b) => a.x - b.x); };
   const item = (type, sx, y, k = 0) => { G.level.items.push({ type, k, x: at(sx), y, taken: false }); G.level.items.sort((a, b) => a.x - b.x); };
   const cross = (sx, len, broken) => { const gw = 40; G.level.crossings.push({ x: at(sx), len, broken, gap: broken ? [at(sx) + (len - gw) / 2, at(sx) + (len + gw) / 2] : null }); G.level.crossings.sort((a, b) => a.x - b.x); if (broken) G.level.signs.push({ x: at(sx) - 30 }); };
   switch (name) {
@@ -3587,6 +3791,24 @@ function setupFrame(name) {
       G.level.decor.push({ type: 'pokokpetir', x: at(170), fixed: true }); G.level.decor.sort((a, b) => a.x - b.x);
       G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false; G.lightning = 0.35;
       G.chaser = { type: 'kayu', x: 4, warn: 0, hit: false, passed: false, hitT: 0, ex: 0, honk2: true };
+      break;
+    case 'kg-c1':
+      stage(12, 262, 0.4, 'bendang'); G.score = 22.2; G.kuih = 22;
+      G.level.decor = G.level.decor.filter((d) => d.x < at(-60) || d.x > at(W)); for (const [ty, x] of [['kincir', 88], ['kelapa', 160], ['lalang', 18], ['lalang', 134]]) G.level.decor.push({ type: ty, x: at(x), fixed: true }); G.level.decor.sort((a, b) => a.x - b.x);
+      obs('bal', 84); obs('selut', 122); obs('kelapa', 184, { state: 'fall', fy: 226 });
+      break;
+    case 'kg-c2':
+      stage(16, 98, 0.34, 'bendang'); G.score = 30.6; G.kuih = 30; G.combo = 4; obs('caping', 186, { state: 'go' });
+      for (let k = 0; k < 4; k++) item('kuih', 62 + k * 13, GY - 34 - (k % 3 ? 8 : 0), k % 4);
+      break;
+    case 'kg-c3':
+      stage(19, 330, 0.62, 'bendang'); G.score = 37.2; G.kuih = 36; G.time = 0;
+      G.level.decor = G.level.decor.filter((d) => d.type === 'pelita' || d.x < at(-60) || d.x > at(W)); for (const [ty, x] of [['dangau', 34], ['orang2', 158], ['jerami', 188]]) G.level.decor.push({ type: ty, x: at(x), fixed: true }); G.level.decor.sort((a, b) => a.x - b.x);
+      obs('pam', 122, { ph: 1.3 }); G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false;
+      G.chaser = { type: 'gulung', x: 4, warn: 0, hit: false, passed: false, hitT: 0, ex: 0, honk2: true };
+      break;
+    case 'kg-c-malam':
+      stage(25, 112, 0.88, 'bendang'); G.score = 58.1; G.lives = 2; G.kuih = 54; obs('kelapa', 192, { state: 'fall', fy: 236, dmg: 2 });
       break;
     case 'bahaya-a':
       stage(22, 330, 0.78, 'ketupat'); G.score = 48.8; G.kuih = 48; G.time = 0; G.dangerOn = true;
