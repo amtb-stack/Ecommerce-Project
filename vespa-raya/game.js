@@ -127,7 +127,7 @@ const store = {
 // ============================================================
 const CFG = Object.assign({
   endpoint: '', organiser: 'The Baker', contact: '',
-  askPhone: true, phoneRequired: true, askEmail: true, emailRequired: false, askMarketing: true,
+  negeri: [], umur: [],
   policyVersion: '1', contest: null,
 }, window.VRTB_CONFIG || {});
 CFG.endpoint = String(CFG.endpoint || '').trim();
@@ -3223,9 +3223,7 @@ function playerLabel() {
 function profileOk() {
   const p = G.profile || {};
   if (!G.consent || !G.playerName) return false;
-  if (CFG.askPhone && CFG.phoneRequired && !p.phone) return false;
-  if (CFG.askEmail && CFG.emailRequired && !p.email) return false;
-  return true;
+  return CFG.negeri.includes(p.negeri) && CFG.umur.includes(p.umur);
 }
 // Nombor Malaysia: 012-345 6789 / +60 12-345 6789 -> +60123456789. Nombor luar negara mesti bermula dengan +.
 function normPhone(v) {
@@ -3235,13 +3233,9 @@ function normPhone(v) {
   if (d.startsWith('60')) d = '0' + d.slice(2);
   return /^0\d{8,10}$/.test(d) ? '+60' + d.slice(1) : null;
 }
-const normEmail = (v) => { const e = String(v || '').trim().toLowerCase(); if (!e) return ''; return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : null; };
 function showPhone(p) { return p && p.startsWith('+60') ? '0' + p.slice(3) : (p || ''); }
 function applyConfig() {
-  document.querySelectorAll('[data-if]').forEach((el) => {
-    const k = el.dataset.if, neg = k.startsWith('!'); const v = !!CFG[neg ? k.slice(1) : k];
-    el.hidden = neg ? v : !v;
-  });
+  for (const [id, list] of [['in-negeri', CFG.negeri], ['in-umur', CFG.umur]]) list.forEach((v) => $(id).add(new Option(v, v)));
   document.querySelectorAll('[data-cfg]').forEach((el) => { const v = CFG[el.dataset.cfg]; if (v) el.textContent = v; });
   const ct = CFG.contest || {}, on = !!ct.on; $('btn-hadiah').hidden = !on;
   if (on) {
@@ -3252,28 +3246,26 @@ function applyConfig() {
 }
 function openPdpa() {
   const p = G.profile || {};
-  $('in-name').value = G.playerName; $('in-phone').value = showPhone(p.phone); $('in-email').value = p.email || '';
-  $('in-agree').checked = G.consent; $('in-mkt').checked = !!p.mkt;
+  $('in-name').value = G.playerName; $('in-negeri').value = p.negeri || ''; $('in-umur').value = p.umur || '';
+  $('in-agree').checked = G.consent; $('in-mkt').checked = !!p.mkt; $('in-phone').value = showPhone(p.phone);
   pdpaError(''); validatePdpa(); showScreens('scr-pdpa');
 }
 function pdpaError(msg, field) {
   const e = $('pdpa-err'); e.textContent = msg; e.hidden = !msg;
-  for (const id of ['in-name', 'in-phone', 'in-email']) $(id).classList.toggle('bad', id === field);
+  for (const id of ['in-name', 'in-negeri', 'in-umur', 'in-phone']) $(id).classList.toggle('bad', id === field);
 }
 function submitPdpa() {
   const name = $('in-name').value.replace(/\s+/g, ' ').trim().slice(0, 24);
-  const phone = CFG.askPhone ? normPhone($('in-phone').value) : '';
-  const email = CFG.askEmail ? normEmail($('in-email').value) : '';
+  const negeri = $('in-negeri').value, umur = $('in-umur').value;
   if (name.length < 2) return pdpaError('Sila isi nama (sekurang-kurangnya 2 huruf).', 'in-name');
-  if (phone === null) return pdpaError('No. telefon tidak sah. Contoh: 012-345 6789', 'in-phone');
-  if (CFG.askPhone && CFG.phoneRequired && !phone) return pdpaError('Sila isi no. telefon.', 'in-phone');
-  if (email === null) return pdpaError('E-mel tidak sah. Contoh: ahmad@email.com', 'in-email');
-  if (CFG.askEmail && CFG.emailRequired && !email) return pdpaError('Sila isi e-mel.', 'in-email');
+  if (!negeri) return pdpaError('Sila pilih negeri.', 'in-negeri');
+  if (!umur) return pdpaError('Sila pilih umur.', 'in-umur');
+  const mkt = $('in-mkt').checked, phone = mkt ? normPhone($('in-phone').value) : '';     // telefon hanya disimpan jika pemain mahu promosi
+  if (mkt && !phone) return pdpaError('No. telefon tidak sah. Contoh: 012-345 6789', 'in-phone');
   pdpaError('');
-  const mkt = CFG.askMarketing && $('in-mkt').checked;
-  G.playerName = name; G.consent = true; G.profile = { phone, email, mkt };
+  G.playerName = name; G.consent = true; G.profile = { negeri, umur, mkt, phone };
   store.set('vrtb_name', name); store.set('vrtb_consent', CFG.policyVersion); store.set('vrtb_profile', G.profile);
-  Net.send('player', { name, phone, email, consent: true, marketing: mkt, policy: CFG.policyVersion });
+  Net.send('player', { name, negeri, umur, consent: true, marketing: mkt, phone, policy: CFG.policyVersion });
   startGame();
 }
 
@@ -3292,7 +3284,7 @@ function recordGame(result) {
 // ---------- voucher ikut bilangan balang dihantar ----------
 const TIERS = (CFG.contest && CFG.contest.on && CFG.contest.tiers) || [];             // [{ no, min, max, prize }], terbaik dahulu
 const tierOf = (n) => TIERS.find((t) => n >= t.min) || null;
-const CLAIM_ERR = { talian: 'Talian terputus. Cuba lagi sebentar.', telefon: 'Nombor telefon ini sudah menebus voucher ini.', habis: 'Maaf, voucher ini sudah habis ditebus.', tamat: 'Pertandingan belum bermula atau sudah tamat.', layak: 'Rekod belum layak. Cuba lagi sebentar.', sibuk: 'Ramai sedang menebus. Cuba lagi sebentar.' };
+const CLAIM_ERR = { talian: 'Talian terputus. Cuba lagi sebentar.', habis: 'Maaf, voucher ini sudah habis ditebus.', tamat: 'Pertandingan belum bermula atau sudah tamat.', layak: 'Rekod belum layak. Cuba lagi sebentar.', sibuk: 'Ramai sedang menebus. Cuba lagi sebentar.' };
 // satu permainan = satu voucher ikut bilangan balang; setiap voucher boleh ditebus sekali oleh setiap pemain
 function voucherCard(el, t, n) {
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; e.textContent = txt; el.append(e); return e; };
@@ -3382,9 +3374,10 @@ function pause(on) {
 }
 
 function validatePdpa() {
+  $('mkt-box').hidden = !$('in-mkt').checked;
   let ok = $('in-agree').checked && $('in-name').value.trim().length >= 2;
-  if (CFG.askPhone && CFG.phoneRequired && !$('in-phone').value.trim()) ok = false;
-  if (CFG.askEmail && CFG.emailRequired && !$('in-email').value.trim()) ok = false;
+  if (!$('in-negeri').value || !$('in-umur').value) ok = false;
+  if ($('in-mkt').checked && !$('in-phone').value.trim()) ok = false;
   $('btn-continue').disabled = !ok;
 }
 
@@ -3428,7 +3421,8 @@ function bindUI() {
   });
   $('btn-player').addEventListener('click', openPdpa);
   $('in-agree').addEventListener('change', validatePdpa);
-  for (const id of ['in-name', 'in-phone', 'in-email']) $(id).addEventListener('input', () => { validatePdpa(); if ($(id).classList.contains('bad')) pdpaError(''); });
+  $('in-mkt').addEventListener('change', () => { pdpaError(''); validatePdpa(); if ($('in-mkt').checked) $('in-phone').focus(); });
+  for (const id of ['in-name', 'in-negeri', 'in-umur', 'in-phone']) $(id).addEventListener('input', () => { validatePdpa(); if ($(id).classList.contains('bad')) pdpaError(''); });
   $('pdpa-form').addEventListener('submit', (e) => {
     e.preventDefault(); if ($('btn-continue').disabled) return;
     submitPdpa();
@@ -3487,7 +3481,8 @@ function setupFrame(name) {
   const cross = (sx, len, broken) => { const gw = 40; G.level.crossings.push({ x: at(sx), len, broken, gap: broken ? [at(sx) + (len - gw) / 2, at(sx) + (len + gw) / 2] : null }); G.level.crossings.sort((a, b) => a.x - b.x); if (broken) G.level.signs.push({ x: at(sx) - 30 }); };
   switch (name) {
     case 'menu': enterMenu(); G.cam = 150; break;
-    case 'pdpa': enterMenu(); G.cam = 150; openPdpa(); $('in-name').value = 'Ahmad Faiz'; $('in-phone').value = '012-345 6789'; $('in-agree').checked = true; $('in-mkt').checked = true; validatePdpa(); break;
+    case 'pdpa-promosi': enterMenu(); G.cam = 150; openPdpa(); $('in-name').value = 'Ahmad Faiz'; $('in-negeri').value = 'Selangor'; $('in-umur').value = '26 - 35'; $('in-agree').checked = $('in-mkt').checked = true; $('in-phone').value = '012-345 6789'; validatePdpa(); break;
+    case 'pdpa': enterMenu(); G.cam = 150; openPdpa(); $('in-name').value = 'Ahmad Faiz'; $('in-negeri').value = 'Selangor'; $('in-umur').value = '26 - 35'; $('in-agree').checked = true; validatePdpa(); break;
     case 'hadiah': enterMenu(); G.cam = 150; showScreens('scr-hadiah'); break;
     case 'caramain': enterMenu(); G.cam = 150; showScreens('scr-howto'); break;
     case 'siang':

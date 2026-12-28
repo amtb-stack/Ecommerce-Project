@@ -72,20 +72,25 @@
           <p class="panel-text">Daftar &amp; setuju dengan notis PDPA untuk bermain.</p>
           <label class="field-lbl" for="in-name">Nama</label>
           <input id="in-name" class="field" type="text" maxlength="24" autocomplete="name" placeholder="cth: Ahmad Faiz" spellcheck="false">
-          <label class="field-lbl" for="in-phone" data-if="askPhone">No. telefon <span data-if="!phoneRequired">(pilihan)</span></label>
-          <input id="in-phone" class="field" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="cth: 012-345 6789" data-if="askPhone">
-          <label class="field-lbl" for="in-email" data-if="askEmail">E-mel <span data-if="!emailRequired">(pilihan)</span></label>
-          <input id="in-email" class="field" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="cth: ahmad@email.com" spellcheck="false" data-if="askEmail">
+          <label class="field-lbl" for="in-negeri">Negeri</label>
+          <select id="in-negeri" class="field"><option value="">Pilih negeri</option></select>
+          <label class="field-lbl" for="in-umur">Umur</label>
+          <select id="in-umur" class="field"><option value="">Pilih umur</option></select>
           <p id="pdpa-err" class="field-err" hidden></p>
           <details class="policy">
             <summary>Baca notis PDPA</summary>
-            <p><span data-cfg="organiser">The Baker</span> mengumpul nama<span data-if="askPhone">, nombor telefon</span><span data-if="askEmail">, e-mel</span> dan keputusan permainan anda (skor, hantaran, masa, kampung) untuk menyemak kelayakan, memberi voucher dan menilai penyertaan kempen ini.</p>
+            <p><span data-cfg="organiser">The Baker</span> mengumpul nama, negeri, kumpulan umur dan keputusan permainan anda (skor, hantaran, masa, kampung) untuk menyemak kelayakan, memberi voucher, menilai kempen ini serta merancang promosi dan iklan kami.</p>
+            <p>Jika anda memilih untuk terima promosi, kami turut menyimpan nombor telefon anda untuk menghantar promosi dan memaparkan iklan kami kepada anda, termasuk melalui platform iklan seperti Facebook dan Instagram.</p>
             <p>Data anda tidak dipapar kepada umum dan tidak dikongsi dengan pihak ketiga tanpa kebenaran anda.</p>
             <p>Untuk akses, pembetulan, pemadaman data atau tarik balik persetujuan, hubungi <span data-cfg="contact">penganjur</span>.</p>
             <p class="policy-local" hidden>Mod pratonton: data hanya disimpan dalam peranti ini.</p>
           </details>
           <label class="check" for="in-agree"><input id="in-agree" type="checkbox"><span class="box"></span>Saya setuju dengan notis PDPA</label>
-          <label class="check small" for="in-mkt" data-if="askMarketing"><input id="in-mkt" type="checkbox"><span class="box"></span><span>Saya mahu terima promosi <span data-cfg="organiser">The Baker</span> (pilihan)</span></label>
+          <label class="check small" for="in-mkt"><input id="in-mkt" type="checkbox"><span class="box"></span><span>Saya mahu terima promosi <span data-cfg="organiser">The Baker</span> (pilihan)</span></label>
+          <div id="mkt-box" class="mkt-box" hidden>
+            <label class="field-lbl" for="in-phone">No. telefon</label>
+            <input id="in-phone" class="field" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="cth: 012-345 6789">
+          </div>
           <button id="btn-continue" class="btn btn-blue" type="submit" disabled>TERUSKAN</button>
           <button id="btn-pdpa-back" class="linkish" type="button">Kembali ke menu</button>
         </form>
@@ -133,7 +138,7 @@
           <div id="v-menu" class="v-list" hidden></div>
           <ul class="howto terms">
             <li>Satu permainan = satu voucher ikut bilangan balang, walaupun nyawa habis.</li>
-            <li>Main lagi untuk kumpul ketiga-tiganya! Setiap voucher boleh ditebus sekali bagi satu nombor telefon.</li>
+            <li>Main lagi untuk kumpul ketiga-tiganya! Setiap voucher boleh ditebus sekali bagi setiap pemain.</li>
             <li>Tekan TEBUS untuk dapat kod.</li>
             <li>Tertakluk kepada stok voucher. Rekod yang meragukan boleh dibatalkan.</li>
             <li>Dianjurkan oleh The Baker. Tiada kaitan dengan Shopee.</li>

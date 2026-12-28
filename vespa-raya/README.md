@@ -69,7 +69,7 @@ Lagu dalam permainan ialah gubahan asal bergaya lagu rakyat dan raya, dirakam de
 
 ## Aliran skrin
 
-Menu → Daftar PDPA (nama, telefon, e-mel pilihan, setuju; sekali sahaja) → Kiraan 3-2-1 → Jalan bersama → SIMPANG (5 saat) → Kampung A/B → Rumah Opah → Misi Selesai → Keputusan.
+Menu → Daftar PDPA (nama, negeri, umur, setuju; telefon hanya jika mahu promosi; sekali sahaja) → Kiraan 3-2-1 → Jalan bersama → SIMPANG (5 saat) → Kampung A/B → Rumah Opah → Misi Selesai → Keputusan.
 Nyawa habis → skrin "ALAHAI! OPPS!".
 
 ## Voucher
@@ -81,7 +81,7 @@ Nyawa habis → skrin "ALAHAI! OPPS!".
 | 15 hingga 19 | Voucher 3 |
 | Bawah 15 | Tiada |
 
-- Satu permainan = satu voucher ikut bilangan balang, walaupun nyawa habis. Pemain tekan **TEBUS** untuk dapat kod. Setiap voucher boleh ditebus sekali bagi satu nombor telefon, jadi seorang boleh kumpul ketiga-tiganya.
+- Satu permainan = satu voucher ikut bilangan balang, walaupun nyawa habis. Pemain tekan **TEBUS** untuk dapat kod. Setiap voucher boleh ditebus sekali bagi setiap pemain (satu pelayar pada satu peranti, kerana nombor telefon tidak wajib), jadi seorang boleh kumpul ketiga-tiganya.
 - Kod disimpan dalam helaian **Voucher** (Google Sheet) sahaja, tidak dalam kod laman. Satu baris setiap kod; `Had Tebusan` = berapa kali kod itu boleh diberi (kosong = tiada had).
 - Helaian **Tebusan** mencatat siapa dapat kod apa.
 - Tahap balang: `contest.tiers` (`config.js`) dan `HAD_BALANG` (`Code.gs`) mesti sama. Tempoh: `TARIKH_MULA`, `TARIKH_TAMAT` (`Code.gs`).
@@ -110,7 +110,7 @@ organiser: 'The Baker',
 contact: 'e-mel atau WhatsApp rasmi anda',
 ```
 
-Medan borang (telefon wajib, e-mel pilihan, kotak promosi) boleh dihidup/matikan dalam fail yang sama.
+Senarai negeri dan kumpulan umur dalam borang boleh diubah dalam fail yang sama.
 Semak teks notis PDPA dalam `index.html` (bahagian `scr-pdpa`). Jika teks diubah, tukar `policyVersion` supaya pemain diminta setuju semula.
 
 ### 3. Hos laman (pilih satu, semua percuma dengan HTTPS)
@@ -132,7 +132,7 @@ Tekan **TEBUS** selepas hantar 15 balang ke atas untuk uji kod voucher.
 
 | Helaian | Lajur |
 | --- | --- |
-| Pemain (satu baris setiap pemain) | Kemas kini, ID Pemain, Nama, No. Telefon (+60…), E-mel, Setuju PDPA, Setuju Promosi, Versi Notis, Daftar Pertama, Bil. Main, Skor Terbaik |
+| Pemain (satu baris setiap pemain) | Kemas kini, ID Pemain, Nama, Negeri, Umur, Setuju PDPA, Setuju Promosi, No. Telefon (hanya jika setuju promosi), Versi Notis, Daftar Pertama, Bil. Main, Skor Terbaik |
 | Permainan (satu baris setiap pusingan) | Diterima, ID Pemain, Nama, Keputusan (Selesai / Gagal / Berhenti), Skor, Hantaran, Masa (s), Kuih, Combo, Nyawa, Kampung, Benih, Masa Peranti, ID Rekod, Elak, Jumlah Halangan |
 
 Muat turun sebagai Excel/CSV: **File → Download** dalam Google Sheet.

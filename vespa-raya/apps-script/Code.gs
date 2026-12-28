@@ -17,7 +17,7 @@
 
 const SHEET_PLAYERS = 'Pemain';
 const SHEET_GAMES = 'Permainan';
-const HEAD_PLAYERS = ['Kemas kini', 'ID Pemain', 'Nama', 'No. Telefon', 'E-mel', 'Setuju PDPA', 'Setuju Promosi', 'Versi Notis', 'Daftar Pertama', 'Bil. Main', 'Skor Terbaik'];
+const HEAD_PLAYERS = ['Kemas kini', 'ID Pemain', 'Nama', 'Negeri', 'Umur', 'Setuju PDPA', 'Setuju Promosi', 'No. Telefon', 'Versi Notis', 'Daftar Pertama', 'Bil. Main', 'Skor Terbaik'];
 const HEAD_GAMES = ['Diterima', 'ID Pemain', 'Nama', 'Keputusan', 'Skor', 'Hantaran', 'Masa (s)', 'Kuih', 'Combo', 'Nyawa', 'Kampung', 'Benih', 'Masa Peranti', 'ID Rekod', 'Elak', 'Jumlah Halangan'];
 const MAX_SCORE = 100; // skor penuh = 100 mata
 // Tempoh pertandingan (waktu Malaysia). Kosong = kira semua permainan. cth: '2027-03-01 00:00' dan '2027-03-14 23:59'
@@ -29,7 +29,7 @@ const SAAT_SEBALANG = 3; // lebih laju daripada ini mustahil dalam permainan seb
 const SHEET_CODES = 'Voucher';
 const SHEET_CLAIMS = 'Tebusan';
 const HEAD_CODES = ['Voucher (1/2/3)', 'Kod', 'Had Tebusan', 'Sudah Ditebus'];
-const HEAD_CLAIMS = ['Masa', 'ID Pemain', 'Nama', 'No. Telefon', 'Balang', 'Voucher', 'Kod', 'ID Rekod'];
+const HEAD_CLAIMS = ['Masa', 'ID Pemain', 'Nama', 'Negeri', 'Umur', 'Balang', 'Voucher', 'Kod', 'ID Rekod'];
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
@@ -73,24 +73,21 @@ function doPost(e) {
 function doGet() { return json_({ ok: true, service: 'vespa-raya' }); }
 
 function rows_(sh, w) { return sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, w).getValues() : []; }
-function digit_(v) { return String(v).replace(/\D/g, ''); }
 function masa_(s) { return s ? new Date(s.replace(' ', 'T') + ':00+08:00').getTime() : null; }
 
-// Beri satu kod voucher. Setiap voucher (1/2/3) boleh ditebus sekali oleh setiap nombor telefon.
+// Beri satu kod voucher. Setiap voucher (1/2/3) boleh ditebus sekali oleh setiap pemain (ID Pemain = satu pelayar pada satu peranti).
 // Layak jika ada satu permainan dengan bilangan balang dalam julat voucher itu.
 // Dipanggil dalam kunci (lock), jadi kod tidak diberi dua kali.
 function claim_(ss, pid, want) {
   const ti = HAD_BALANG.findIndex((h) => h[0] === want);
   if (!pid || ti < 0) return { ok: false, error: 'layak' };
-  const cs = sheet_(ss, SHEET_CLAIMS, HEAD_CLAIMS), claims = rows_(cs, HEAD_CLAIMS.length).filter((v) => Number(v[5]) === want);
+  const cs = sheet_(ss, SHEET_CLAIMS, HEAD_CLAIMS), claims = rows_(cs, HEAD_CLAIMS.length).filter((v) => Number(v[6]) === want);
   const mine = claims.find((v) => String(v[1]) === pid);
-  if (mine) return { ok: true, tier: want, code: String(mine[6]).replace(/^'/, '') };         // sudah tebus: kod sama
+  if (mine) return { ok: true, tier: want, code: String(mine[7]).replace(/^'/, '') };         // sudah tebus: kod sama
   const now = Date.now(), a = masa_(TARIKH_MULA), z = masa_(TARIKH_TAMAT);
   if ((a && now < a) || (z && now >= z + 60000)) return { ok: false, error: 'tamat' };
   const pl = rows_(ss.getSheetByName(SHEET_PLAYERS), HEAD_PLAYERS.length).find((v) => String(v[1]) === pid);
   if (!pl) return { ok: false, error: 'layak' };
-  const tel = digit_(pl[3]);
-  if (tel && claims.some((v) => digit_(v[3]) === tel)) return { ok: false, error: 'telefon' };
   const lo = HAD_BALANG[ti][1], hi = ti ? HAD_BALANG[ti - 1][1] - 1 : 30;
   let best = null;
   rows_(ss.getSheetByName(SHEET_GAMES), HEAD_GAMES.length).forEach((v) => {
@@ -104,7 +101,7 @@ function claim_(ss, pid, want) {
   if (i < 0) return { ok: false, error: 'habis' };
   const code = String(codes[i][1]).trim();
   vs.getRange(i + 2, 4, 1, 1).setValues([[(Number(codes[i][3]) || 0) + 1]]);
-  cs.appendRow([new Date(), pid, txt_(String(pl[2]).replace(/^'/, '')), tel ? "'" + pl[3].toString().replace(/^'/, '') : '', best.d, want, txt_(code), best.id]);
+  cs.appendRow([new Date(), pid, txt_(String(pl[2]).replace(/^'/, '')), pl[3], pl[4], best.d, want, txt_(code), best.id]);
   return { ok: true, tier: want, code: code };
 }
 
@@ -112,8 +109,8 @@ function savePlayer_(ss, r, pid) {
   const sh = sheet_(ss, SHEET_PLAYERS, HEAD_PLAYERS);
   const now = new Date();
   const row = findRow_(sh, pid);
-  const vals = [now, pid, txt_(str_(r.name, 24)), phone_(r.phone), txt_(str_(r.email, 80)),
-    r.consent ? 'YA' : 'TIDAK', r.marketing ? 'YA' : 'TIDAK', str_(r.policy, 20)];
+  const vals = [now, pid, txt_(str_(r.name, 24)), txt_(str_(r.negeri, 24)), txt_(str_(r.umur, 12)),
+    r.consent ? 'YA' : 'TIDAK', r.marketing ? 'YA' : 'TIDAK', r.marketing ? phone_(r.phone) : '', str_(r.policy, 20)];
   if (row) {
     sh.getRange(row, 1, 1, vals.length).setValues([vals]);
   } else {
@@ -132,8 +129,8 @@ function saveGame_(ss, r, pid, id) {
   const ps = sheet_(ss, SHEET_PLAYERS, HEAD_PLAYERS);
   const row = findRow_(ps, pid);
   if (row) {
-    const cur = ps.getRange(row, 10, 1, 2).getValues()[0];
-    ps.getRange(row, 10, 1, 2).setValues([[(Number(cur[0]) || 0) + 1, Math.max(Number(cur[1]) || 0, score)]]);
+    const cur = ps.getRange(row, 11, 1, 2).getValues()[0];
+    ps.getRange(row, 11, 1, 2).setValues([[(Number(cur[0]) || 0) + 1, Math.max(Number(cur[1]) || 0, score)]]);
   }
 }
 

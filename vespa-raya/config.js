@@ -11,10 +11,12 @@ window.VRTB_CONFIG = {
   organiser: 'The Baker',
   contact: '', // cth: 'hello@contoh.com.my' atau 'WhatsApp 012-345 6789'
 
-  // Medan borang
-  askPhone: true, phoneRequired: true,
-  askEmail: true, emailRequired: false,
-  askMarketing: true, // kotak pilihan berasingan untuk terima promosi
+  // Pilihan dalam borang pendaftaran (senarai juntai).
+  negeri: [
+    'Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang',
+    'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'W.P. Kuala Lumpur', 'W.P. Labuan', 'W.P. Putrajaya', 'Luar Malaysia',
+  ],
+  umur: ['Bawah 18', '18 - 25', '26 - 35', '36 - 45', '46 - 55', '56 ke atas'],
 
   // Jalan pertandingan: semua pemain dapat susunan halangan & kuih yang SAMA supaya adil.
   // Tukar nombor untuk jalan baharu (cth. minggu baharu). 0 = jalan rawak setiap kali main.
@@ -34,5 +36,5 @@ window.VRTB_CONFIG = {
   },
 
   // Tukar nilai ini bila teks notis PDPA berubah: pemain akan diminta setuju semula.
-  policyVersion: '2026-12',
+  policyVersion: '2026-12-28',
 };
