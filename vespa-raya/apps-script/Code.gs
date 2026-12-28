@@ -18,7 +18,7 @@
 const SHEET_PLAYERS = 'Pemain';
 const SHEET_GAMES = 'Permainan';
 const HEAD_PLAYERS = ['Kemas kini', 'ID Pemain', 'Nama', 'No. Telefon', 'E-mel', 'Setuju PDPA', 'Setuju Promosi', 'Versi Notis', 'Daftar Pertama', 'Bil. Main', 'Skor Terbaik'];
-const HEAD_GAMES = ['Diterima', 'ID Pemain', 'Nama', 'Keputusan', 'Skor', 'Hantaran', 'Masa (s)', 'Kuih', 'Combo', 'Nyawa', 'Kampung', 'Benih', 'Masa Peranti', 'ID Rekod'];
+const HEAD_GAMES = ['Diterima', 'ID Pemain', 'Nama', 'Keputusan', 'Skor', 'Hantaran', 'Masa (s)', 'Kuih', 'Combo', 'Nyawa', 'Kampung', 'Benih', 'Masa Peranti', 'ID Rekod', 'Elak', 'Jumlah Halangan'];
 const ROUTE_KEY = { 'Kg. Ketupat': 'ketupat', 'Kg. Lemang': 'lemang' };
 const MAX_SCORE = 60000; // jauh melebihi skor maksimum yang mungkin
 const BOARD_CACHE_S = 30;
@@ -87,14 +87,14 @@ function boardData_() {
   if (last > 1) {
     const vals = sh.getRange(2, 1, last - 1, HEAD_GAMES.length).getValues();
     vals.forEach((v) => {
-      const pid = String(v[1]), s = Number(v[4]) || 0, d = Number(v[5]) || 0, t = Number(v[6]) || 0;
+      const pid = String(v[1]), s = Number(v[4]) || 0, d = Number(v[5]) || 0, t = Number(v[6]) || 0, l = Number(v[9]) || 0;
       const cur = byPid[pid];
-      if (!cur || s > cur.s || (s === cur.s && d > cur.d) || (s === cur.s && d === cur.d && t < cur.t)) {
-        byPid[pid] = { pid: pid, n: String(v[2]).replace(/^'/, ''), s: s, d: d, t: t, k: ROUTE_KEY[String(v[10])] || '' };
+      if (!cur || s > cur.s || (s === cur.s && d > cur.d) || (s === cur.s && d === cur.d && l > cur.l) || (s === cur.s && d === cur.d && l === cur.l && t < cur.t)) {
+        byPid[pid] = { pid: pid, n: String(v[2]).replace(/^'/, ''), s: s, d: d, t: t, l: l, k: ROUTE_KEY[String(v[10])] || '' };
       }
     });
   }
-  const best = Object.keys(byPid).map((k) => byPid[k]).sort((a, b) => b.s - a.s || b.d - a.d || a.t - b.t).slice(0, 500);
+  const best = Object.keys(byPid).map((k) => byPid[k]).sort((a, b) => b.s - a.s || b.d - a.d || b.l - a.l || a.t - b.t).slice(0, 500);
   try { cache.put('board', JSON.stringify(best), BOARD_CACHE_S); } catch (err) { /* terlalu besar untuk cache */ }
   return best;
 }
@@ -117,8 +117,8 @@ function saveGame_(ss, r, pid, id) {
   const score = clamp_(r.score, 0, MAX_SCORE), del = clamp_(r.delivered, 0, 30);
   const result = { selesai: 'Selesai', gagal: 'Gagal', berhenti: 'Berhenti' }[r.result] || 'Lain';
   const route = { ketupat: 'Kg. Ketupat', lemang: 'Kg. Lemang' }[r.route] || '-';
-  sh.appendRow([new Date(), pid, txt_(str_(r.name, 24)), result, score, del, clamp_(r.time, 0, 3600),
-    clamp_(r.kuih, 0, 999), clamp_(r.combo, 0, 99), clamp_(r.lives, 0, 3), route, clamp_(r.seed, 0, 2147483647), str_(r.at, 40), id]);
+  sh.appendRow([new Date(), pid, txt_(str_(r.name, 24)), result, score, del, clamp1_(r.time, 0, 3600),
+    clamp_(r.kuih, 0, 999), clamp_(r.combo, 0, 99), clamp_(r.lives, 0, 3), route, clamp_(r.seed, 0, 2147483647), str_(r.at, 40), id, clamp_(r.avoided, 0, 999), clamp_(r.faced, 0, 999)]);
   // kemas kini ringkasan pemain
   const ps = sheet_(ss, SHEET_PLAYERS, HEAD_PLAYERS);
   const row = findRow_(ps, pid);
@@ -150,4 +150,5 @@ function str_(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001
 function txt_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
 function phone_(v) { const s = str_(v, 20).replace(/[^0-9+]/g, ''); return s ? "'" + s : ''; }
 function clamp_(v, lo, hi) { const n = Math.round(Number(v)); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : 0; }
+function clamp1_(v, lo, hi) { const n = Math.round(Number(v) * 10) / 10; return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : 0; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

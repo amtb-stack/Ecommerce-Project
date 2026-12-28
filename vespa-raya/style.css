@@ -338,6 +338,7 @@ body {
 .stats div { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--f-pix); font-size: calc(var(--px) * 6); }
 .stats dt { color: var(--muted); }
 .stats dd { margin: 0; color: var(--text-dark); font-variant-numeric: tabular-nums; }
+.stats dd small { font-size: 0.8em; color: var(--gold-deep); }
 .stats .total { border-top: calc(var(--px) * 1) dashed #cdb873; padding-top: calc(var(--px) * 4); font-size: calc(var(--px) * 7.5); }
 .stats .total dt { color: var(--text-dark); }
 .stats .total dd { color: var(--raya); }

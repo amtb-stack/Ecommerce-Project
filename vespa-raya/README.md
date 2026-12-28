@@ -72,6 +72,20 @@ Lagu dalam permainan ialah gubahan asal bergaya lagu rakyat dan raya, dirakam de
 Menu → Daftar PDPA (nama, telefon, e-mel pilihan, setuju; sekali sahaja) → Kiraan 3-2-1 → Jalan bersama → SIMPANG (5 saat) → Kampung A/B → Rumah Opah → Misi Selesai → Keputusan.
 Nyawa habis → skrin "ALAHAI! OPPS!".
 
+## Peraturan menang
+
+Pemenang = **skor paling tinggi**. Seri dipecahkan dengan hantaran, kemudian nyawa, kemudian masa.
+
+| Kriteria | Markah |
+| --- | --- |
+| Hantaran | 100 × combo (hingga x4), SEMPURNA +50, 30/30 +500 |
+| Elak halangan | +20 setiap satu (tayar +25, motor/kayu golek +50) |
+| Kuih | +20 setiap satu (balang +100) |
+| Baki nyawa | +500 setiap satu, jika sampai Rumah Opah |
+| Masa | 0 hingga +1500, jika sampai Rumah Opah. SEMPURNA = laju seketika; kena halangan = perlahan |
+
+Nilai di `PTS` (`game.js`). `courseSeed` dalam `config.js` menetapkan jalan yang sama untuk semua pemain; tukar nombor untuk jalan baharu, 0 untuk rawak.
+
 ## Terbitkan & kumpul data
 
 Pautan artifak Claude sesuai untuk **pratonton** sahaja: pemain perlu log masuk claude.ai dan data kekal dalam peranti mereka.
@@ -118,7 +132,7 @@ Papan kedudukan dalam permainan kini menunjukkan **Semua pemain**.
 | Helaian | Lajur |
 | --- | --- |
 | Pemain (satu baris setiap pemain) | Kemas kini, ID Pemain, Nama, No. Telefon (+60…), E-mel, Setuju PDPA, Setuju Promosi, Versi Notis, Daftar Pertama, Bil. Main, Skor Terbaik |
-| Permainan (satu baris setiap pusingan) | Diterima, ID Pemain, Nama, Keputusan (Selesai / Gagal / Berhenti), Skor, Hantaran, Masa (s), Kuih, Combo, Nyawa, Kampung, Benih, Masa Peranti, ID Rekod |
+| Permainan (satu baris setiap pusingan) | Diterima, ID Pemain, Nama, Keputusan (Selesai / Gagal / Berhenti), Skor, Hantaran, Masa (s), Kuih, Combo, Nyawa, Kampung, Benih, Masa Peranti, ID Rekod, Elak, Jumlah Halangan |
 
 Muat turun sebagai Excel/CSV: **File → Download** dalam Google Sheet.
 Papan kedudukan awam hanya mendedahkan nama, skor dan kampung. Telefon dan e-mel tidak pernah keluar dari Sheet.

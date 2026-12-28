@@ -19,6 +19,10 @@ window.VRTB_CONFIG = {
   // Papan kedudukan semua pemain (dari Google Sheet). false = setempat sahaja.
   globalBoard: true,
 
+  // Jalan pertandingan: semua pemain dapat susunan halangan & kuih yang SAMA supaya adil.
+  // Tukar nombor untuk jalan baharu (cth. minggu baharu). 0 = jalan rawak setiap kali main.
+  courseSeed: 2026,
+
   // Tukar nilai ini bila teks notis PDPA berubah: pemain akan diminta setuju semula.
   policyVersion: '2026-11',
 };

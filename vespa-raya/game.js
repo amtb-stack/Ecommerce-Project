@@ -112,6 +112,8 @@ const rgbStr = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 const mixRgb = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const overlap = (a0, a1, b0, b1) => a0 < b1 && b0 < a1;
 function hash(n) { n = (n << 13) ^ n; return 1 - ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / 1073741824; }
+const time1 = (t) => Math.round(t * 10) / 10;
+const fmtTime1 = (t) => { t = Math.round(t * 10); return String(Math.floor(t / 600)).padStart(2, '0') + ':' + String(Math.floor(t / 10) % 60).padStart(2, '0') + '.' + (t % 10); };
 const fmtTime = (s) => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 const store = {
@@ -1518,7 +1520,7 @@ const G = {
   player: null, tayar: null, fx: [], hitstop: 0, particles: [], popups: [], packages: [], fireworks: [], confetti: [],
   shake: 0, flash: 0, phaseIdx: 0, banner: null, countdown: 0, deliverCd: 0, doneT: 0,
   paused: false, menuScale: 2, lights: [], jumps: 0, playerName: store.get('vrtb_name', ''), consent: store.get('vrtb_consent', false) === CFG.policyVersion, profile: store.get('vrtb_profile', {}), recorded: true,
-  lastRank: -1, finalBonus: 0, tayarIdx: 0,
+  lastRank: -1, finalBonus: 0, lifeBonus: 0, timeBonus: 0, avoided: 0, faced: 0, dodgePts: 0, par: 0, turboT: 0, slowT: 0, tayarIdx: 0,
 };
 function newPlayer() { return { y: GY, vy: 0, grounded: true, coyote: 0, buffer: 0, holding: false, inv: 0, falling: false, splashT: 0, ghost: 0, wheelT: 0, crashT: 0, rot: 0, dropIn: 0 }; }
 G.player = newPlayer();
@@ -1671,6 +1673,7 @@ function updateObstacles(dt) {
         else { G.lightning = Math.max(G.lightning, 0.75); Sfx.zap(); }
       }
     }
+    if (!o.passed && o.x + o.w < G.cam + PX + 10) { o.passed = true; dodge(!o.hit && p.inv <= 0 && p.splashT <= 0, PTS.elak); }
     if (o.hit || p.inv > 0 || p.splashT > 0) continue;
     const osx = o.x - G.cam;
     let hit = false;
@@ -1682,6 +1685,10 @@ function updateObstacles(dt) {
     if (!hit) continue;
     if (o.role === 'steal') stealKuih(o); else hurt(o.type, o, false, o.dmg || 1);
   }
+}
+function updateGaps() {                                          // jambatan patah juga dikira halangan
+  const p = G.player;
+  for (const c of G.level.crossings) { if (!c.broken || c.passed || G.cam + PX + 10 < c.gap[1]) continue; c.passed = true; dodge(p.inv <= 0 && p.splashT <= 0 && !p.falling, PTS.elak); }
 }
 function stealKuih(o) {
   // wau / payung: tak hilang nyawa, tapi markah & kuih berkurang
@@ -1710,7 +1717,7 @@ function updateChasers(dt) {
     else for (let k = 0; k < 2; k++) G.particles.push({ x: m.x + 6 + rr(0, 40), y: GY - 3, vx: rr(-60, 10), vy: -rr(40, 100), g: 380, life: 0.5, max: 0.5, color: pick(['#8a5a34', '#6b4226', '#5a9a40', '#b9ccd6']), size: 2, world: false });
   }
   if (!m.hit && p.inv <= 0 && p.splashT <= 0 && overlap(m.x + 6, m.x + 56, PX + 13, PX + 30) && p.y > GY - 14) { m.hit = true; m.hitT = 0.01; hurt(m.type, null, false, 2); }
-  if (!m.hit && !m.passed && m.x + 6 > PX + 30) { m.passed = true; G.score += 50; popup(m.type === 'motor' ? 'ELAK MOTOR! +50' : 'ELAK KAYU! +50', PX + 56, GY - 56, '#8cff6a', 6); }
+  if (!m.passed && m.x + 6 > PX + 30) { m.passed = true; dodge(!m.hit && p.inv <= 0, PTS.pengejar, (m.type === 'motor' ? 'ELAK MOTOR! +' : 'ELAK KAYU! +') + PTS.pengejar, PX + 56); }
   if (m.x > W + 90) G.chaser = null;
 }
 
@@ -2817,6 +2824,14 @@ function drawAssetSheet2(c) {
 // ============================================================
 // Logik
 // ============================================================
+// ---- Peraturan menang: skor = hantaran + kuih + elak halangan + baki nyawa + masa ----
+const PTS = { kuih: 20, elak: 20, tayar: 25, pengejar: 50, nyawa: 500, semua: 500, masaAsas: 500, masaSaat: 150, masaMaks: 1500 };
+const TURBO_T = 1.5, TURBO_K = 0.15, SLOW_T = 2, SLOW_K = 0.5;                 // SEMPURNA = laju seketika; kena halangan = perlahan
+function dodge(ok, pts, msg, x) {
+  G.faced++; if (!ok) return;
+  G.avoided++; G.dodgePts += pts; G.score += pts;
+  popup(msg || 'ELAK! +' + pts, x == null ? PX + 10 : x, GY - 50, '#8cff6a', msg ? 6 : 4.5, msg ? 1 : 0.6);
+}
 function comboMult() { return 1 + Math.min(3, Math.floor(Math.max(0, G.combo - 1) / 2)); }
 function popup(textS, x, y, color, size = 7, life = 1.0) { G.popups.push({ text: textS, x: clamp(x, 30, W - 30), y, color, size, life, vy: -20 }); }
 function burst(x, y, n, colors, o = {}) {
@@ -2925,7 +2940,7 @@ function hurt(kind, o, force, dmg = 1) {
   const p = G.player;
   if (!force && p.inv > 0) return;
   if (o) o.hit = true;
-  G.lives = Math.max(0, G.lives - dmg); G.combo = 0; p.inv = 1.7; G.shake = 0.35; G.flash = 0.22;
+  G.lives = Math.max(0, G.lives - dmg); G.combo = 0; p.inv = 1.7; G.slowT = SLOW_T; G.turboT = 0; G.shake = 0.35; G.flash = 0.22;
   Sfx.hit(); vibrate(90);
   if (kind === 'guni') Sfx.thud(); else if (kind === 'mercun') Sfx.pom(); else if (kind === 'batang') Sfx.tuk(); else if (kind === 'banjir') Sfx.splash(); else if (kind === 'kayu') { Sfx.thud(); Sfx.krak(); } else if (kind === 'petir') Sfx.zap(); else if (kind === 'tong') Sfx.klang(); else if (kind === 'tayar') Sfx.golek();
   const msg = (isLemang() && HURT_LEMANG[kind]) || HURT_TEXT[kind] || 'ADUH!';
@@ -2958,9 +2973,9 @@ function hurt(kind, o, force, dmg = 1) {
 function collect(it) {
   it.taken = true;
   const x = it.x - G.cam;
-  if (it.type === 'kuih') { G.score += 10; G.kuih++; Sfx.coin(); popup('+10', x, it.y - 10, '#fff6dc', 5, 0.6); }
+  if (it.type === 'kuih') { G.score += PTS.kuih; G.kuih++; Sfx.coin(); popup('+' + PTS.kuih, x, it.y - 10, '#fff6dc', 5, 0.6); }
   else if (it.type === 'duit') { G.score += 50; Sfx.jar(); popup('DUIT RAYA! +50', x, it.y - 12, '#7dff8a', 6); }
-  else if (it.type === 'jar') { G.score += 50; G.kuih += 5; Sfx.jar(); popup('+50 BALANG!', x, it.y - 12, '#ffd447', 6); }
+  else if (it.type === 'jar') { G.score += PTS.kuih * 5; G.kuih += 5; Sfx.jar(); popup(`+${PTS.kuih * 5} BALANG!`, x, it.y - 12, '#ffd447', 6); }
   else if (it.type === 'ketupat') {
     if (G.lives < 3) { G.lives++; Sfx.life(); if (G.lives > 1) Sfx.setTense(false); popup('+1 NYAWA!', x, it.y - 12, '#7dff8a', 6.5); updateHud(true, true); }
     else { G.score += 100; Sfx.jar(); popup('+100 KETUPAT!', x, it.y - 12, '#7dff8a', 6); }
@@ -3001,13 +3016,13 @@ function deliver() {
   h.state = 'done'; h.thanks = 1.8; h.hits = 1;
   G.delivered++; G.processed++; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo);
   const mult = comboMult(), perfect = acc > 0.62;
-  let pts = 100 * mult; if (perfect) { pts += 50; G.perfects++; }
+  let pts = 100 * mult; if (perfect) { pts += 50; G.perfects++; if (G.slowT <= 0) G.turboT = TURBO_T; }
   G.score += pts;
   if (h.max > 1) G.deliverCd = 0.12;
   throwTo(h);
   setTimeout(() => Sfx.deliver(perfect), 260);
   popup('+' + pts, PX + 30, GY - 60, '#ffd447', 8, 1.1);
-  popup(perfect ? 'SEMPURNA!' : 'BAGUS!', PX + 30, GY - 74, perfect ? '#7dff8a' : '#ffffff', 6.5, 1.1);
+  popup(perfect ? 'SEMPURNA! LAJU!' : 'BAGUS!', PX + 30, GY - 74, perfect ? '#7dff8a' : '#ffffff', 6.5, 1.1);
   if (h.max > 1) popup(h.kind === 'opah' ? 'TEKAN LAGI! HANTAR 3x' : 'TEKAN LAGI! x2', PX + 40, GY - 98, '#ff9a3c', 5.5, 1.1);
   else if (mult > 1) popup('COMBO x' + mult, PX + 30, GY - 86, '#ff9a3c', 6, 1.1);
   updateHud(true);
@@ -3025,8 +3040,8 @@ function startCrash() {
 
 function finish() {
   G.state = 'done'; G.doneT = 0; Sfx.stopMusic(); Sfx.setTense(false); Sfx.rain(false); Sfx.win();
-  const lifeBonus = G.lives * 150, allBonus = G.delivered === TOTAL ? 500 : 0;
-  G.finalBonus = lifeBonus + allBonus; G.score += G.finalBonus;
+  G.lifeBonus = G.lives * PTS.nyawa; G.timeBonus = Math.round(clamp(PTS.masaAsas + PTS.masaSaat * (G.par - G.time), 0, PTS.masaMaks));
+  G.finalBonus = G.lifeBonus + G.timeBonus + (G.delivered === TOTAL ? PTS.semua : 0); G.score += G.finalBonus;
   setHud(false); recordGame('selesai');
   const good = G.delivered >= 20;
   document.getElementById('done-title').textContent = good ? 'BERJAYA!' : 'SELESAI!';
@@ -3049,7 +3064,12 @@ function updatePlay(dt) {
   if (G.goTimer > 0) G.goTimer -= dt;
   G.time += dt;
   if (G.deliverCd > 0) G.deliverCd -= dt;
-  G.speed = lerp(SPEED_MIN, SPEED_MAX, clamp(G.tod, 0, 1));
+  if (G.turboT > 0) G.turboT -= dt; if (G.slowT > 0) G.slowT -= dt;
+  // jangan perlahankan pemain betul-betul sebelum jambatan patah, supaya masih boleh dilompat
+  const gapNear = L.crossings.some((c) => c.broken && c.gap[1] > G.cam + PX && c.gap[0] < G.cam + PX + 130);
+  const pace = G.slowT > 0 && !gapNear ? 1 - SLOW_K * (G.slowT / SLOW_T) : G.turboT > 0 ? 1 + TURBO_K : 1;
+  G.par += dt * pace;                                                       // masa sasaran = masa jika laju biasa sepanjang jalan
+  G.speed = lerp(SPEED_MIN, SPEED_MAX, clamp(G.tod, 0, 1)) * pace;
   G.cam += G.speed * dt;
   G.tod = todAt(G.cam);
   const ph = phaseOfTod(G.tod);
@@ -3058,7 +3078,7 @@ function updatePlay(dt) {
     G.dangerOn = true; G.banner = { mission: 'HANTARAN 20+', title: 'ZON BAHAYA!', sub: 'Tanda -2: hilang 2 nyawa', t: 0, dur: 2.6 }; Sfx.phase(); vibrate(60);
   }
   updatePlayer(dt);
-  updateObstacles(dt);
+  updateObstacles(dt); updateGaps();
   // item
   for (const it of L.items) {
     if (it.taken) continue; const sx = it.x - G.cam; if (sx > W + 10) break; if (sx < -20) continue;
@@ -3076,7 +3096,7 @@ function updatePlay(dt) {
       gs.x += 110 * dt;
       if (gs.hitT > 0) gs.hitT += dt;
       if (!gs.hit && p.inv <= 0 && p.splashT <= 0 && overlap(gs.x + 6, gs.x + 23, PX + 13, PX + 30) && p.y > GY - 16) { gs.hit = true; gs.hitT = 0.01; Sfx.golek(); hurt('tayar', null); }
-      if (!gs.hit && !gs.passed && gs.x > PX + 30) { gs.passed = true; G.score += 25; popup('ELAK! +25', PX + 40, GY - 50, '#8cff6a', 6); }
+      if (!gs.passed && gs.x > PX + 30) { gs.passed = true; dodge(!gs.hit && p.inv <= 0, PTS.tayar, 'ELAK! +' + PTS.tayar, PX + 40); }
       if (gs.x > W + 40) G.tayar = null;
     }
   }
@@ -3241,7 +3261,7 @@ function recordGame(result) {
   G.recorded = true;
   return Net.send('game', {
     name: G.playerName, result, score: G.score, delivered: G.delivered, total: TOTAL,
-    time: Math.round(G.time), kuih: G.kuih, combo: G.bestCombo, lives: G.lives, route: G.route || '', seed: G.level.seed,
+    time: time1(G.time), avoided: G.avoided, faced: G.faced, kuih: G.kuih, combo: G.bestCombo, lives: G.lives, route: G.route || '', seed: G.level.seed,
   });
 }
 function renderGlobal(el, j, max) {
@@ -3272,10 +3292,10 @@ function enterMenu() {
 function startGame(seed) {
   Sfx.init(); Sfx.rain(false);
   G.village = 'shared'; G.route = null;
-  const sd = seed != null ? seed : (Date.now() & 0x7fffffff);
+  const sd = seed != null ? seed : (CFG.courseSeed || (Date.now() & 0x7fffffff));
   G.level = buildLevel(sd);
   G.chaser = null; G.dangerOn = false; G.chaserIdx = 0; G.lightning = 0; G.wipe = 0; G.rainStopped = false; G.ltT = null; Sfx.village = 'shared';
-  Object.assign(G, { state: 'play', cam: 0, speed: SPEED_MIN, tod: 0, todForced: null, score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0, tayar: null, phaseIdx: 0, banner: null, countdown: 2.1, goTimer: 0, deliverCd: 0, paused: false, jumps: 0, tayarIdx: 0, finalBonus: 0, recorded: false });
+  Object.assign(G, { state: 'play', cam: 0, speed: SPEED_MIN, tod: 0, todForced: null, score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0, tayar: null, phaseIdx: 0, banner: null, countdown: 2.1, goTimer: 0, deliverCd: 0, paused: false, jumps: 0, tayarIdx: 0, finalBonus: 0, lifeBonus: 0, timeBonus: 0, avoided: 0, faced: 0, dodgePts: 0, par: 0, turboT: 0, slowT: 0, recorded: false });
   G.player = newPlayer(); G.fx.length = 0; G.hitstop = 0; G.particles.length = 0; G.popups.length = 0; G.packages.length = 0; G.fireworks.length = 0; G.confetti.length = 0;
   hudCache = {}; buildHearts(); updateHud();
   $('jump-hint').classList.remove('fade');
@@ -3292,8 +3312,8 @@ function showCrash() {
 
 function saveScore() {
   const list = store.get('vrtb_board', []);
-  const entry = { n: G.playerName || 'Tanpa Nama', s: G.score, d: G.delivered, t: Math.round(G.time), at: Date.now(), k: G.route || '' };
-  list.push(entry); list.sort((a, b) => b.s - a.s || b.d - a.d || a.t - b.t);
+  const entry = { n: G.playerName || 'Tanpa Nama', s: G.score, d: G.delivered, t: time1(G.time), l: G.lives, at: Date.now(), k: G.route || '' };
+  list.push(entry); list.sort((a, b) => b.s - a.s || b.d - a.d || (b.l || 0) - (a.l || 0) || a.t - b.t);
   const trimmed = list.slice(0, 20); store.set('vrtb_board', trimmed);
   G.lastRank = trimmed.indexOf(entry);
   return trimmed;
@@ -3319,11 +3339,9 @@ function showResult(sample) {
   G.state = 'result'; setHud(false); showScreens('scr-result');
   if (!sample) Sfx.play('menu');
   $('r-del').textContent = `${G.delivered}/${TOTAL}`;
-  $('r-time').textContent = fmtTime(G.time);
-  $('r-kuih').textContent = String(G.kuih);
-  $('r-combo').textContent = 'x' + G.bestCombo;
+  const row = (id, v, pts) => { const el = $(id), b = document.createElement('small'); el.textContent = v + ' '; b.textContent = '+' + pts; el.append(b); };
+  row('r-lives', String(G.lives), G.lifeBonus); row('r-dodge', `${G.avoided}/${G.faced}`, G.dodgePts); row('r-kuih', String(G.kuih), G.kuih * PTS.kuih); row('r-time', fmtTime1(G.time), G.timeBonus);
   $('r-score').textContent = String(G.score);
-  $('r-kg').textContent = G.route ? VILLAGES[G.route].short : '-';
   const list = sample || saveScore();
   renderBoard($('result-board'), list, 5, sample ? 3 : G.lastRank);
   $('result-src').textContent = Net.on && CFG.globalBoard ? '' : '(peranti ini)';
@@ -3504,8 +3522,8 @@ function setupFrame(name) {
     case 'jatuh':
       stage(12, 200, 0.4); G.delivered = 11; G.processed = 12; G.score = 1460; showCrash(); break;
     case 'keputusan': {
-      stage(29, 260, 0.95); Object.assign(G, { delivered: 24, time: 630, kuih: 58, bestCombo: 9, score: 4120 });
-      const sample = [{ n: 'Ahmad', s: 5210 }, { n: 'Siti', s: 4870 }, { n: 'Amran', s: 4390 }, { n: 'Anda', s: 4120 }, { n: 'Mei Ling', s: 3650 }];
+      stage(29, 260, 0.95); Object.assign(G, { delivered: 28, time: 131.4, kuih: 88, bestCombo: 9, lives: 2, avoided: 63, faced: 71, lifeBonus: 1000, dodgePts: 1310, timeBonus: 860, score: 14120 });
+      const sample = [{ n: 'Ahmad', s: 16210 }, { n: 'Siti', s: 15870 }, { n: 'Amran', s: 14390 }, { n: 'Anda', s: 14120 }, { n: 'Mei Ling', s: 11650 }];
       rand = mulberry32(9); for (let i = 0; i < 2; i++) { spawnFirework(); G.fireworks[i].y = G.fireworks[i].ty + 1; } for (let s = 0; s < 40; s++) updateFireworks(1 / 60); G.fireworks.forEach((f) => (f.flash = 0));
       showResult(sample); break;
     }
