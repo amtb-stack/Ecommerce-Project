@@ -3387,7 +3387,7 @@ function update(dt) {
 // UI
 // ============================================================
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['scr-menu', 'scr-fork', 'scr-pdpa', 'scr-howto', 'scr-hadiah', 'scr-pause', 'scr-crash', 'scr-done', 'scr-result'];
+const SCREENS = ['scr-menu', 'scr-fork', 'scr-pdpa', 'scr-howto', 'scr-hadiah', 'scr-koleksi', 'scr-kirim', 'scr-terima', 'scr-pause', 'scr-crash', 'scr-done', 'scr-result'];
 function showScreens(...ids) { for (const s of SCREENS) $(s).hidden = !ids.includes(s); }
 function setHud(on) { $('hud').hidden = !on; $('controls').hidden = !on; $('tapzone').hidden = !on; }
 
@@ -3449,7 +3449,9 @@ function applyConfig() {
   }
   document.querySelectorAll('.policy-local').forEach((el) => (el.hidden = Net.on));
 }
-function openPdpa() {
+let pdpaAsal = 'scr-menu', pdpaSiap = null;                                    // skrin asal & tindakan selepas borang diisi
+function openPdpa(asal, siap) {
+  pdpaAsal = typeof asal === 'string' ? asal : 'scr-menu'; pdpaSiap = siap || null;
   const p = G.profile || {};
   $('in-name').value = G.playerName; $('in-negeri').value = p.negeri || ''; $('in-umur').value = p.umur || '';
   $('in-agree').checked = G.consent; $('in-mkt').checked = !!p.mkt; $('in-phone').value = showPhone(p.phone);
@@ -3471,7 +3473,9 @@ function submitPdpa() {
   G.playerName = name; G.consent = true; G.profile = { negeri, umur, mkt, phone };
   store.set('vrtb_name', name); store.set('vrtb_consent', CFG.policyVersion); store.set('vrtb_profile', G.profile);
   Net.send('player', { name, negeri, umur, consent: true, marketing: mkt, phone, policy: CFG.policyVersion });
-  startGame();
+  for (const g of store.get('vrtb_tunggu', [])) Net.send('game', { ...g, name });       // permainan sebelum daftar dihantar selepas pemain setuju
+  store.set('vrtb_tunggu', []);
+  playerLabel(); showScreens(pdpaAsal); if (pdpaSiap) pdpaSiap();
 }
 
 // ---------- rekod permainan ----------
@@ -3480,10 +3484,13 @@ function recordGame(result) {
   G.recorded = true; syncScore();
   if (G.delivered > store.get('vrtb_best', 0)) store.set('vrtb_best', G.delivered);
   const won = tierOf(G.delivered), have = store.get('vrtb_menang', []); if (won && !have.includes(won.no)) store.set('vrtb_menang', have.concat(won.no).sort());
-  return Net.send('game', {
+  const rec = {
     name: G.playerName, result, score: G.score, delivered: G.delivered, total: TOTAL,
     time: time1(G.time), avoided: G.avoided, faced: G.faced, kuih: G.kuih, combo: G.bestCombo, lives: G.lives, route: G.route || '', seed: G.level.seed,
-  });
+  };
+  if (profileOk()) return Net.send('game', rec);
+  if (Net.on) { const q = store.get('vrtb_tunggu', []).concat(rec); store.set('vrtb_tunggu', q.length > 20 ? q.sort((a, b) => b.delivered - a.delivered).slice(0, 20) : q); }   // belum setuju PDPA: simpan dalam peranti sahaja
+  return Promise.resolve(false);
 }
 
 // ---------- voucher ikut bilangan balang dihantar ----------
@@ -3502,21 +3509,24 @@ function voucherCard(el, t, n) {
   }
   mk('h3', 'sub-title', n ? `TAHNIAH! ${n} BALANG` : 'BELUM DITEBUS');
   const b = mk('button', 'btn btn-gold', 'TEBUS VOUCHER ' + t.no); b.type = 'button';
-  const note = mk('p', 'v-note', 'Setiap voucher boleh ditebus sekali. Main lagi untuk voucher lain!');
-  b.addEventListener('click', async () => {
+  const up = TIERS[TIERS.indexOf(t) - 1], d = up && n ? up.min - n : 0;
+  const note = mk('p', d ? 'v-lagi' : 'v-note', d ? `${d} balang ${d <= 5 ? 'je ' : ''}lagi untuk Voucher ${up.no}!` : 'Setiap voucher boleh ditebus sekali.');
+  const tebus = async () => {
     if (!Net.on) { note.textContent = 'Mod pratonton: kod sebenar keluar selepas game diterbitkan.'; return; }
     b.disabled = true; note.textContent = 'Menyemak...';
     const j = await Net.claim(t.no);
     if (j && j.ok && j.code) { store.set('vrtb_kod', { ...store.get('vrtb_kod', {}), [t.no]: String(j.code) }); Sfx.life(); el.replaceChildren(); voucherCard(el, t, n); }
     else { b.disabled = false; note.textContent = CLAIM_ERR[j && j.error] || CLAIM_ERR.talian; }
-  });
+  };
+  b.addEventListener('click', () => { if (profileOk()) tebus(); else openPdpa(SCREENS.find((q) => !$(q).hidden), tebus); });
 }
 function renderVoucher(el, n) {
   const t = tierOf(n); el.replaceChildren(); el.hidden = !TIERS.length; el.classList.toggle('win', !!t);
   if (t) { voucherCard(el, t, n); return; }
   if (!TIERS.length) return;
-  const h = document.createElement('h3'), p = document.createElement('p'); h.className = 'sub-title'; h.textContent = 'BELUM DAPAT VOUCHER';
-  p.textContent = `Hantar ${TIERS[TIERS.length - 1].min} balang ke atas untuk menang. Terbaik anda: ${Math.max(n, store.get('vrtb_best', 0))}.`; el.append(h, p);
+  const last = TIERS[TIERS.length - 1], d = last.min - n, h = document.createElement('h3'), p = document.createElement('p'), bar = document.createElement('div'), isi = document.createElement('i');
+  h.className = 'sub-title'; h.textContent = d <= 5 ? 'ALAA, SIKIT JE LAGI!' : 'JOM CUBA LAGI!'; p.textContent = `${d} balang ${d <= 5 ? 'je ' : ''}lagi untuk Voucher ${last.no}`;
+  bar.className = 'v-bar'; isi.style.width = n / last.min * 100 + '%'; bar.append(isi); el.append(h, bar, p);
 }
 function renderMyVouchers() {                                              // skrin MENANG VOUCHER: semua yang sudah dimenangi
   const box = $('v-menu'), won = store.get('vrtb_menang', []); box.replaceChildren();
@@ -3529,7 +3539,7 @@ function enterMenu() {
   G.state = 'menu'; G.paused = false; G.todForced = null; G.tod = 0.06; G.village = 'ketupat'; G.chaser = null; G.lightning = 0; G.wipe = 0;
   G.level = buildLevel(4242, true); G.cam = 0; G.player = newPlayer(); G.tayar = null;
   G.particles.length = 0; G.popups.length = 0; G.fireworks.length = 0; G.confetti.length = 0; G.fx.length = 0; G.banner = null;
-  if (CABAR) $('tagline').textContent = `Kawan awak dah hantar ${CABAR} balang. Jom cuba!`;
+  if (CABAR) $('tagline').textContent = `${HADIAH.dari} dah hantar ${CABAR} balang. Jom cuba!`;
   setHud(false); showScreens('scr-menu'); playerLabel(); soundLabel();
 }
 
@@ -3558,7 +3568,60 @@ const GELARAN = [                                                               
   { min: 0, t: 'OTW! (BARU NAK MANDI)', o: 'Kata on the way dari pukul 8 tadi!' },
 ];
 const gelaranOf = (n) => GELARAN.find((g) => n >= g.min);
-const CABAR = clamp(parseInt(QS.get('k'), 10) || 0, 0, TOTAL);                       // bilangan balang kawan yang mengajak (?k=22)
+const KUIH = [{ n: 'semperit', p: 'sebalang semperit' }, { n: 'tart nenas', p: 'sebalang tart nenas' }, { n: 'kuih bangkit', p: 'sebalang kuih bangkit' }, { n: 'kek lapis', p: 'sebalang kek lapis' }];   // sama susunan dengan S.kuih
+const UCAPAN = ['Selamat Hari Raya! Maaf zahir dan batin.', 'Tak dapat balik kampung, kuih je yang sampai.', 'Duit raya dah habis. Kuih ada lagi!', 'Jemput makan. Balang tolong pulangkan ya.'];
+const bersihNama = (v) => String(v || '').replace(/[^\p{L}\p{M}0-9 .'@-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+const HADIAH = (() => {                                                               // #kirim=1.2&dari=Siti&k=22 (selepas #, jadi nama tidak dihantar ke pelayan)
+  const q = new URLSearchParams(location.hash.slice(1)), m = /^([0-3])\.([0-3])$/.exec(q.get('kirim') || ''); if (!m) return null;
+  return { kuih: +m[1], ucapan: +m[2], dari: bersihNama(q.get('dari')) || 'Kawan awak', k: clamp(parseInt(q.get('k'), 10) || 0, 0, TOTAL) };
+})();
+const CABAR = HADIAH ? HADIAH.k : 0;                                                  // bilangan balang pengirim
+function catatGelaran() {                                                             // koleksi 7 gelaran: pulangkan true jika baharu
+  const g = gelaranOf(G.delivered), have = store.get('vrtb_gelaran', []); if (have.includes(g.min)) return false;
+  store.set('vrtb_gelaran', have.concat(g.min)); return true;
+}
+function lukisKoleksi(have = store.get('vrtb_gelaran', [])) {
+  const el = $('koleksi-list'); el.replaceChildren(); $('koleksi-sub').textContent = have.length >= GELARAN.length ? 'Lengkap! Opah bangga dengan awak.' : `Awak dah jumpa ${have.length} daripada ${GELARAN.length}`;
+  GELARAN.slice().reverse().forEach((g, i, a) => {
+    const li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'), ada = have.includes(g.min), hi = a[i + 1] ? a[i + 1].min - 1 : 0;
+    li.className = ada ? 'ada' : ''; b.textContent = ada ? g.t : '? ? ?'; sp.textContent = ada ? `"${g.o}"` : `Hantar ${hi ? g.min + '-' + hi : g.min} balang`; li.append(b, sp); el.append(li);
+  });
+}
+function lukisBalang(cv, kuih, buka, t = 1) {                                          // balang hadiah besar; t = 0..1 ketika kuih melompat keluar
+  cv.width = 84 * 5; cv.height = 92 * 5; const c = cv.getContext('2d'), s = S.kuih[kuih], r = (x, y, w, h, q) => { c.fillStyle = q; c.fillRect(x, y, w, h); }; c.scale(5, 5); c.imageSmoothingEnabled = false;
+  r(18, 34, 48, 54, PAL.ink); r(16, 38, 52, 46, PAL.ink); r(19, 35, 46, 52, '#cfeaf4'); r(17, 39, 50, 44, '#cfeaf4'); r(20, 40, 44, 44, '#eaf8fc');
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (!buka || y < 3) c.drawImage(s, 20 + x * 11 + (y % 2 ? 0 : -1), 74 - y * 11, 11, 10);
+  r(21, 40, 3, 34, '#ffffff'); r(16, 54, 52, 18, PAL.ink); r(17, 55, 50, 16, '#ffffff'); r(17, 55, 50, 1, RAYA.red); r(17, 70, 50, 1, RAYA.red); drawLogo(c, 20, 59, 44);
+  if (!buka) { r(20, 22, 44, 13, PAL.ink); r(21, 23, 42, 11, RAYA.red); r(21, 23, 42, 3, RAYA.redH); r(39, 20, 6, 15, '#ffd447'); for (const d of [-1, 1]) { r(42 + d * 9 - 7, 9, 14, 12, PAL.ink); r(42 + d * 9 - 6, 10, 12, 10, '#ffd447'); r(42 + d * 9 - 3, 13, 6, 4, '#c8862a'); } r(38, 13, 8, 9, PAL.ink); r(39, 14, 6, 7, '#ffe890'); return; }
+  c.save(); c.translate(74, 82); c.rotate(0.5); r(-3, -20, 9, 26, PAL.ink); r(-2, -19, 7, 24, RAYA.red); c.restore();
+  [[12, 20], [30, 6], [50, 8], [66, 22], [40, 22]].forEach(([x, y], i) => c.drawImage(s, Math.round(lerp(36, x, t)), Math.round(lerp(36, y, t) - Math.sin(t * Math.PI) * 8), 13, 12)); if (t >= 1) for (const [x, y] of [[6, 10], [24, 24], [62, 4], [78, 14], [44, 0]]) { r(x, y - 1, 1, 3, '#ffd447'); r(x - 1, y, 3, 1, '#ffd447'); }
+}
+const kirim = { kuih: 1, ucapan: 0 };
+let kirimAsal = 'scr-menu';
+function bukaKirim() {
+  kirimAsal = SCREENS.find((q) => !$(q).hidden) || 'scr-menu'; const balas = HADIAH && HADIAH.dari !== 'Kawan awak';
+  $('kirim-title').textContent = balas ? 'BALAS KUIH' : 'KIRIM KUIH'; $('kirim-sub').textContent = balas ? `Balas kuih ${HADIAH.dari}, atau kirim kepada sesiapa.` : 'Hantar sebalang kuih raya kepada orang yang awak ingat.';
+  if (!$('in-dari').value) $('in-dari').value = bersihNama(G.playerName) || store.get('vrtb_dari', ''); lukisKirim(); showScreens('scr-kirim');
+}
+function lukisKirim() {
+  lukisBalang($('kirim-cv'), kirim.kuih, false);
+  $('kirim-kuih').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === kirim.kuih)); $('kirim-ucapan').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === kirim.ucapan));
+}
+function binaKirim() {
+  KUIH.forEach((k, i) => { const b = document.createElement('button'), im = document.createElement('img'), sp = document.createElement('span'); b.type = 'button'; im.src = S.kuih[i].toDataURL(); im.alt = ''; sp.textContent = k.n; b.append(im, sp); b.addEventListener('click', () => { kirim.kuih = i; lukisKirim(); }); $('kirim-kuih').append(b); });
+  UCAPAN.forEach((u, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = u; b.addEventListener('click', () => { kirim.ucapan = i; lukisKirim(); }); $('kirim-ucapan').append(b); });
+}
+function bukaTerima() {
+  $('terima-dari').textContent = `${HADIAH.dari} kirim ${KUIH[HADIAH.kuih].p} untuk awak!`; $('terima-ucapan').hidden = true; $('terima-btns').hidden = true; $('terima-tap').hidden = false;
+  lukisBalang($('terima-cv'), HADIAH.kuih, false); showScreens('scr-terima');
+}
+function bukaBalang() {
+  if ($('terima-tap').hidden) return; $('terima-tap').hidden = true; Sfx.init(); vibrate(40);
+  if (Sfx.ctx) { const t = Sfx.at(); [0, 0.18, 0.27, 0.45, 0.63, 0.72, 0.9].forEach((d, i) => Sfx.kompang(t + d, 0.5, i % 3 === 0, Sfx.master)); } Sfx.jar();
+  $('terima-ucapan').textContent = `"${UCAPAN[HADIAH.ucapan]}"`; $('terima-ucapan').hidden = false; $('terima-btns').hidden = false;
+  if (FRAME) { lukisBalang($('terima-cv'), HADIAH.kuih, true); return; }
+  const t0 = performance.now(), langkah = (n) => { const t = clamp((n - t0) / 450, 0, 1); lukisBalang($('terima-cv'), HADIAH.kuih, true, t); if (t < 1) requestAnimationFrame(langkah); }; requestAnimationFrame(langkah);
+}
 function wrapText(c, str, max, font) { c.font = font; const out = []; let l = ''; for (const w of str.split(' ')) { const q = l ? l + ' ' + w : w; if (l && c.measureText(q).width > max) { out.push(l); l = w; } else l = q; } out.push(l); return out; }
 function drawKad(n) {                                                                 // kad 1080x1920 untuk Story / WhatsApp
   const cv = document.createElement('canvas'), k = 5, g = gelaranOf(n), low = n < 10; cv.width = W * k; cv.height = H * k;
@@ -3569,7 +3632,6 @@ function drawKad(n) {                                                           
   text(c, 'SAYA DAH HANTAR', W / 2, 77, { size: 8 });
   text(c, String(n), W / 2, 109, { size: 38, grad: ['#fff3b0', '#ffd447', '#f29a1e'], shadow: PAL.ink, ow: 7 });
   text(c, 'BALANG KUIH RAYA', W / 2, 138, { size: 8 });
-  const ng = (G.profile || {}).negeri; if (ng) text(c, 'WAKIL ' + ng.toUpperCase(), W / 2, 151, { size: 6, color: '#8ff0b0' });
   c.fillStyle = '#5d9e5e'; for (let x = 0; x < W; x++) c.fillRect(x, 214 - Math.round(8 + 6 * Math.sin(x / 21) + 3 * Math.sin(x / 8)), 1, 40);
   c.drawImage(S.palm, -8, 136, 58, 108); c.drawImage(S.palm, 172, 146, 52, 98);
   c.fillStyle = PAL.grass; c.fillRect(0, 226, W, 40); c.fillStyle = PAL.road; c.fillRect(0, 236, W, 24); c.fillStyle = PAL.roadLine; for (let x = 4; x < W; x += 30) c.fillRect(x, 248, 14, 1);
@@ -3586,25 +3648,29 @@ function drawKad(n) {                                                           
   text(c, 'Awak boleh hantar berapa balang?', W / 2 + 14, 356, { size: 8, font: FONT_BODY, color: '#ffffff', outline: null }); text(c, 'VESPA RAYA THE BAKER', W / 2 + 14, 369, { size: 6, color: '#ffd447' });
   return cv;
 }
-function linkKawan(n) { return location.origin === 'null' || !/^http/.test(location.protocol) ? '' : location.origin + location.pathname + (n ? '?k=' + n : ''); }
-function ayatKawan(n) {
-  return ['Salam Raya! 🌙', n ? `Saya baru hantar ${n} balang kuih raya dalam game Vespa Raya The Baker.` : 'Saya baru cuba game Vespa Raya The Baker.', 'Kalau ada masa, jemputlah cuba. Mana tahu ada rezeki dapat voucher Shopee.', 'Selamat mencuba, dan maaf zahir batin! 😊', linkKawan(n)].filter(Boolean).join('\n');
+function linkMain(ekor = '') { return /^http/.test(location.protocol) ? location.origin + location.pathname + ekor : ''; }
+function hantarKirim() {
+  const dari = bersihNama($('in-dari').value); if (dari.length < 2) { $('kirim-err').hidden = false; $('in-dari').focus(); return; }
+  $('kirim-err').hidden = true; store.set('vrtb_dari', dari);
+  const q = new URLSearchParams({ kirim: kirim.kuih + '.' + kirim.ucapan, dari }), best = store.get('vrtb_best', 0); if (best) q.set('k', best);
+  const ayat = ['Salam Raya! 🌙', `Saya kirim ${KUIH[kirim.kuih].p} untuk awak.`, 'Jemput buka balangnya di sini:', linkMain('#' + q.toString())].join('\n');
+  window.open('https://wa.me/?text=' + encodeURIComponent(ayat), '_blank', 'noopener');
 }
-function ajakKawan() { window.open('https://wa.me/?text=' + encodeURIComponent(ayatKawan(G.delivered)), '_blank', 'noopener'); }
 const fonKad = () => Promise.all([document.fonts.load(`12px ${FONT_PIX}`), document.fonts.load(`12px ${FONT_BODY}`)]).catch(() => {});
 async function kongsiKad() {
   await fonKad();
   const blob = await new Promise((r) => drawKad(G.delivered).toBlob(r, 'image/png')), file = new File([blob], 'vespa-raya-the-baker.png', { type: 'image/png' });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: ayatKawan(G.delivered) }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: ['Salam Raya! 🌙', `Saya dah hantar ${G.delivered} balang kuih raya. Jemput cuba Vespa Raya The Baker!`, linkMain()].filter(Boolean).join('\n') }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Kad disimpan. Boleh letak di Story!');
 }
-function isiGelaran(id) { const g = gelaranOf(G.delivered), el = $(id); el.querySelector('.g-t').textContent = g.t; el.querySelector('.g-o').textContent = `Opah: "${g.o}"`; }
+function isiGelaran(id) {
+  const baru = !FRAME && catatGelaran(), g = gelaranOf(G.delivered), el = $(id), k = el.querySelector('.g-k'); k.hidden = !baru && !FRAME; k.textContent = `Gelaran baharu! Koleksi ${FRAME ? 3 : store.get('vrtb_gelaran', []).length}/${GELARAN.length}`; el.querySelector('.g-t').textContent = g.t; el.querySelector('.g-o').textContent = `Opah: "${g.o}"`; }
 
 function showCrash() {
   G.state = 'crash'; setHud(false); showScreens('scr-crash'); Sfx.rain(false); recordGame('gagal');
   setTimeout(() => { if (G.state === 'crash') Sfx.play('dizzy'); }, 1500);
   $('crash-sub').textContent = `${G.delivered} BALANG SAMPAI`; isiGelaran('g-crash');
-  $('v-crash').hidden = true; if (tierOf(G.delivered)) renderVoucher($('v-crash'), G.delivered);
+  renderVoucher($('v-crash'), G.delivered);
 }
 
 function showResult(sample) {
@@ -3667,9 +3733,9 @@ function bindUI() {
   window.addEventListener('pointerdown', unlock); window.addEventListener('keydown', unlock);
   $('btn-start').addEventListener('click', () => {
     Sfx.init();
-    if (profileOk()) startGame(); else openPdpa();
+    startGame();                                                             // borang hanya keluar bila pemain mahu tebus voucher
   });
-  $('btn-player').addEventListener('click', openPdpa);
+  $('btn-player').addEventListener('click', () => openPdpa());
   $('in-agree').addEventListener('change', validatePdpa);
   $('in-mkt').addEventListener('change', () => { pdpaError(''); validatePdpa(); if ($('in-mkt').checked) $('in-phone').focus(); });
   for (const id of ['in-name', 'in-negeri', 'in-umur', 'in-phone']) $(id).addEventListener('input', () => { validatePdpa(); if ($(id).classList.contains('bad')) pdpaError(''); });
@@ -3677,7 +3743,7 @@ function bindUI() {
     e.preventDefault(); if ($('btn-continue').disabled) return;
     submitPdpa();
   });
-  $('btn-pdpa-back').addEventListener('click', () => showScreens('scr-menu'));
+  $('btn-pdpa-back').addEventListener('click', () => showScreens(pdpaAsal));
   for (const [id, v] of [['btn-fork-a', 'ketupat'], ['btn-fork-b', 'lemang'], ['btn-fork-c', 'bendang']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); chooseRoad(v); });
   $('btn-hadiah').addEventListener('click', () => { renderMyVouchers(); showScreens('scr-hadiah'); });
   $('btn-hadiah-close').addEventListener('click', () => showScreens('scr-menu'));
@@ -3696,7 +3762,11 @@ function bindUI() {
   $('scr-done').addEventListener('pointerdown', () => { if (G.doneT > 0.8) showResult(); });
   $('btn-again').addEventListener('click', () => startGame());
   for (const id of ['btn-share', 'btn-crash-share']) $(id).addEventListener('click', kongsiKad);
-  for (const id of ['btn-ajak', 'btn-crash-ajak']) $(id).addEventListener('click', ajakKawan);
+  for (const id of ['btn-ajak', 'btn-crash-ajak', 'btn-kirim']) $(id).addEventListener('click', bukaKirim);
+  $('btn-kirim-ok').addEventListener('click', hantarKirim); $('btn-kirim-back').addEventListener('click', () => showScreens(kirimAsal));
+  $('btn-koleksi').addEventListener('click', () => { lukisKoleksi(); showScreens('scr-koleksi'); }); $('btn-koleksi-close').addEventListener('click', () => showScreens('scr-menu'));
+  $('terima-tap').addEventListener('click', bukaBalang); $('terima-cv').addEventListener('click', bukaBalang);
+  $('btn-balas').addEventListener('click', () => { Sfx.init(); startGame(); }); $('btn-terima-menu').addEventListener('click', () => showScreens('scr-menu'));
   $('btn-result-menu').addEventListener('click', () => enterMenu());
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play' && !G.paused) pause(true); });
   window.addEventListener('resize', resize);
@@ -3786,8 +3856,11 @@ function setupFrame(name) {
       stage(12, 200, 0.4); G.delivered = 11; G.processed = 12; G.score = 22.8; showCrash(); break;
     case 'jatuh-voucher':
       stage(23, 200, 0.8, 'ketupat'); G.delivered = 21; G.processed = 23; showCrash(); break;
-    case 'kad': { G.profile = { negeri: QS.get('g') || 'Selangor' }; const n = +QS.get('n') || 0, pasang = () => { const k = drawKad(n); k.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:99'; $('frame').append(k); }; pasang(); fonKad().then(pasang); showScreens(); setHud(false); break; }
-    case 'kawan': enterMenu(); G.cam = 150; break;
+    case 'kad': { const n = +QS.get('n') || 0, pasang = () => { const k = drawKad(n); k.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:99'; $('frame').append(k); }; pasang(); fonKad().then(pasang); showScreens(); setHud(false); break; }
+    case 'terima': case 'terima-buka': enterMenu(); G.cam = 150; LOGO.decode().then(() => { bukaTerima(); if (name === 'terima-buka') bukaBalang(); }); break;
+    case 'kirim': enterMenu(); G.cam = 150; LOGO.decode().then(() => { $('in-dari').value = 'Siti'; bukaKirim(); }); break;
+    case 'koleksi': enterMenu(); G.cam = 150; lukisKoleksi([0, 10, 20]); showScreens('scr-koleksi'); break;
+    case 'jatuh-sikit': stage(15, 200, 0.5, 'bendang'); G.delivered = 13; G.processed = 15; showCrash(); break;
     case 'keputusan': {
       stage(29, 260, 0.95); Object.assign(G, { delivered: 28, time: 130.6, kuih: 112, bestCombo: 9, lives: 2, avoided: 44, faced: 51, tot: { obs: 51, kuih: 160 }, par: 131.7 });
       rand = mulberry32(9); for (let i = 0; i < 2; i++) { spawnFirework(); G.fireworks[i].y = G.fireworks[i].ty + 1; } for (let s = 0; s < 40; s++) updateFireworks(1 / 60); G.fireworks.forEach((f) => (f.flash = 0));
@@ -3912,6 +3985,7 @@ function boot() {
   buildSprites();
   buildHearts();
   applyConfig();
+  binaKirim();
   bindUI();
   if (Net.on) setTimeout(() => Net.flush(), 1500);
   resize();
@@ -3923,7 +3997,7 @@ function boot() {
     Promise.all([document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(), ...imgs]).then(() => setTimeout(done, 50));
     return;
   }
-  enterMenu();
+  enterMenu(); if (HADIAH) { bukaTerima(); if (!LOGO.complete) LOGO.addEventListener('load', () => { if (!$('terima-tap').hidden) lukisBalang($('terima-cv'), HADIAH.kuih, false); }); }
   requestAnimationFrame((ts) => { last = ts; requestAnimationFrame(loop); });
 }
 boot();

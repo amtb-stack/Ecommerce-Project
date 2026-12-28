@@ -69,7 +69,9 @@ Lagu dalam permainan ialah gubahan asal bergaya lagu rakyat dan raya, dirakam de
 
 ## Aliran skrin
 
-Menu → Daftar PDPA (nama, negeri, umur, setuju; telefon hanya jika mahu promosi; sekali sahaja) → Kiraan 3-2-1 → Jalan bersama → SIMPANG (5 saat) → Kampung A/B → Rumah Opah → Misi Selesai → Keputusan.
+Menu → Kiraan 3-2-1 → Jalan bersama → SIMPANG (5 saat) → Kampung A / B / C → Rumah Opah → Keputusan → TEBUS VOUCHER → Daftar PDPA (nama, negeri, umur; telefon hanya jika mahu promosi; sekali sahaja) → Kod.
+
+Pemain boleh terus main tanpa daftar. Permainan sebelum daftar disimpan dalam peranti sahaja, dan hanya dihantar ke Google Sheet selepas pemain setuju dengan notis PDPA.
 Nyawa habis → skrin "ALAHAI! OPPS!".
 
 ## Voucher
@@ -85,7 +87,8 @@ Nyawa habis → skrin "ALAHAI! OPPS!".
 - Kod disimpan dalam helaian **Voucher** (Google Sheet) sahaja, tidak dalam kod laman. Satu baris setiap kod; `Had Tebusan` = berapa kali kod itu boleh diberi (kosong = tiada had).
 - Helaian **Tebusan** mencatat siapa dapat kod apa.
 - Tahap balang: `contest.tiers` (`config.js`) dan `HAD_BALANG` (`Code.gs`) mesti sama. Tempoh: `TARIKH_MULA`, `TARIKH_TAMAT` (`Code.gs`).
-- **Gelaran & kad kongsi**: ubah ayat dalam `GELARAN` (`game.js`). Ajakan WhatsApp: `ayatKawan()`. Pautan ajakan membawa `?k=<balang>`.
+- **Gelaran & kad kongsi**: ubah ayat dalam `GELARAN` (`game.js`). Skrin KOLEKSI menyimpan gelaran yang sudah dijumpai.
+- **Kirim Kuih**: nama kuih dalam `KUIH`, ucapan dalam `UCAPAN`. Pautan `#kirim=<kuih>.<ucapan>&dari=<nama>&k=<balang>`; bahagian selepas `#` tidak dihantar ke pelayan.
 - Skor 100 mata (hantaran 30, elak 25, nyawa 15, masa 15, kuih 15) hanya untuk keseronokan. `courseSeed` memberi jalan yang sama kepada semua pemain.
 
 ## Terbitkan & kumpul data

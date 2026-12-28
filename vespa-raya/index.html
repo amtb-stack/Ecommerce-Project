@@ -57,10 +57,12 @@
         <div class="menu-bottom">
           <button id="btn-start" class="btn btn-green btn-xl" type="button">MULA</button>
           <div class="menu-duo">
-            <button id="btn-hadiah" class="btn btn-gold" type="button" hidden>MENANG VOUCHER</button>
+            <button id="btn-hadiah" class="btn btn-gold" type="button" hidden>VOUCHER</button>
+            <button id="btn-kirim" class="btn btn-blue" type="button">KIRIM KUIH</button>
           </div>
           <div class="menu-row">
-            <button id="btn-howto" class="btn btn-ghost" type="button">CARA MAIN</button>
+            <button id="btn-koleksi" class="btn btn-ghost" type="button">KOLEKSI</button>
+            <button id="btn-howto" class="btn btn-ghost" type="button">CARA</button>
             <button id="btn-sound" class="btn btn-ghost" type="button" aria-label="Bunyi">BUNYI: ON</button>
           </div>
           <button id="btn-player" class="linkish" type="button" hidden></button>
@@ -71,7 +73,7 @@
       <section id="scr-pdpa" class="screen dim center" hidden>
         <form id="pdpa-form" class="panel" novalidate>
           <img class="panel-logo" src="assets/thebaker-logo.png" alt="The Baker">
-          <p class="panel-text">Daftar &amp; setuju dengan notis PDPA untuk bermain.</p>
+          <p class="panel-text">Isi sekali sahaja untuk tebus voucher awak.</p>
           <label class="field-lbl" for="in-name">Nama</label>
           <input id="in-name" class="field" type="text" maxlength="24" autocomplete="name" placeholder="cth: Ahmad Faiz" spellcheck="false">
           <label class="field-lbl" for="in-negeri">Negeri</label>
@@ -158,6 +160,39 @@
       </section>
 
       <!-- 8. Skrin jatuh (gagal) -->
+      <section id="scr-koleksi" class="screen dim center" hidden>
+        <div class="panel">
+          <h2 class="panel-title">KOLEKSI GELARAN</h2>
+          <p id="koleksi-sub" class="panel-text"></p>
+          <ol id="koleksi-list" class="koleksi"></ol>
+          <button id="btn-koleksi-close" class="btn btn-blue" type="button">TUTUP</button>
+        </div>
+      </section>
+      <section id="scr-kirim" class="screen dim center" hidden>
+        <div class="panel">
+          <h2 id="kirim-title" class="panel-title">KIRIM KUIH</h2>
+          <p id="kirim-sub" class="panel-text"></p>
+          <canvas id="kirim-cv" class="balang kecil" aria-hidden="true"></canvas>
+          <div id="kirim-kuih" class="pilih-kuih" role="group" aria-label="Pilih kuih"></div>
+          <div id="kirim-ucapan" class="pilih-ucapan" role="group" aria-label="Pilih ucapan"></div>
+          <label class="field-lbl" for="in-dari">Daripada (penerima akan nampak nama ini)</label>
+          <input id="in-dari" class="field" type="text" maxlength="16" autocomplete="given-name" placeholder="cth: Siti" spellcheck="false">
+          <p id="kirim-err" class="field-err" hidden>Sila isi nama awak.</p>
+          <button id="btn-kirim-ok" class="btn btn-green" type="button">KIRIM DI WHATSAPP</button>
+          <button id="btn-kirim-back" class="linkish" type="button">Kembali</button>
+        </div>
+      </section>
+      <section id="scr-terima" class="screen dim center" hidden>
+        <img class="terima-logo" src="assets/thebaker-logo.png" alt="The Baker">
+        <p id="terima-dari" class="terima-dari"></p>
+        <canvas id="terima-cv" class="balang" aria-hidden="true"></canvas>
+        <button id="terima-tap" class="btn btn-gold" type="button">BUKA BALANG</button>
+        <p id="terima-ucapan" class="terima-ucapan" hidden></p>
+        <div id="terima-btns" class="terima-btns" hidden>
+          <button id="btn-balas" class="btn btn-green" type="button">MAIN &amp; BALAS KUIH</button>
+          <button id="btn-terima-menu" class="linkish light" type="button">Menu utama</button>
+        </div>
+      </section>
       <section id="scr-crash" class="screen" hidden>
         <button id="btn-crash-x" class="btn btn-blue btn-x" type="button" aria-label="Tutup">X</button>
         <p class="mission fail">MISI GAGAL</p>
@@ -166,11 +201,12 @@
           <p id="crash-sub" class="g-n">0 balang sampai</p>
           <p class="g-t"></p>
           <p class="g-o"></p>
+          <p class="g-k" hidden></p>
         </div>
         <div id="v-crash" class="voucher subpanel" hidden></div>
         <div class="crash-btns share">
-          <button id="btn-crash-share" class="btn btn-gold" type="button">KONGSI KAD</button>
-          <button id="btn-crash-ajak" class="btn btn-blue" type="button">AJAK KAWAN</button>
+          <button id="btn-crash-ajak" class="btn btn-gold" type="button">KIRIM KUIH</button>
+          <button id="btn-crash-share" class="btn btn-blue" type="button">KONGSI KAD</button>
         </div>
         <div class="crash-btns">
           <button id="btn-retry" class="btn btn-green" type="button">CUBA LAGI</button>
@@ -199,13 +235,14 @@
             <p class="g-n"><b id="r-del">0</b> BALANG</p>
             <p class="g-t"></p>
             <p class="g-o"></p>
+            <p class="g-k" hidden></p>
           </div>
           <dl class="stats"><div class="total"><dt>SKOR</dt><dd id="r-score">0</dd></div></dl>
           <div id="v-result" class="voucher subpanel"></div>
         </div>
         <div class="result-btns">
-          <button id="btn-share" class="btn btn-gold" type="button">KONGSI KAD</button>
-          <button id="btn-ajak" class="btn btn-blue" type="button">AJAK KAWAN</button>
+          <button id="btn-ajak" class="btn btn-gold" type="button">KIRIM KUIH</button>
+          <button id="btn-share" class="btn btn-blue" type="button">KONGSI KAD</button>
         </div>
         <div class="result-btns">
           <button id="btn-again" class="btn btn-green" type="button">MAIN SEMULA</button>
