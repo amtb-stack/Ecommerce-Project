@@ -174,13 +174,6 @@ const Net = {
     })().finally(() => { this.busy = null; });
     return this.busy;
   },
-  // jumlah balang mengikut negeri (tiada data peribadi)
-  async negeri() {
-    if (!this.on) return null;
-    if (this.busy) await this.busy.catch(() => {});
-    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 12000);
-    try { const j = await (await fetch(CFG.endpoint + (CFG.endpoint.includes('?') ? '&' : '?') + 'action=negeri', ctl ? { signal: ctl.signal } : {})).json(); return j && j.ok && Array.isArray(j.rows) ? j.rows : null; } catch (e) { return null; } finally { clearTimeout(tm); }
-  },
   // tebus voucher: pelayan semak rekod pemain ini, kemudian beri kod dari Google Sheet
   async claim(tier) {
     if (!this.on) return { ok: false, error: 'pratonton' };
@@ -3394,7 +3387,7 @@ function update(dt) {
 // UI
 // ============================================================
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['scr-menu', 'scr-fork', 'scr-pdpa', 'scr-howto', 'scr-hadiah', 'scr-negeri', 'scr-pause', 'scr-crash', 'scr-done', 'scr-result'];
+const SCREENS = ['scr-menu', 'scr-fork', 'scr-pdpa', 'scr-howto', 'scr-hadiah', 'scr-pause', 'scr-crash', 'scr-done', 'scr-result'];
 function showScreens(...ids) { for (const s of SCREENS) $(s).hidden = !ids.includes(s); }
 function setHud(on) { $('hud').hidden = !on; $('controls').hidden = !on; $('tapzone').hidden = !on; }
 
@@ -3593,23 +3586,6 @@ function drawKad(n) {                                                           
   text(c, 'Awak boleh hantar berapa balang?', W / 2 + 14, 356, { size: 8, font: FONT_BODY, color: '#ffffff', outline: null }); text(c, 'VESPA RAYA THE BAKER', W / 2 + 14, 369, { size: 6, color: '#ffd447' });
   return cv;
 }
-// ---------- wakil negeri: jumlah balang terkumpul setiap negeri ----------
-function lukisNegeri(rows) {
-  const list = $('negeri-list'), me = (G.profile || {}).negeri, all = rows.filter((r) => CFG.negeri.includes(r.n) && r.b > 0).sort((a, b) => b.b - a.b), fmt = (v) => Number(v).toLocaleString('en-US'); list.replaceChildren();
-  $('negeri-sub').textContent = all.length ? `${all[0].n} mendahului!` : 'Belum ada balang dihantar. Jadi yang pertama!';
-  all.slice(0, 8).forEach((r, i) => {
-    const li = document.createElement('li'), nm = document.createElement('span'), v = document.createElement('b'), bar = document.createElement('i');
-    li.className = (r.n === me ? 'me ' : '') + (i === 0 ? 'top' : ''); nm.textContent = `${i + 1}. ${r.n}`; v.textContent = fmt(r.b); bar.style.width = Math.max(4, r.b / all[0].b * 100) + '%'; li.append(nm, v, bar); list.append(li);
-  });
-  const k = all.findIndex((r) => r.n === me), el = $('negeri-anda'); el.hidden = k < 0;
-  if (k > 0) el.textContent = `${me} perlu ${fmt(all[k - 1].b - all[k].b + 1)} balang lagi untuk potong ${all[k - 1].n}!`; else if (k === 0) el.textContent = `${me} nombor satu! Jangan bagi kena potong.`;
-}
-async function bukaNegeri() {
-  $('negeri-list').replaceChildren(); $('negeri-anda').hidden = true; showScreens('scr-negeri');
-  if (!Net.on) { $('negeri-sub').textContent = 'Kiraan negeri bermula selepas game diterbitkan.'; return; }
-  $('negeri-sub').textContent = 'Mengira balang...'; const r = await Net.negeri(); if ($('scr-negeri').hidden) return;
-  if (r) lukisNegeri(r); else $('negeri-sub').textContent = 'Talian terputus. Cuba lagi sebentar.';
-}
 function linkKawan(n) { return location.origin === 'null' || !/^http/.test(location.protocol) ? '' : location.origin + location.pathname + (n ? '?k=' + n : ''); }
 function ayatKawan(n) {
   return ['Salam Raya! 🌙', n ? `Saya baru hantar ${n} balang kuih raya dalam game Vespa Raya The Baker.` : 'Saya baru cuba game Vespa Raya The Baker.', 'Kalau ada masa, jemputlah cuba. Mana tahu ada rezeki dapat voucher Shopee.', 'Selamat mencuba, dan maaf zahir batin! 😊', linkKawan(n)].filter(Boolean).join('\n');
@@ -3635,7 +3611,6 @@ function showResult(sample) {
   G.state = 'result'; setHud(false); showScreens('scr-result');
   if (!sample) Sfx.play('menu');
   $('r-del').textContent = G.delivered; isiGelaran('g-result');
-  const ng = (G.profile || {}).negeri; $('r-negeri').hidden = !ng || !G.delivered; $('r-negeri').textContent = `+${G.delivered} balang untuk ${ng}!`;
   $('r-score').textContent = G.score.toFixed(1) + '/100';
   renderVoucher($('v-result'), G.delivered);
 }
@@ -3704,8 +3679,6 @@ function bindUI() {
   });
   $('btn-pdpa-back').addEventListener('click', () => showScreens('scr-menu'));
   for (const [id, v] of [['btn-fork-a', 'ketupat'], ['btn-fork-b', 'lemang'], ['btn-fork-c', 'bendang']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); chooseRoad(v); });
-  $('btn-negeri').addEventListener('click', () => bukaNegeri());
-  $('btn-negeri-close').addEventListener('click', () => showScreens('scr-menu'));
   $('btn-hadiah').addEventListener('click', () => { renderMyVouchers(); showScreens('scr-hadiah'); });
   $('btn-hadiah-close').addEventListener('click', () => showScreens('scr-menu'));
   $('btn-howto').addEventListener('click', () => showScreens('scr-howto'));
@@ -3813,7 +3786,6 @@ function setupFrame(name) {
       stage(12, 200, 0.4); G.delivered = 11; G.processed = 12; G.score = 22.8; showCrash(); break;
     case 'jatuh-voucher':
       stage(23, 200, 0.8, 'ketupat'); G.delivered = 21; G.processed = 23; showCrash(); break;
-    case 'negeri': enterMenu(); G.cam = 150; G.profile = { negeri: 'Selangor' }; showScreens('scr-negeri'); lukisNegeri([['Kelantan', 12000], ['Selangor', 11640], ['Johor', 9820], ['Kedah', 7415], ['Perak', 6380], ['Terengganu', 5904], ['Sarawak', 4777], ['Sabah', 4102], ['Melaka', 2950]].map(([n, b]) => ({ n, b }))); break;
     case 'kad': { G.profile = { negeri: QS.get('g') || 'Selangor' }; const n = +QS.get('n') || 0, pasang = () => { const k = drawKad(n); k.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:99'; $('frame').append(k); }; pasang(); fonKad().then(pasang); showScreens(); setHud(false); break; }
     case 'kawan': enterMenu(); G.cam = 150; break;
     case 'keputusan': {

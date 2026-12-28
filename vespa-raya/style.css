@@ -440,7 +440,6 @@ select.field.bad { background-color: #fff3f3; }
 .g-n b { font-size: calc(var(--px) * 22); color: var(--gold); vertical-align: middle; --o: calc(var(--px) * 1.4); text-shadow: var(--o) 0 0 var(--ink), calc(var(--o) * -1) 0 0 var(--ink), 0 var(--o) 0 var(--ink), 0 calc(var(--o) * -1) 0 var(--ink); }
 .g-t { font-family: var(--f-pix); font-size: calc(var(--px) * 8); line-height: 1.5; color: var(--raya); }
 .g-o { font-size: calc(var(--px) * 7.5); color: var(--text-dark); }
-.g-w { font-size: calc(var(--px) * 6.6); color: var(--gold-deep); }
 .gelaran.crash { width: calc(var(--px) * 196); margin-top: calc(var(--px) * 6); }
 .gelaran.crash .g-n { color: #fff; }
 .gelaran.crash .g-t { color: var(--gold); text-shadow: 0 var(--o) 0 var(--ink); }
@@ -448,12 +447,5 @@ select.field.bad { background-color: #fff3f3; }
 .crash-btns.share + .crash-btns { margin-top: calc(var(--px) * 7); }
 .crash-btns.share { padding-bottom: 0; }
 .result .stats .total { border-top: 0; padding-top: 0; justify-content: center; gap: calc(var(--px) * 6); font-size: calc(var(--px) * 6); }
-.negeri { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--px) * 3); }
-.negeri li { position: relative; display: flex; justify-content: space-between; align-items: center; padding: calc(var(--px) * 3.4) calc(var(--px) * 5); background: var(--panel-2); border-radius: calc(var(--px) * 1.5); font-size: calc(var(--px) * 7); color: var(--text-dark); overflow: hidden; isolation: isolate; }
-.negeri li b { font-family: var(--f-pix); font-size: calc(var(--px) * 6.2); font-weight: 400; }
-.negeri li i { position: absolute; inset: 0 auto 0 0; background: #bfe5c8; z-index: -1; }
-.negeri li.top i { background: #ffdf7a; }
-.negeri li.me::after { content: ""; position: absolute; inset: 0; border: calc(var(--px) * 1.3) solid var(--raya); border-radius: inherit; }
-.negeri-anda { margin: 0; text-align: center; font-size: calc(var(--px) * 7); color: var(--raya); }
 .menu-duo { display: flex; justify-content: center; gap: calc(var(--px) * 6); }
 .g-t, .g-o { text-wrap: balance; }

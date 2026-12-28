@@ -57,8 +57,7 @@
         <div class="menu-bottom">
           <button id="btn-start" class="btn btn-green btn-xl" type="button">MULA</button>
           <div class="menu-duo">
-            <button id="btn-hadiah" class="btn btn-gold" type="button" hidden>VOUCHER</button>
-            <button id="btn-negeri" class="btn btn-blue" type="button">WAKIL NEGERI</button>
+            <button id="btn-hadiah" class="btn btn-gold" type="button" hidden>MENANG VOUCHER</button>
           </div>
           <div class="menu-row">
             <button id="btn-howto" class="btn btn-ghost" type="button">CARA MAIN</button>
@@ -84,7 +83,6 @@
             <summary>Baca notis PDPA</summary>
             <p><span data-cfg="organiser">The Baker</span> mengumpul nama, negeri, kumpulan umur dan keputusan permainan anda (skor, hantaran, masa, kampung) untuk menyemak kelayakan, memberi voucher, menilai kempen ini serta merancang promosi dan iklan kami.</p>
             <p>Jika anda memilih untuk terima promosi, kami turut menyimpan nombor telefon anda untuk menghantar promosi dan memaparkan iklan kami kepada anda, termasuk melalui platform iklan seperti Facebook dan Instagram.</p>
-            <p>Jumlah balang mengikut negeri dipapar kepada umum tanpa nama atau butiran pemain.</p>
             <p>Data peribadi anda tidak dipapar kepada umum dan tidak dikongsi dengan pihak ketiga tanpa kebenaran anda.</p>
             <p>Untuk akses, pembetulan, pemadaman data atau tarik balik persetujuan, hubungi <span data-cfg="contact">penganjur</span>.</p>
             <p class="policy-local" hidden>Mod pratonton: data hanya disimpan dalam peranti ini.</p>
@@ -160,16 +158,6 @@
       </section>
 
       <!-- 8. Skrin jatuh (gagal) -->
-      <section id="scr-negeri" class="screen dim center" hidden>
-        <div class="panel">
-          <img class="panel-logo" src="assets/thebaker-logo.png" alt="The Baker">
-          <h2 class="panel-title">WAKIL NEGERI</h2>
-          <p id="negeri-sub" class="panel-text"></p>
-          <ol id="negeri-list" class="negeri"></ol>
-          <p id="negeri-anda" class="negeri-anda" hidden></p>
-          <button id="btn-negeri-close" class="btn btn-blue" type="button">TUTUP</button>
-        </div>
-      </section>
       <section id="scr-crash" class="screen" hidden>
         <button id="btn-crash-x" class="btn btn-blue btn-x" type="button" aria-label="Tutup">X</button>
         <p class="mission fail">MISI GAGAL</p>
@@ -211,7 +199,6 @@
             <p class="g-n"><b id="r-del">0</b> BALANG</p>
             <p class="g-t"></p>
             <p class="g-o"></p>
-            <p id="r-negeri" class="g-w" hidden></p>
           </div>
           <dl class="stats"><div class="total"><dt>SKOR</dt><dd id="r-score">0</dd></div></dl>
           <div id="v-result" class="voucher subpanel"></div>

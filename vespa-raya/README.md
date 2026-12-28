@@ -85,7 +85,6 @@ Nyawa habis → skrin "ALAHAI! OPPS!".
 - Kod disimpan dalam helaian **Voucher** (Google Sheet) sahaja, tidak dalam kod laman. Satu baris setiap kod; `Had Tebusan` = berapa kali kod itu boleh diberi (kosong = tiada had).
 - Helaian **Tebusan** mencatat siapa dapat kod apa.
 - Tahap balang: `contest.tiers` (`config.js`) dan `HAD_BALANG` (`Code.gs`) mesti sama. Tempoh: `TARIKH_MULA`, `TARIKH_TAMAT` (`Code.gs`).
-- **Wakil negeri**: `?action=negeri` pada URL `/exec` memberi jumlah balang setiap negeri sahaja (disimpan 60 saat), tanpa data pemain.
 - **Gelaran & kad kongsi**: ubah ayat dalam `GELARAN` (`game.js`). Ajakan WhatsApp: `ayatKawan()`. Pautan ajakan membawa `?k=<balang>`.
 - Skor 100 mata (hantaran 30, elak 25, nyawa 15, masa 15, kuih 15) hanya untuk keseronokan. `courseSeed` memberi jalan yang sama kepada semua pemain.
 
