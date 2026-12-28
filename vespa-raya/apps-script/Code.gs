@@ -19,13 +19,21 @@ const SHEET_PLAYERS = 'Pemain';
 const SHEET_GAMES = 'Permainan';
 const HEAD_PLAYERS = ['Kemas kini', 'ID Pemain', 'Nama', 'No. Telefon', 'E-mel', 'Setuju PDPA', 'Setuju Promosi', 'Versi Notis', 'Daftar Pertama', 'Bil. Main', 'Skor Terbaik'];
 const HEAD_GAMES = ['Diterima', 'ID Pemain', 'Nama', 'Keputusan', 'Skor', 'Hantaran', 'Masa (s)', 'Kuih', 'Combo', 'Nyawa', 'Kampung', 'Benih', 'Masa Peranti', 'ID Rekod', 'Elak', 'Jumlah Halangan'];
-const ROUTE_KEY = { 'Kg. Ketupat': 'ketupat', 'Kg. Lemang': 'lemang' };
-const MAX_SCORE = 60000; // jauh melebihi skor maksimum yang mungkin
-const BOARD_CACHE_S = 30;
+const MAX_SCORE = 100; // skor penuh = 100 mata
+// Tempoh pertandingan (waktu Malaysia). Kosong = kira semua permainan. cth: '2027-03-01 00:00' dan '2027-03-14 23:59'
+const TARIKH_MULA = '';
+const TARIKH_TAMAT = '';
+// Voucher ikut balang dihantar: [voucher, minimum balang], terbaik dahulu. Mesti sama dengan config.js.
+const HAD_BALANG = [[1, 26], [2, 20], [3, 15]];
+const SAAT_SEBALANG = 3; // lebih laju daripada ini mustahil dalam permainan sebenar, jadi rekod itu tidak layak
+const SHEET_CODES = 'Voucher';
+const SHEET_CLAIMS = 'Tebusan';
+const HEAD_CODES = ['Voucher (1/2/3)', 'Kod', 'Had Tebusan', 'Sudah Ditebus'];
+const HEAD_CLAIMS = ['Masa', 'ID Pemain', 'Nama', 'No. Telefon', 'Balang', 'Voucher', 'Kod', 'ID Rekod'];
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
-  [[SHEET_PLAYERS, HEAD_PLAYERS], [SHEET_GAMES, HEAD_GAMES]].forEach(([name, head]) => {
+  [[SHEET_PLAYERS, HEAD_PLAYERS], [SHEET_GAMES, HEAD_GAMES], [SHEET_CODES, HEAD_CODES], [SHEET_CLAIMS, HEAD_CLAIMS]].forEach(([name, head]) => {
     const sh = sheet_(ss, name, head);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#ffd447');
   });
@@ -38,6 +46,7 @@ function doPost(e) {
   if (!lock.tryLock(20000)) return json_({ ok: false, error: 'sibuk' });
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.claim) return json_(claim_(SpreadsheetApp.getActive(), str_(body.claim.pid, 64)));
     const recs = Array.isArray(body.records) ? body.records.slice(0, 20) : [];
     const cache = CacheService.getScriptCache();
     const ss = SpreadsheetApp.getActive();
@@ -53,7 +62,6 @@ function doPost(e) {
       cache.put('r_' + id, '1', 21600);
       n++;
     });
-    if (n) cache.remove('board');
     return json_({ ok: true, saved: n });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });
@@ -62,41 +70,39 @@ function doPost(e) {
   }
 }
 
-function doGet(e) {
-  const p = (e && e.parameter) || {};
-  if (p.action !== 'board') return json_({ ok: true, service: 'vespa-raya' });
-  const limit = Math.max(1, Math.min(50, Number(p.limit) || 10));
-  const best = boardData_();
-  const rows = best.slice(0, limit).map((b) => ({ n: b.n, s: b.s, d: b.d, k: b.k, me: !!p.pid && b.pid === p.pid }));
-  let me = null;
-  if (p.pid) {
-    const i = best.findIndex((b) => b.pid === p.pid);
-    if (i >= limit) me = { rank: i + 1, n: best[i].n, s: best[i].s, d: best[i].d, k: best[i].k, me: true };
-  }
-  return json_({ ok: true, rows: rows, me: me });
-}
+function doGet() { return json_({ ok: true, service: 'vespa-raya' }); }
 
-// Skor terbaik setiap pemain (nama & skor sahaja; tiada telefon/e-mel dikeluarkan).
-function boardData_() {
-  const cache = CacheService.getScriptCache();
-  const hit = cache.get('board');
-  if (hit) return JSON.parse(hit);
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_GAMES);
-  const last = sh ? sh.getLastRow() : 0;
-  const byPid = {};
-  if (last > 1) {
-    const vals = sh.getRange(2, 1, last - 1, HEAD_GAMES.length).getValues();
-    vals.forEach((v) => {
-      const pid = String(v[1]), s = Number(v[4]) || 0, d = Number(v[5]) || 0, t = Number(v[6]) || 0, l = Number(v[9]) || 0;
-      const cur = byPid[pid];
-      if (!cur || s > cur.s || (s === cur.s && d > cur.d) || (s === cur.s && d === cur.d && l > cur.l) || (s === cur.s && d === cur.d && l === cur.l && t < cur.t)) {
-        byPid[pid] = { pid: pid, n: String(v[2]).replace(/^'/, ''), s: s, d: d, t: t, l: l, k: ROUTE_KEY[String(v[10])] || '' };
-      }
-    });
-  }
-  const best = Object.keys(byPid).map((k) => byPid[k]).sort((a, b) => b.s - a.s || b.d - a.d || b.l - a.l || a.t - b.t).slice(0, 500);
-  try { cache.put('board', JSON.stringify(best), BOARD_CACHE_S); } catch (err) { /* terlalu besar untuk cache */ }
-  return best;
+function rows_(sh, w) { return sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, w).getValues() : []; }
+function digit_(v) { return String(v).replace(/\D/g, ''); }
+function masa_(s) { return s ? new Date(s.replace(' ', 'T') + ':00+08:00').getTime() : null; }
+
+// Beri satu kod voucher. Dipanggil dalam kunci (lock), jadi kod tidak diberi dua kali.
+function claim_(ss, pid) {
+  if (!pid) return { ok: false, error: 'layak' };
+  const cs = sheet_(ss, SHEET_CLAIMS, HEAD_CLAIMS), claims = rows_(cs, HEAD_CLAIMS.length);
+  const mine = claims.find((v) => String(v[1]) === pid);
+  if (mine) return { ok: true, tier: Number(mine[5]), code: String(mine[6]).replace(/^'/, '') };         // sudah tebus: kod sama
+  const now = Date.now(), a = masa_(TARIKH_MULA), z = masa_(TARIKH_TAMAT);
+  if ((a && now < a) || (z && now >= z + 60000)) return { ok: false, error: 'tamat' };
+  const pl = rows_(ss.getSheetByName(SHEET_PLAYERS), HEAD_PLAYERS.length).find((v) => String(v[1]) === pid);
+  if (!pl) return { ok: false, error: 'layak' };
+  const tel = digit_(pl[3]);
+  if (tel && claims.some((v) => digit_(v[3]) === tel)) return { ok: false, error: 'telefon' };
+  let best = null;
+  rows_(ss.getSheetByName(SHEET_GAMES), HEAD_GAMES.length).forEach((v) => {
+    const at = new Date(v[0]).getTime(), d = Number(v[5]) || 0;
+    if (String(v[1]) !== pid || (a && at < a) || (Number(v[6]) || 0) < d * SAAT_SEBALANG) return;
+    if (!best || d > best.d) best = { d: d, id: String(v[13]) };
+  });
+  const tier = best && HAD_BALANG.find((h) => best.d >= h[1]);
+  if (!tier) return { ok: false, error: 'layak' };
+  const vs = sheet_(ss, SHEET_CODES, HEAD_CODES), codes = rows_(vs, HEAD_CODES.length);
+  const i = codes.findIndex((v) => Number(v[0]) === tier[0] && String(v[1]).trim() && (v[2] === '' || (Number(v[3]) || 0) < Number(v[2])));
+  if (i < 0) return { ok: false, error: 'habis' };
+  const code = String(codes[i][1]).trim();
+  vs.getRange(i + 2, 4, 1, 1).setValues([[(Number(codes[i][3]) || 0) + 1]]);
+  cs.appendRow([new Date(), pid, txt_(String(pl[2]).replace(/^'/, '')), tel ? "'" + pl[3].toString().replace(/^'/, '') : '', best.d, tier[0], txt_(code), best.id]);
+  return { ok: true, tier: tier[0], code: code };
 }
 
 function savePlayer_(ss, r, pid) {
@@ -114,7 +120,7 @@ function savePlayer_(ss, r, pid) {
 
 function saveGame_(ss, r, pid, id) {
   const sh = sheet_(ss, SHEET_GAMES, HEAD_GAMES);
-  const score = clamp_(r.score, 0, MAX_SCORE), del = clamp_(r.delivered, 0, 30);
+  const score = clamp1_(r.score, 0, MAX_SCORE), del = clamp_(r.delivered, 0, 30);
   const result = { selesai: 'Selesai', gagal: 'Gagal', berhenti: 'Berhenti' }[r.result] || 'Lain';
   const route = { ketupat: 'Kg. Ketupat', lemang: 'Kg. Lemang' }[r.route] || '-';
   sh.appendRow([new Date(), pid, txt_(str_(r.name, 24)), result, score, del, clamp1_(r.time, 0, 3600),

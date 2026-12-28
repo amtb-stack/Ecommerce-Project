@@ -72,19 +72,20 @@ Lagu dalam permainan ialah gubahan asal bergaya lagu rakyat dan raya, dirakam de
 Menu → Daftar PDPA (nama, telefon, e-mel pilihan, setuju; sekali sahaja) → Kiraan 3-2-1 → Jalan bersama → SIMPANG (5 saat) → Kampung A/B → Rumah Opah → Misi Selesai → Keputusan.
 Nyawa habis → skrin "ALAHAI! OPPS!".
 
-## Peraturan menang
+## Voucher
 
-Pemenang = **skor paling tinggi**. Seri dipecahkan dengan hantaran, kemudian nyawa, kemudian masa.
-
-| Kriteria | Markah |
+| Balang dihantar dalam satu permainan | Hadiah |
 | --- | --- |
-| Hantaran | 100 × combo (hingga x4), SEMPURNA +50, 30/30 +500 |
-| Elak halangan | +20 setiap satu (tayar +25, motor/kayu golek +50) |
-| Kuih | +20 setiap satu (balang +100) |
-| Baki nyawa | +500 setiap satu, jika sampai Rumah Opah |
-| Masa | 0 hingga +1500, jika sampai Rumah Opah. SEMPURNA = laju seketika; kena halangan = perlahan |
+| 26 ke atas | Voucher 1 |
+| 20 hingga 25 | Voucher 2 |
+| 15 hingga 19 | Voucher 3 |
+| Bawah 15 | Tiada |
 
-Nilai di `PTS` (`game.js`). `courseSeed` dalam `config.js` menetapkan jalan yang sama untuk semua pemain; tukar nombor untuk jalan baharu, 0 untuk rawak.
+- Hantaran terbaik dikira, walaupun nyawa habis. Pemain tekan **TEBUS** untuk dapat kod. Satu nombor telefon = satu voucher.
+- Kod disimpan dalam helaian **Voucher** (Google Sheet) sahaja, tidak dalam kod laman. Satu baris setiap kod; `Had Tebusan` = berapa kali kod itu boleh diberi (kosong = tiada had).
+- Helaian **Tebusan** mencatat siapa dapat kod apa.
+- Tahap balang: `contest.tiers` (`config.js`) dan `HAD_BALANG` (`Code.gs`) mesti sama. Tempoh: `TARIKH_MULA`, `TARIKH_TAMAT` (`Code.gs`).
+- Skor 100 mata (hantaran 30, elak 25, nyawa 15, masa 15, kuih 15) hanya untuk keseronokan. `courseSeed` memberi jalan yang sama kepada semua pemain.
 
 ## Terbitkan & kumpul data
 
@@ -95,7 +96,7 @@ Untuk kempen sebenar, hos folder ini di laman sendiri dan hantar data ke **Googl
 
 1. Cipta Google Sheet baharu, cth. "Vespa Raya - Data Pemain".
 2. **Extensions → Apps Script**. Padam kod contoh, tampal semua kandungan [`apps-script/Code.gs`](apps-script/Code.gs), Save.
-3. Pilih fungsi `setup` di bar atas → **Run** → benarkan akses. Helaian **Pemain** dan **Permainan** akan dicipta.
+3. Pilih fungsi `setup` di bar atas → **Run** → benarkan akses. Helaian **Pemain**, **Permainan**, **Voucher** dan **Tebusan** akan dicipta. Isi kod voucher dalam helaian **Voucher**.
 4. **Deploy → New deployment →** ikon gear → **Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone**
@@ -125,7 +126,7 @@ Setiap kali `config.js` atau permainan diubah, muat naik semula folder itu.
 ### 4. Uji
 
 Main sekali di telefon. Dalam 1 hingga 2 saat, baris baharu muncul dalam helaian **Pemain** dan **Permainan**.
-Papan kedudukan dalam permainan kini menunjukkan **Semua pemain**.
+Tekan **TEBUS** selepas hantar 15 balang ke atas untuk uji kod voucher.
 
 ### Data yang dikumpul
 
@@ -135,13 +136,13 @@ Papan kedudukan dalam permainan kini menunjukkan **Semua pemain**.
 | Permainan (satu baris setiap pusingan) | Diterima, ID Pemain, Nama, Keputusan (Selesai / Gagal / Berhenti), Skor, Hantaran, Masa (s), Kuih, Combo, Nyawa, Kampung, Benih, Masa Peranti, ID Rekod, Elak, Jumlah Halangan |
 
 Muat turun sebagai Excel/CSV: **File → Download** dalam Google Sheet.
-Papan kedudukan awam hanya mendedahkan nama, skor dan kampung. Telefon dan e-mel tidak pernah keluar dari Sheet.
+Tiada data pemain dipapar kepada umum.
 
 ### Nota
 
 - Rekod disimpan dalam peti keluar peranti dahulu. Jika talian putus, ia dihantar semula bila permainan dibuka lagi. Rekod berulang ditapis oleh `ID Rekod`.
 - Apps Script percuma sesuai untuk ratusan hingga beberapa ribu pemain sehari. Untuk kempen besar (ribuan serentak), pindah ke Supabase atau Firebase.
-- Skor permainan pelayar boleh dipalsukan oleh orang yang mahir. Semak pemenang (Skor, Masa, Benih) sebelum memberi hadiah.
+- Skor permainan pelayar boleh dipalsukan oleh orang yang mahir. Pelayan menolak rekod yang mustahil laju, tetapi semak helaian **Tebusan** dari semasa ke semasa.
 - Bila `Code.gs` diubah: Deploy → Manage deployments → Edit → Version: **New version** → Deploy. URL kekal sama.
 
 ## Pratonton setiap frame
@@ -154,7 +155,7 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | Nak ubah | Lokasi dalam `game.js` |
 | --- | --- |
 | URL Google Sheet, medan borang, penganjur | `config.js` |
-| Pendaftaran, hantar data, papan semua pemain | `Net`, `submitPdpa`, `recordGame`, `loadGlobalBoard` |
+| Pendaftaran, hantar data, voucher | `Net`, `submitPdpa`, `recordGame`, `renderVoucher` |
 | Jumlah hantaran, kelajuan, lompatan | `TOTAL`, `SPEED_MIN/MAX`, `JUMP_V/GRAV` (atas fail) |
 | Tetapan setiap kampung (langit, fasa, jam) | `VILLAGES`, `SKY_KETUPAT`, `SKY_LEMANG`, `PHASES`, `PHASES_LEMANG` |
 | Jalan bersama & simpang | `buildLevel`, `SHARED_STOPS`, `checkFork`, `chooseRoad` |
@@ -172,4 +173,3 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | Markah hantaran / combo | `deliver`, `comboMult` |
 
 Teks butang & panel ada dalam `index.html`; gaya dalam `style.css`.
-Papan kedudukan setempat disimpan dalam `localStorage`. Bila `endpoint` diisi, papan semua pemain diambil dari Google Sheet.

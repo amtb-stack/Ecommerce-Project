@@ -128,7 +128,7 @@ const store = {
 const CFG = Object.assign({
   endpoint: '', organiser: 'The Baker', contact: '',
   askPhone: true, phoneRequired: true, askEmail: true, emailRequired: false, askMarketing: true,
-  globalBoard: true, policyVersion: '1',
+  policyVersion: '1', contest: null,
 }, window.VRTB_CONFIG || {});
 CFG.endpoint = String(CFG.endpoint || '').trim();
 
@@ -167,17 +167,15 @@ const Net = {
     })().finally(() => { this.busy = null; });
     return this.busy;
   },
-  async board(limit = 10) {
-    if (!this.on || !CFG.globalBoard) return null;
-    if (this.busy) await this.busy.catch(() => {});
-    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const tm = setTimeout(() => ctl && ctl.abort(), 8000);
+  // tebus voucher: pelayan semak hantaran terbaik pemain ini, kemudian beri kod dari Google Sheet
+  async claim() {
+    if (!this.on) return { ok: false, error: 'pratonton' };
+    if (!(await this.flush())) return { ok: false, error: 'talian' };
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 20000);
     try {
-      const u = CFG.endpoint + (CFG.endpoint.includes('?') ? '&' : '?') + 'action=board&limit=' + limit + '&pid=' + encodeURIComponent(this.pid);
-      const r = await fetch(u, ctl ? { signal: ctl.signal } : {});
-      const j = await r.json();
-      return j && j.ok && Array.isArray(j.rows) ? j : null;
-    } catch (e) { return null; } finally { clearTimeout(tm); }
+      const r = await fetch(CFG.endpoint, { method: 'POST', body: JSON.stringify({ claim: { pid: this.pid } }), ...(ctl ? { signal: ctl.signal } : {}) });
+      return await r.json();
+    } catch (e) { return { ok: false, error: 'talian' }; } finally { clearTimeout(tm); }
   },
 };
 
@@ -1520,7 +1518,7 @@ const G = {
   player: null, tayar: null, fx: [], hitstop: 0, particles: [], popups: [], packages: [], fireworks: [], confetti: [],
   shake: 0, flash: 0, phaseIdx: 0, banner: null, countdown: 0, deliverCd: 0, doneT: 0,
   paused: false, menuScale: 2, lights: [], jumps: 0, playerName: store.get('vrtb_name', ''), consent: store.get('vrtb_consent', false) === CFG.policyVersion, profile: store.get('vrtb_profile', {}), recorded: true,
-  lastRank: -1, finalBonus: 0, lifeBonus: 0, timeBonus: 0, avoided: 0, faced: 0, dodgePts: 0, par: 0, turboT: 0, slowT: 0, tayarIdx: 0,
+  avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, tayarIdx: 0,
 };
 function newPlayer() { return { y: GY, vy: 0, grounded: true, coyote: 0, buffer: 0, holding: false, inv: 0, falling: false, splashT: 0, ghost: 0, wheelT: 0, crashT: 0, rot: 0, dropIn: 0 }; }
 G.player = newPlayer();
@@ -1673,7 +1671,7 @@ function updateObstacles(dt) {
         else { G.lightning = Math.max(G.lightning, 0.75); Sfx.zap(); }
       }
     }
-    if (!o.passed && o.x + o.w < G.cam + PX + 10) { o.passed = true; dodge(!o.hit && p.inv <= 0 && p.splashT <= 0, PTS.elak); }
+    if (!o.passed && o.x + o.w < G.cam + PX + 10) { o.passed = true; dodge(!o.hit && p.inv <= 0 && p.splashT <= 0); }
     if (o.hit || p.inv > 0 || p.splashT > 0) continue;
     const osx = o.x - G.cam;
     let hit = false;
@@ -1688,15 +1686,15 @@ function updateObstacles(dt) {
 }
 function updateGaps() {                                          // jambatan patah juga dikira halangan
   const p = G.player;
-  for (const c of G.level.crossings) { if (!c.broken || c.passed || G.cam + PX + 10 < c.gap[1]) continue; c.passed = true; dodge(p.inv <= 0 && p.splashT <= 0 && !p.falling, PTS.elak); }
+  for (const c of G.level.crossings) { if (!c.broken || c.passed || G.cam + PX + 10 < c.gap[1]) continue; c.passed = true; dodge(p.inv <= 0 && p.splashT <= 0 && !p.falling); }
 }
 function stealKuih(o) {
   // wau / payung: tak hilang nyawa, tapi markah & kuih berkurang
   o.hit = true; o.state = 'flee';
-  const loss = Math.min(G.score, 100); G.score -= loss; G.kuih = Math.max(0, G.kuih - 3); G.combo = 0;
+  const loss = Math.min(G.kuih, 3); G.kuih -= loss; G.combo = 0;
   Sfx.steal(); G.shake = 0.15; vibrate(40);
   popup(o.type === 'wau' ? 'EH, WAU! KUIH KENA SAMBAR!' : 'PAYUNG MAKCIK! KUIH TERCAMPAK!', PX + 60, GY - 58, '#ffb070', 5, 1.3);
-  popup('-' + loss, PX + 30, GY - 46, '#ff7b7b', 7, 1);
+  popup('-' + loss + ' KUIH', PX + 30, GY - 46, '#ff7b7b', 7, 1);
   debris(PX + 6, G.player.y - 26, 4, S.kuih, { vx0: -40, vx1: 60, up0: 60, up1: 120 });
   updateHud();
 }
@@ -1717,7 +1715,7 @@ function updateChasers(dt) {
     else for (let k = 0; k < 2; k++) G.particles.push({ x: m.x + 6 + rr(0, 40), y: GY - 3, vx: rr(-60, 10), vy: -rr(40, 100), g: 380, life: 0.5, max: 0.5, color: pick(['#8a5a34', '#6b4226', '#5a9a40', '#b9ccd6']), size: 2, world: false });
   }
   if (!m.hit && p.inv <= 0 && p.splashT <= 0 && overlap(m.x + 6, m.x + 56, PX + 13, PX + 30) && p.y > GY - 14) { m.hit = true; m.hitT = 0.01; hurt(m.type, null, false, 2); }
-  if (!m.passed && m.x + 6 > PX + 30) { m.passed = true; dodge(!m.hit && p.inv <= 0, PTS.pengejar, (m.type === 'motor' ? 'ELAK MOTOR! +' : 'ELAK KAYU! +') + PTS.pengejar, PX + 56); }
+  if (!m.passed && m.x + 6 > PX + 30) { m.passed = true; dodge(!m.hit && p.inv <= 0, m.type === 'motor' ? 'ELAK MOTOR!' : 'ELAK KAYU!', PX + 56); }
   if (m.x > W + 90) G.chaser = null;
 }
 
@@ -2824,13 +2822,33 @@ function drawAssetSheet2(c) {
 // ============================================================
 // Logik
 // ============================================================
-// ---- Peraturan menang: skor = hantaran + kuih + elak halangan + baki nyawa + masa ----
-const PTS = { kuih: 20, elak: 20, tayar: 25, pengejar: 50, nyawa: 500, semua: 500, masaAsas: 500, masaSaat: 150, masaMaks: 1500 };
+// ---- Peraturan menang: 100 mata = hantaran 30 + elak 25 + nyawa 15 + masa 15 + kuih 15 ----
+const MATA = { hantar: 30, elak: 25, nyawa: 15, masa: 15, kuih: 15 };
+const KUIH_PENUH = 0.9;                                    // kutip 90% kuih = mata penuh (ada kuih yang bertindih dengan laluan elak)
+const MASA_LAJU = 6, MASA_LAMBAT = -4;                     // saat lebih awal / lewat daripada masa sasaran untuk 15 / 0 mata
+const KUIH_VAL = { kuih: 1, jar: 5, duit: 5 }, KUIH_TAMBAH = 3;
+// jumlah halangan & kuih sepanjang jalan (sama untuk Kampung A & B)
+function courseTotals(seed) {
+  const L = buildLevel(seed); extendLevel(L, 'ketupat');
+  return {
+    obs: L.obs.length + L.tayar.length + L.chasers.length + L.crossings.filter((c) => c.broken).length,
+    kuih: L.items.reduce((a, it) => a + (KUIH_VAL[it.type] || 0), 0) + L.houses.reduce((a, h) => a + (h.max - 1) * KUIH_TAMBAH, 0),
+  };
+}
+const r1 = (v) => Math.round(v * 10) / 10;
+function mataParts() {
+  const T = G.tot, end = G.state === 'done' || G.state === 'result';
+  return {
+    hantar: r1(MATA.hantar * G.delivered / TOTAL), elak: r1(MATA.elak * Math.min(1, G.avoided / T.obs)), kuih: r1(MATA.kuih * Math.min(1, G.kuih / (T.kuih * KUIH_PENUH))),
+    nyawa: end ? r1(MATA.nyawa * G.lives / 3) : 0,
+    masa: end ? r1(MATA.masa * clamp((G.par - G.time - MASA_LAMBAT) / (MASA_LAJU - MASA_LAMBAT), 0, 1)) : 0,
+  };
+}
+function syncScore() { if (!G.tot) return; const m = mataParts(); G.parts = m; G.score = r1(m.hantar + m.elak + m.kuih + m.nyawa + m.masa); }
 const TURBO_T = 1.5, TURBO_K = 0.15, SLOW_T = 2, SLOW_K = 0.5;                 // SEMPURNA = laju seketika; kena halangan = perlahan
-function dodge(ok, pts, msg, x) {
+function dodge(ok, msg, x) {
   G.faced++; if (!ok) return;
-  G.avoided++; G.dodgePts += pts; G.score += pts;
-  popup(msg || 'ELAK! +' + pts, x == null ? PX + 10 : x, GY - 50, '#8cff6a', msg ? 6 : 4.5, msg ? 1 : 0.6);
+  G.avoided++; popup(msg || 'ELAK!', x == null ? PX + 10 : x, GY - 50, '#8cff6a', msg ? 6 : 4.5, msg ? 1 : 0.6); updateHud();
 }
 function comboMult() { return 1 + Math.min(3, Math.floor(Math.max(0, G.combo - 1) / 2)); }
 function popup(textS, x, y, color, size = 7, life = 1.0) { G.popups.push({ text: textS, x: clamp(x, 30, W - 30), y, color, size, life, vy: -20 }); }
@@ -2973,12 +2991,12 @@ function hurt(kind, o, force, dmg = 1) {
 function collect(it) {
   it.taken = true;
   const x = it.x - G.cam;
-  if (it.type === 'kuih') { G.score += PTS.kuih; G.kuih++; Sfx.coin(); popup('+' + PTS.kuih, x, it.y - 10, '#fff6dc', 5, 0.6); }
-  else if (it.type === 'duit') { G.score += 50; Sfx.jar(); popup('DUIT RAYA! +50', x, it.y - 12, '#7dff8a', 6); }
-  else if (it.type === 'jar') { G.score += PTS.kuih * 5; G.kuih += 5; Sfx.jar(); popup(`+${PTS.kuih * 5} BALANG!`, x, it.y - 12, '#ffd447', 6); }
+  if (it.type === 'kuih') { G.kuih++; Sfx.coin(); popup('+1', x, it.y - 10, '#fff6dc', 5, 0.6); }
+  else if (it.type === 'duit') { G.kuih += KUIH_VAL.duit; Sfx.jar(); popup('DUIT RAYA! +5 KUIH', x, it.y - 12, '#7dff8a', 6); }
+  else if (it.type === 'jar') { G.kuih += KUIH_VAL.jar; Sfx.jar(); popup('BALANG! +5 KUIH', x, it.y - 12, '#ffd447', 6); }
   else if (it.type === 'ketupat') {
     if (G.lives < 3) { G.lives++; Sfx.life(); if (G.lives > 1) Sfx.setTense(false); popup('+1 NYAWA!', x, it.y - 12, '#7dff8a', 6.5); updateHud(true, true); }
-    else { G.score += 100; Sfx.jar(); popup('+100 KETUPAT!', x, it.y - 12, '#7dff8a', 6); }
+    else { G.kuih += 5; Sfx.jar(); popup('KETUPAT! +5 KUIH', x, it.y - 12, '#7dff8a', 6); }
   }
   burst(x, it.y, 6, ['#ffd447', '#ffffff'], { min: 20, max: 50, g: 0, life: 0.35 });
   updateHud();
@@ -2999,9 +3017,8 @@ function deliver() {
   };
   if (extra) {
     extra.hits++; G.deliverCd = 0.12; throwTo(extra);
-    const bonus = extra.kind === 'opah' ? (extra.hits >= 3 ? 300 : 150) : 100;
-    G.score += bonus; extra.thanks = 1.8;
-    popup('+' + bonus, PX + 30, GY - 60, '#ffd447', 8, 1.1);
+    G.kuih += KUIH_TAMBAH; extra.thanks = 1.8;
+    popup(`+${KUIH_TAMBAH} KUIH`, PX + 30, GY - 60, '#ffd447', 8, 1.1);
     popup(extra.kind === 'opah' ? (extra.hits >= 3 ? 'OPAH GEMBIRA SANGAT!' : 'OPAH SUKA!') : 'RUMAH TERBUKA! TAMBAH!', PX + 40, GY - 74, '#7dff8a', 6, 1.1);
     setTimeout(() => Sfx.deliver(true), 200); updateHud(true); return;
   }
@@ -3016,15 +3033,15 @@ function deliver() {
   h.state = 'done'; h.thanks = 1.8; h.hits = 1;
   G.delivered++; G.processed++; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo);
   const mult = comboMult(), perfect = acc > 0.62;
-  let pts = 100 * mult; if (perfect) { pts += 50; G.perfects++; if (G.slowT <= 0) G.turboT = TURBO_T; }
-  G.score += pts;
+  if (perfect) { G.perfects++; if (G.slowT <= 0) G.turboT = TURBO_T; }
   if (h.max > 1) G.deliverCd = 0.12;
   throwTo(h);
   setTimeout(() => Sfx.deliver(perfect), 260);
-  popup('+' + pts, PX + 30, GY - 60, '#ffd447', 8, 1.1);
+  popup(`${G.delivered}/${TOTAL}`, PX + 30, GY - 60, '#ffd447', 8, 1.1);
   popup(perfect ? 'SEMPURNA! LAJU!' : 'BAGUS!', PX + 30, GY - 74, perfect ? '#7dff8a' : '#ffffff', 6.5, 1.1);
+  const tw = TIERS.find((t) => t.min === G.delivered); if (tw) { popup(`VOUCHER ${tw.no} DICAPAI!`, W / 2, 130, '#ffd447', 7, 2); Sfx.life(); }
   if (h.max > 1) popup(h.kind === 'opah' ? 'TEKAN LAGI! HANTAR 3x' : 'TEKAN LAGI! x2', PX + 40, GY - 98, '#ff9a3c', 5.5, 1.1);
-  else if (mult > 1) popup('COMBO x' + mult, PX + 30, GY - 86, '#ff9a3c', 6, 1.1);
+  else if (mult > 1) popup('COMBO ' + G.combo + '!', PX + 30, GY - 86, '#ff9a3c', 6, 1.1);
   updateHud(true);
 }
 
@@ -3040,8 +3057,7 @@ function startCrash() {
 
 function finish() {
   G.state = 'done'; G.doneT = 0; Sfx.stopMusic(); Sfx.setTense(false); Sfx.rain(false); Sfx.win();
-  G.lifeBonus = G.lives * PTS.nyawa; G.timeBonus = Math.round(clamp(PTS.masaAsas + PTS.masaSaat * (G.par - G.time), 0, PTS.masaMaks));
-  G.finalBonus = G.lifeBonus + G.timeBonus + (G.delivered === TOTAL ? PTS.semua : 0); G.score += G.finalBonus;
+  syncScore();
   setHud(false); recordGame('selesai');
   const good = G.delivered >= 20;
   document.getElementById('done-title').textContent = good ? 'BERJAYA!' : 'SELESAI!';
@@ -3096,7 +3112,7 @@ function updatePlay(dt) {
       gs.x += 110 * dt;
       if (gs.hitT > 0) gs.hitT += dt;
       if (!gs.hit && p.inv <= 0 && p.splashT <= 0 && overlap(gs.x + 6, gs.x + 23, PX + 13, PX + 30) && p.y > GY - 16) { gs.hit = true; gs.hitT = 0.01; Sfx.golek(); hurt('tayar', null); }
-      if (!gs.passed && gs.x > PX + 30) { gs.passed = true; dodge(!gs.hit && p.inv <= 0, PTS.tayar, 'ELAK! +' + PTS.tayar, PX + 40); }
+      if (!gs.passed && gs.x > PX + 30) { gs.passed = true; dodge(!gs.hit && p.inv <= 0, 'ELAK TAYAR!', PX + 40); }
       if (gs.x > W + 40) G.tayar = null;
     }
   }
@@ -3166,7 +3182,7 @@ function update(dt) {
 // UI
 // ============================================================
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['scr-menu', 'scr-fork', 'scr-pdpa', 'scr-howto', 'scr-board', 'scr-pause', 'scr-crash', 'scr-done', 'scr-result'];
+const SCREENS = ['scr-menu', 'scr-fork', 'scr-pdpa', 'scr-howto', 'scr-hadiah', 'scr-pause', 'scr-crash', 'scr-done', 'scr-result'];
 function showScreens(...ids) { for (const s of SCREENS) $(s).hidden = !ids.includes(s); }
 function setHud(on) { $('hud').hidden = !on; $('controls').hidden = !on; $('tapzone').hidden = !on; }
 
@@ -3174,7 +3190,8 @@ let hudCache = {};
 function buildHearts() { const el = $('h-lives'); el.innerHTML = ''; for (let i = 0; i < 3; i++) { const s = document.createElement('span'); s.className = 'heart'; el.appendChild(s); } }
 function updateHud(bump = false, gained = false) {
   if (!G.level) return;
-  const sc = String(G.score), dl = String(G.delivered).padStart(2, '0') + '/' + TOTAL;
+  syncScore();
+  const sc = G.score.toFixed(1), dl = String(G.delivered).padStart(2, '0') + '/' + TOTAL;
   if (hudCache.sc !== sc) { $('h-score').textContent = sc; hudCache.sc = sc; }
   if (hudCache.dl !== dl) { $('h-del').textContent = dl; hudCache.dl = dl; if (bump) { const e = $('h-del'); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
   if (hudCache.lv !== G.lives) {
@@ -3226,6 +3243,11 @@ function applyConfig() {
     el.hidden = neg ? v : !v;
   });
   document.querySelectorAll('[data-cfg]').forEach((el) => { const v = CFG[el.dataset.cfg]; if (v) el.textContent = v; });
+  const ct = CFG.contest || {}, on = !!ct.on; $('btn-hadiah').hidden = !on;
+  if (on) {
+    TIERS.forEach((t, i) => { const li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'); b.textContent = i === 0 ? `${t.min} BALANG KE ATAS` : `${t.min}-${TIERS[i - 1].min - 1} BALANG`; sp.textContent = `Voucher ${t.no}: ${t.prize}`; li.append(b, sp); $('prize-list').append(li); });
+    const d = [ct.start, ct.end].filter(Boolean).join(' hingga '); $('prize-date').textContent = d ? 'Tempoh: ' + d : 'Tarikh pertandingan akan diumumkan';
+  }
   document.querySelectorAll('.policy-local').forEach((el) => (el.hidden = Net.on));
 }
 function openPdpa() {
@@ -3258,26 +3280,45 @@ function submitPdpa() {
 // ---------- rekod permainan ----------
 function recordGame(result) {
   if (G.recorded || !G.level) return Promise.resolve(false);
-  G.recorded = true;
+  G.recorded = true; syncScore();
+  if (G.delivered > store.get('vrtb_best', 0)) store.set('vrtb_best', G.delivered);
   return Net.send('game', {
     name: G.playerName, result, score: G.score, delivered: G.delivered, total: TOTAL,
     time: time1(G.time), avoided: G.avoided, faced: G.faced, kuih: G.kuih, combo: G.bestCombo, lives: G.lives, route: G.route || '', seed: G.level.seed,
   });
 }
-function renderGlobal(el, j, max) {
-  const list = j.rows.slice(0, max);
-  let meIdx = list.findIndex((r) => r.me);
-  if (meIdx < 0 && j.me && j.me.rank > max) { meIdx = j.me.rank - 1; list[meIdx] = j.me; }
-  renderBoard(el, list, max, meIdx);
-}
-function loadGlobalBoard(el, srcEl, max, screenId, after) {
-  if (!Net.on || !CFG.globalBoard) return;
-  srcEl.textContent = 'Memuatkan papan semua pemain...';
-  const tok = (loadGlobalBoard.tok = (loadGlobalBoard.tok || 0) + 1);
-  Promise.resolve(after).then(() => Net.board(max)).then((j) => {
-    if (tok !== loadGlobalBoard.tok || $(screenId).hidden) return;
-    if (j) { renderGlobal(el, j, max); srcEl.textContent = 'Semua pemain'; }
-    else srcEl.textContent = 'Peranti ini (talian tiada)';
+
+// ---------- voucher ikut bilangan balang dihantar ----------
+const TIERS = (CFG.contest && CFG.contest.on && CFG.contest.tiers) || [];             // [{ no, min, max, prize }], terbaik dahulu
+const tierOf = (n) => TIERS.find((t) => n >= t.min) || null;
+const CLAIM_ERR = { talian: 'Talian terputus. Cuba lagi sebentar.', telefon: 'Nombor telefon ini sudah menebus voucher.', habis: 'Maaf, voucher ini sudah habis ditebus.', tamat: 'Pertandingan belum bermula atau sudah tamat.', layak: 'Rekod belum layak. Cuba lagi sebentar.', sibuk: 'Ramai sedang menebus. Cuba lagi sebentar.' };
+function renderVoucher(el, now, demo) {
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; el.append(e); return e; };
+  el.replaceChildren(); el.hidden = !TIERS.length; if (!TIERS.length) return;
+  const got = demo ? null : store.get('vrtb_voucher', null), best = demo ? now : Math.max(now || 0, store.get('vrtb_best', 0)), t = tierOf(best);
+  el.classList.toggle('win', !!(got || t));
+  if (got) {
+    mk('h3', 'sub-title', 'VOUCHER ' + got.tier + ' ANDA'); mk('p', 'v-prize', got.prize); mk('p', 'v-code', got.code);
+    const b = mk('button', 'btn btn-blue', 'SALIN KOD'); b.type = 'button';
+    b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(got.code); toast('Kod disalin!'); } catch (e) { toast('Tekan lama pada kod untuk salin.'); } });
+    return;
+  }
+  if (!t) {
+    const last = TIERS[TIERS.length - 1];
+    mk('h3', 'sub-title', 'BELUM DAPAT VOUCHER'); mk('p', 'v-prize', `Hantar ${last.min} balang ke atas untuk menang. Terbaik anda: ${best}.`); return;
+  }
+  const up = TIERS[TIERS.indexOf(t) - 1];
+  mk('h3', 'sub-title', `TAHNIAH! VOUCHER ${t.no}`); mk('p', 'v-prize', `${best} balang: ${t.prize}`);
+  const b = mk('button', 'btn btn-gold', 'TEBUS VOUCHER ' + t.no); b.type = 'button';
+  const note = mk('p', 'v-note', up ? `Sekali tebus sahaja. Main lagi & hantar ${up.min} balang untuk voucher ${up.no}!` : 'Ini voucher terbaik. Sekali tebus sahaja.');
+  let sure = !up;
+  b.addEventListener('click', async () => {
+    if (!Net.on) { note.textContent = 'Mod pratonton: kod sebenar keluar selepas game diterbitkan.'; return; }
+    if (!sure) { sure = true; b.textContent = 'PASTI? TEKAN LAGI'; return; }                         // elak tertebus voucher rendah
+    b.disabled = true; note.textContent = 'Menyemak...';
+    const j = await Net.claim();
+    if (j && j.ok && j.code) { store.set('vrtb_voucher', { tier: j.tier, prize: (TIERS.find((x) => x.no === j.tier) || t).prize, code: String(j.code) }); Sfx.life(); document.querySelectorAll('.voucher').forEach((e) => renderVoucher(e, 0)); }
+    else { b.disabled = false; note.textContent = CLAIM_ERR[j && j.error] || CLAIM_ERR.talian; }
   });
 }
 
@@ -3293,9 +3334,9 @@ function startGame(seed) {
   Sfx.init(); Sfx.rain(false);
   G.village = 'shared'; G.route = null;
   const sd = seed != null ? seed : (CFG.courseSeed || (Date.now() & 0x7fffffff));
-  G.level = buildLevel(sd);
+  G.tot = courseTotals(sd); G.level = buildLevel(sd);
   G.chaser = null; G.dangerOn = false; G.chaserIdx = 0; G.lightning = 0; G.wipe = 0; G.rainStopped = false; G.ltT = null; Sfx.village = 'shared';
-  Object.assign(G, { state: 'play', cam: 0, speed: SPEED_MIN, tod: 0, todForced: null, score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0, tayar: null, phaseIdx: 0, banner: null, countdown: 2.1, goTimer: 0, deliverCd: 0, paused: false, jumps: 0, tayarIdx: 0, finalBonus: 0, lifeBonus: 0, timeBonus: 0, avoided: 0, faced: 0, dodgePts: 0, par: 0, turboT: 0, slowT: 0, recorded: false });
+  Object.assign(G, { state: 'play', cam: 0, speed: SPEED_MIN, tod: 0, todForced: null, score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0, tayar: null, phaseIdx: 0, banner: null, countdown: 2.1, goTimer: 0, deliverCd: 0, paused: false, jumps: 0, tayarIdx: 0, avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, recorded: false });
   G.player = newPlayer(); G.fx.length = 0; G.hitstop = 0; G.particles.length = 0; G.popups.length = 0; G.packages.length = 0; G.fireworks.length = 0; G.confetti.length = 0;
   hudCache = {}; buildHearts(); updateHud();
   $('jump-hint').classList.remove('fade');
@@ -3308,52 +3349,25 @@ function showCrash() {
   setTimeout(() => { if (G.state === 'crash') Sfx.play('dizzy'); }, 1500);
   const left = TOTAL - G.processed;
   $('crash-sub').textContent = `${G.delivered} kuih sampai, ${left} rumah masih menunggu`;
+  $('v-crash').hidden = true; $('crash-brand').hidden = false;
+  if (tierOf(G.delivered) || FRAME === 'jatuh-voucher') { renderVoucher($('v-crash'), G.delivered, !!FRAME); $('crash-brand').hidden = true; }
 }
 
-function saveScore() {
-  const list = store.get('vrtb_board', []);
-  const entry = { n: G.playerName || 'Tanpa Nama', s: G.score, d: G.delivered, t: time1(G.time), l: G.lives, at: Date.now(), k: G.route || '' };
-  list.push(entry); list.sort((a, b) => b.s - a.s || b.d - a.d || (b.l || 0) - (a.l || 0) || a.t - b.t);
-  const trimmed = list.slice(0, 20); store.set('vrtb_board', trimmed);
-  G.lastRank = trimmed.indexOf(entry);
-  return trimmed;
-}
-function renderBoard(el, list, max, meIdx = -1) {
-  el.innerHTML = '';
-  if (!list.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Belum ada rekod. Jadilah yang pertama!'; el.appendChild(li); return; }
-  list.slice(0, max).forEach((e, i) => {
-    const li = document.createElement('li'); if (i === meIdx) li.className = 'me';
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = e.n; if (e.k) { const tg = document.createElement('small'); tg.className = 'kg ' + e.k; tg.textContent = e.k === 'lemang' ? 'LEMANG' : 'KETUPAT'; nm.append(' ', tg); }
-    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = e.s;
-    li.append(nm, sc); el.appendChild(li);
-  });
-  if (meIdx >= max) {
-    const li = document.createElement('li'); li.className = 'me'; li.style.counterSet = `r ${meIdx}`;
-    const e = list[meIdx];
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = e.n; if (e.k) { const tg = document.createElement('small'); tg.className = 'kg ' + e.k; tg.textContent = e.k === 'lemang' ? 'LEMANG' : 'KETUPAT'; nm.append(' ', tg); }
-    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = e.s;
-    li.append(nm, sc); el.appendChild(li);
-  }
-}
 function showResult(sample) {
   G.state = 'result'; setHud(false); showScreens('scr-result');
   if (!sample) Sfx.play('menu');
-  $('r-del').textContent = `${G.delivered}/${TOTAL}`;
-  const row = (id, v, pts) => { const el = $(id), b = document.createElement('small'); el.textContent = v + ' '; b.textContent = '+' + pts; el.append(b); };
-  row('r-lives', String(G.lives), G.lifeBonus); row('r-dodge', `${G.avoided}/${G.faced}`, G.dodgePts); row('r-kuih', String(G.kuih), G.kuih * PTS.kuih); row('r-time', fmtTime1(G.time), G.timeBonus);
-  $('r-score').textContent = String(G.score);
-  const list = sample || saveScore();
-  renderBoard($('result-board'), list, 5, sample ? 3 : G.lastRank);
-  $('result-src').textContent = Net.on && CFG.globalBoard ? '' : '(peranti ini)';
-  if (!sample) loadGlobalBoard($('result-board'), $('result-src'), 5, 'scr-result', recordGame('selesai'));
+  const m = G.parts || {}, row = (id, v, k) => { const el = $(id), b = document.createElement('small'); el.textContent = v + ' '; b.textContent = Number(m[k] || 0).toFixed(1); el.append(b); };
+  row('r-del', `${G.delivered}/${TOTAL}`, 'hantar'); row('r-dodge', `${G.avoided}/${G.tot ? G.tot.obs : G.faced}`, 'elak'); row('r-lives', `${G.lives}/3`, 'nyawa'); row('r-time', fmtTime1(G.time), 'masa'); row('r-kuih', String(G.kuih), 'kuih');
+  $('r-score').textContent = G.score.toFixed(1) + '/100';
+  renderVoucher($('v-result'), G.delivered, sample);
 }
 
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 1800); }
 async function share() {
-  const msg = `Saya hantar ${G.delivered}/${TOTAL} kuih raya dengan skor ${G.score} dalam Vespa Raya The Baker! Boleh kalahkan saya?`;
+  const msg = `Saya hantar ${G.delivered}/${TOTAL} kuih raya dan dapat ${G.score.toFixed(1)}/100 mata dalam Vespa Raya The Baker! Boleh kalahkan saya?`;
   try { if (navigator.share) { await navigator.share({ title: 'Vespa Raya The Baker', text: msg }); return; } } catch (e) { /* jatuh balik ke salin */ }
   try { await navigator.clipboard.writeText(msg); toast('Teks disalin! Tampal di WhatsApp.'); }
-  catch (e) { toast('Skor: ' + G.score + ' (' + G.delivered + '/30)'); }
+  catch (e) { toast('Skor: ' + G.score.toFixed(1) + ' (' + G.delivered + '/30)'); }
 }
 
 function pause(on) {
@@ -3416,11 +3430,8 @@ function bindUI() {
   });
   $('btn-pdpa-back').addEventListener('click', () => showScreens('scr-menu'));
   for (const [id, v] of [['btn-fork-a', 'ketupat'], ['btn-fork-b', 'lemang']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); chooseRoad(v); });
-  $('btn-board').addEventListener('click', () => {
-    renderBoard($('board-list'), store.get('vrtb_board', []), 10); $('board-src').textContent = 'Peranti ini'; showScreens('scr-board');
-    loadGlobalBoard($('board-list'), $('board-src'), 10, 'scr-board');
-  });
-  $('btn-board-close').addEventListener('click', () => showScreens('scr-menu'));
+  $('btn-hadiah').addEventListener('click', () => { const has = store.get('vrtb_voucher', null) || tierOf(store.get('vrtb_best', 0)); if (has) renderVoucher($('v-menu'), 0); $('v-menu').hidden = !has; showScreens('scr-hadiah'); });
+  $('btn-hadiah-close').addEventListener('click', () => showScreens('scr-menu'));
   $('btn-howto').addEventListener('click', () => showScreens('scr-howto'));
   $('btn-howto-close').addEventListener('click', () => showScreens('scr-menu'));
   const toggleSound = () => { Sfx.init(); Sfx.setMuted(!Sfx.muted); soundLabel(); };
@@ -3472,11 +3483,12 @@ function setupFrame(name) {
   switch (name) {
     case 'menu': enterMenu(); G.cam = 150; break;
     case 'pdpa': enterMenu(); G.cam = 150; openPdpa(); $('in-name').value = 'Ahmad Faiz'; $('in-phone').value = '012-345 6789'; $('in-agree').checked = true; $('in-mkt').checked = true; validatePdpa(); break;
+    case 'hadiah': enterMenu(); G.cam = 150; showScreens('scr-hadiah'); break;
     case 'caramain': enterMenu(); G.cam = 150; showScreens('scr-howto'); break;
     case 'siang':
       stage(3, 150, 0.1); cross(PX - 14, 60, false);
       for (let k = 0; k < 4; k++) item('kuih', 100 + k * 13, GY - 12, k);
-      obs('lubang', 196); G.score = 380; G.kuih = 8;
+      obs('lubang', 196); G.score = 5.9; G.kuih = 8;
       break;
     case 'petang':
       stage(10, 165, 0.38);
@@ -3484,12 +3496,12 @@ function setupFrame(name) {
       G.player.y = GY - 24; G.player.vy = -120; G.player.grounded = false;
       obs('kelapa', 120, { state: 'fall', fy: 150 }); obs('lubang', 70); obs('batu', 158); obs('tahi', 200);
       item('jar', 118, GY - 62); item('kuih', 150, GY - 36, 1); item('kuih', 164, GY - 42, 0);
-      G.score = 1240; G.combo = 3; G.kuih = 22;
+      G.score = 19.4; G.combo = 3; G.kuih = 22;
       G.popups.push({ text: 'ELAK! +25', x: 70, y: GY - 58, color: '#8cff6a', size: 6, life: 1, vy: 0 });
       break;
     case 'hantar':
       stage(13, 6, 0.46);
-      G.player.wheelT = 3; G.score = 1890; G.combo = 5;
+      G.player.wheelT = 3; G.score = 29.5; G.combo = 5;
       L0().houses[13].state = 'done'; L0().houses[13].thanks = 1.5; G.delivered++;
       G.packages.push({ sx: PX + 8, sy: GY - 26, tx: L0().houses[13].x + 40, ty: ROAD_TOP - 26, t: 0.3, dur: 0.45 });
       G.popups.push({ text: '+350', x: PX + 34, y: GY - 62, color: '#ffd447', size: 8, life: 1, vy: 0 });
@@ -3500,36 +3512,37 @@ function setupFrame(name) {
       stage(18, 156, 0.64); cross(58, 84, true);
       G.player.y = GY; obs('batu', 206);
       item('kuih', 84, GY - 30, 0); item('kuih', 100, GY - 44, 1); item('kuih', 116, GY - 30, 2);
-      G.score = 2460; G.lives = 2; G.kuih = 41;
+      G.score = 38.4; G.lives = 2; G.kuih = 41;
       break;
     case 'malam':
       stage(26, 120, 0.9); cross(PX - 16, 64, false);
       obs('batu', 168); item('ketupat', 140, GY - 44);
-      G.score = 3820; G.lives = 2; G.kuih = 63;
+      G.score = 59.7; G.lives = 2; G.kuih = 63;
       rand = mulberry32(5);
       for (let i = 0; i < 3; i++) { spawnFirework(); const f = G.fireworks[i]; f.y = f.ty + 1; }
       for (let s = 0; s < 40; s++) updateFireworks(1 / 60);
       G.fireworks.forEach((f) => (f.flash = 0));
       break;
     case 'banner':
-      stage(16, 260, 0.56); G.banner = { mission: 'MISI 3', title: 'SENJA', sub: PHASES[2].sub, t: 1, dur: 2.4 }; G.score = 2100;
+      stage(16, 260, 0.56); G.banner = { mission: 'MISI 3', title: 'SENJA', sub: PHASES[2].sub, t: 1, dur: 2.4 }; G.score = 32.8;
       break;
     case 'zon':
-      stage(29, 70, 0.97); L0().houses[29].state = 'done'; L0().houses[29].thanks = 1.5; G.delivered = 27; G.processed = 30; G.lives = 2; G.score = 4520;
+      stage(29, 70, 0.97); L0().houses[29].state = 'done'; L0().houses[29].thanks = 1.5; G.delivered = 27; G.processed = 30; G.lives = 2; G.score = 70.6;
       G.speed = 0; finish(); G.doneT = 1;
       for (const p of G.confetti) { p.y = rr(20, 330); }
       break;
     case 'jatuh':
-      stage(12, 200, 0.4); G.delivered = 11; G.processed = 12; G.score = 1460; showCrash(); break;
+      stage(12, 200, 0.4); G.delivered = 11; G.processed = 12; G.score = 22.8; showCrash(); break;
+    case 'jatuh-voucher':
+      stage(23, 200, 0.8, 'ketupat'); G.delivered = 21; G.processed = 23; showCrash(); break;
     case 'keputusan': {
-      stage(29, 260, 0.95); Object.assign(G, { delivered: 28, time: 131.4, kuih: 88, bestCombo: 9, lives: 2, avoided: 63, faced: 71, lifeBonus: 1000, dodgePts: 1310, timeBonus: 860, score: 14120 });
-      const sample = [{ n: 'Ahmad', s: 16210 }, { n: 'Siti', s: 15870 }, { n: 'Amran', s: 14390 }, { n: 'Anda', s: 14120 }, { n: 'Mei Ling', s: 11650 }];
+      stage(29, 260, 0.95); Object.assign(G, { delivered: 28, time: 130.6, kuih: 112, bestCombo: 9, lives: 2, avoided: 44, faced: 51, tot: { obs: 51, kuih: 160 }, par: 131.7 });
       rand = mulberry32(9); for (let i = 0; i < 2; i++) { spawnFirework(); G.fireworks[i].y = G.fireworks[i].ty + 1; } for (let s = 0; s < 40; s++) updateFireworks(1 / 60); G.fireworks.forEach((f) => (f.flash = 0));
-      showResult(sample); break;
+      G.state = 'result'; syncScore(); showResult(true); break;
     }
     case 'langgar':
       stage(6, 196, 0.16); obs('batu', 50, { hit: true });
-      G.player.inv = 1.5; G.lives = 2; G.score = 860; G.kuih = 15;
+      G.player.inv = 1.5; G.lives = 2; G.score = 13.4; G.kuih = 15;
       G.fx.push({ kind: 'explo', x: PX + 42, y: GY - 16, t: 0.12, dur: 0.42, vx: 0, vy: 0, sc: 1.1, col: 'smoke', world: true });
       G.fx.push({ kind: 'puff', x: PX + 22, y: GY - 12, t: 0.15, dur: 0.6, vx: 0, vy: 0, sc: 0.9, col: 'smoke', world: true });
       G.fx.push({ kind: 'puff', x: PX + 54, y: GY - 24, t: 0.2, dur: 0.7, vx: 0, vy: 0, sc: 0.7, col: 'smoke', world: true });
@@ -3545,18 +3558,18 @@ function setupFrame(name) {
       break;
     case 'simpang': {
       stage(9, 0, 0.34); const Lf = G.level; G.cam = Lf.forkX - (PX + 40) + 30; clearView(G.cam - 40, G.cam + W + 60);
-      G.processed = 10; G.delivered = 9; G.score = 1180;
+      G.processed = 10; G.delivered = 9; G.score = 18.4;
       G.state = 'fork'; G.forkT = 3.4; $('fork-count').textContent = '4'; showScreens('scr-fork'); $('controls').hidden = true; $('tapzone').hidden = true;
       break;
     }
     case 'kg-a1':
-      stage(12, 260, 0.4, 'ketupat'); G.score = 1420; G.kuih = 22;
+      stage(12, 260, 0.4, 'ketupat'); G.score = 22.2; G.kuih = 22;
       obs('guni', 58, { state: 'up' }); obs('mercun', 124); obs('durian', 178, { state: 'fall', fy: 214 });
       G.level.decor.push({ type: 'durian', x: at(162), fixed: true }); G.level.decor.sort((a, b) => a.x - b.x);
       G.popups.push({ text: 'GEDEBUK!', x: 78, y: GY - 38, color: '#fff6dc', size: 6, life: 1, vy: 0 });
       break;
     case 'kg-a2':
-      stage(19, 320, 0.6, 'ketupat'); G.score = 2380; G.kuih = 36; G.time = 0;
+      stage(19, 320, 0.6, 'ketupat'); G.score = 37.2; G.kuih = 36; G.time = 0;
       obs('meriam', 120, { ph: 1.3 }); obs('wau', 186, { state: 'go' });
       G.fx.push({ kind: 'explo', x: 133, y: GY - 8, t: 0.08, dur: 0.38, vx: 0, vy: 0, sc: 0.85, col: 'smoke', world: true });
       G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false;
@@ -3564,41 +3577,41 @@ function setupFrame(name) {
       G.popups.push({ text: 'DUMM!', x: 134, y: GY - 34, color: '#ffd447', size: 6, life: 1, vy: 0 });
       break;
     case 'kg-b1':
-      stage(12, 260, 0.4, 'lemang'); G.score = 1420; G.kuih = 22;
+      stage(12, 260, 0.4, 'lemang'); G.score = 22.2; G.kuih = 22;
       obs('batang', 64); obs('banjir', 112); obs('payung', 184, { state: 'go' });
       G.popups.push({ text: 'TUK!', x: 70, y: GY - 26, color: '#c9e07a', size: 5, life: 1, vy: 0 });
       break;
     case 'kg-b2':
-      stage(19, 320, 0.6, 'lemang'); G.score = 2380; G.kuih = 36; G.time = 0;
+      stage(19, 320, 0.6, 'lemang'); G.score = 37.2; G.kuih = 36; G.time = 0;
       obs('petir', 120, { ph: 1.3 }); obs('dahan', 186, { state: 'strike', t: 0.1 });
       G.level.decor.push({ type: 'pokokpetir', x: at(170), fixed: true }); G.level.decor.sort((a, b) => a.x - b.x);
       G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false; G.lightning = 0.35;
       G.chaser = { type: 'kayu', x: 4, warn: 0, hit: false, passed: false, hitT: 0, ex: 0, honk2: true };
       break;
     case 'bahaya-a':
-      stage(22, 330, 0.78, 'ketupat'); G.score = 3120; G.kuih = 48; G.time = 0; G.dangerOn = true;
+      stage(22, 330, 0.78, 'ketupat'); G.score = 48.8; G.kuih = 48; G.time = 0; G.dangerOn = true;
       obs('durian', 92, { dmg: 2, state: 'fall', fy: GY - 60 }); obs('durian', 116, { dmg: 2, twin: true, state: 'wait' }); obs('batu', 176, { roll: true });
       G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false;
       G.banner = { mission: 'HANTARAN 20+', title: 'ZON BAHAYA!', sub: 'Tanda -2: hilang 2 nyawa', t: 1, dur: 2.6 };
       break;
     case 'bahaya-b':
-      stage(22, 330, 0.78, 'lemang'); G.score = 3120; G.kuih = 48; G.time = 0; G.dangerOn = true;
+      stage(22, 330, 0.78, 'lemang'); G.score = 48.8; G.kuih = 48; G.time = 0; G.dangerOn = true;
       obs('batu', 92, { roll: true }); obs('petir', 158, { ph: 1.3, dmg: 2 });
       G.player.y = GY - 44; G.player.vy = -60; G.player.grounded = false; G.lightning = 0.2;
       break;
     case 'kg-b3':
-      stage(16, 104, 0.3, 'lemang'); G.score = 1960; G.kuih = 30; G.combo = 4; obs('batu', 196);
+      stage(16, 104, 0.3, 'lemang'); G.score = 30.6; G.kuih = 30; G.combo = 4; obs('batu', 196);
       for (let k = 0; k < 4; k++) item('kuih', 62 + k * 13, GY - 34 - (k % 3 ? 8 : 0), k % 4);
       break;
     case 'kg-b4':
-      stage(21, 112, 0.68, 'lemang'); G.score = 2940; G.kuih = 44; obs('dahan', 84, { state: 'fall', fy: 232 }); item('jar', 60, GY - 60);
+      stage(21, 112, 0.68, 'lemang'); G.score = 45.9; G.kuih = 44; obs('dahan', 84, { state: 'fall', fy: 232 }); item('jar', 60, GY - 60);
       break;
     case 'kg-b-malam':
-      stage(25, 110, 0.88, 'lemang'); G.score = 3720; G.lives = 2; G.kuih = 54;
+      stage(25, 110, 0.88, 'lemang'); G.score = 58.1; G.lives = 2; G.kuih = 54;
       G.level.decor.push({ type: 'pondok', x: at(4) }); G.level.decor.sort((a, b) => a.x - b.x);
       break;
     case 'opah': {
-      stage(29, 24, 0.97, 'ketupat'); G.score = 4980; G.lives = 2; G.kuih = 70; G.delivered = 26;
+      stage(29, 24, 0.97, 'ketupat'); G.score = 77.8; G.lives = 2; G.kuih = 70; G.delivered = 26;
       rand = mulberry32(3); for (let i = 0; i < 3; i++) { spawnFirework(); G.fireworks[i].y = G.fireworks[i].ty + 1; } for (let k = 0; k < 40; k++) updateFireworks(1 / 60); G.fireworks.forEach((f) => (f.flash = 0));
       break;
     }

@@ -25,7 +25,7 @@
       <!-- HUD -->
       <div id="hud" class="layer" hidden>
         <div class="hud-row">
-          <div class="hud-cell"><span class="lbl">SKOR</span><span id="h-score" class="val">0</span></div>
+          <div class="hud-cell"><span class="lbl">MATA</span><span id="h-score" class="val">0</span></div>
           <div class="hud-cell mid"><span class="lbl">HANTARAN</span><span id="h-del" class="val">00/30</span></div>
           <div class="hud-cell right"><span class="lbl">NYAWA</span><span id="h-lives" class="hearts"></span></div>
         </div>
@@ -56,7 +56,7 @@
         <p class="tagline">Hantar 30 balang kuih raya sebelum malam raya!</p>
         <div class="menu-bottom">
           <button id="btn-start" class="btn btn-green btn-xl" type="button">MULA</button>
-          <button id="btn-board" class="btn btn-blue" type="button">PAPAN KEDUDUKAN</button>
+          <button id="btn-hadiah" class="btn btn-gold" type="button" hidden>MENANG VOUCHER</button>
           <div class="menu-row">
             <button id="btn-howto" class="btn btn-ghost" type="button">CARA MAIN</button>
             <button id="btn-sound" class="btn btn-ghost" type="button" aria-label="Bunyi">BUNYI: ON</button>
@@ -70,7 +70,7 @@
         <form id="pdpa-form" class="panel" novalidate>
           <img class="panel-logo" src="assets/thebaker-logo.png" alt="The Baker">
           <p class="panel-text">Daftar &amp; setuju dengan notis PDPA untuk bermain.</p>
-          <label class="field-lbl" for="in-name">Nama (dipapar di papan kedudukan)</label>
+          <label class="field-lbl" for="in-name">Nama</label>
           <input id="in-name" class="field" type="text" maxlength="24" autocomplete="name" placeholder="cth: Ahmad Faiz" spellcheck="false">
           <label class="field-lbl" for="in-phone" data-if="askPhone">No. telefon <span data-if="!phoneRequired">(pilihan)</span></label>
           <input id="in-phone" class="field" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="cth: 012-345 6789" data-if="askPhone">
@@ -79,8 +79,8 @@
           <p id="pdpa-err" class="field-err" hidden></p>
           <details class="policy">
             <summary>Baca notis PDPA</summary>
-            <p><span data-cfg="organiser">The Baker</span> mengumpul nama<span data-if="askPhone">, nombor telefon</span><span data-if="askEmail">, e-mel</span> dan keputusan permainan anda (skor, hantaran, masa, kampung) untuk papan kedudukan, menghubungi pemenang dan menilai penyertaan kempen ini.</p>
-            <p>Hanya nama dan skor dipapar kepada umum. <span data-if="askPhone">Nombor telefon</span><span data-if="askEmail"> dan e-mel</span> tidak dipapar dan tidak dikongsi dengan pihak ketiga tanpa kebenaran anda.</p>
+            <p><span data-cfg="organiser">The Baker</span> mengumpul nama<span data-if="askPhone">, nombor telefon</span><span data-if="askEmail">, e-mel</span> dan keputusan permainan anda (skor, hantaran, masa, kampung) untuk menyemak kelayakan, memberi voucher dan menilai penyertaan kempen ini.</p>
+            <p>Data anda tidak dipapar kepada umum dan tidak dikongsi dengan pihak ketiga tanpa kebenaran anda.</p>
             <p>Untuk akses, pembetulan, pemadaman data atau tarik balik persetujuan, hubungi <span data-cfg="contact">penganjur</span>.</p>
             <p class="policy-local" hidden>Mod pratonton: data hanya disimpan dalam peranti ini.</p>
           </details>
@@ -110,26 +110,35 @@
           <ul class="howto">
             <li><b>Tekan skrin</b> untuk LOMPAT. Tekan lama untuk lompat lebih tinggi.</li>
             <li>Elak lubang, batu, bonggol, tong bergolek, tayar dari belakang dan jambatan patah.</li>
-            <li>Tekan <b>HANTAR</b> bila vespa dalam <b>zon kuning</b> depan rumah bertanda. Tepat di tengah = <b>SEMPURNA</b>: +50 dan vespa laju seketika!</li>
-            <li>Hantar berturut-turut untuk <b>COMBO</b>. Kutip balang (+100), ketupat (+1 nyawa) dan duit raya (+50).</li>
+            <li>Tekan <b>HANTAR</b> bila vespa dalam <b>zon kuning</b> depan rumah bertanda. Tepat di tengah = <b>SEMPURNA</b>: vespa laju seketika!</li>
+            <li>Hantar berturut-turut untuk <b>COMBO</b>. Kutip balang dan duit raya (+5 kuih), ketupat (+1 nyawa).</li>
             <li>Selepas 10 hantaran ada <b>SIMPANG</b>: pilih Kampung A atau B dalam 5 saat. Apa yang menunggu? Rahsia!</li>
             <li><b>Rumah terbuka</b> = tekan HANTAR 2x. <b>Rumah Opah</b> di hujung = 3x!</li>
             <li>Selepas hantaran 20 = <b>ZON BAHAYA</b>. Tanda <b>-2</b> bermaksud hilang 2 nyawa.</li>
-            <li><b>CARA MENANG</b>, skor paling tinggi: hantar paling banyak, elak halangan (+20), kutip kuih (+20), baki nyawa (+500 setiap satu) dan masa paling cepat. Kena halangan = vespa jadi perlahan!</li>
+            <li><b>CARA MENANG</b>: hantar 15 balang ke atas untuk dapat voucher. Lebih banyak dihantar, lebih besar diskaun!</li>
           </ul>
           <p class="keys">Papan kekunci: Space/&uarr; = lompat, Enter/&rarr; = hantar, P = rehat</p>
           <button id="btn-howto-close" class="btn btn-blue" type="button">FAHAM!</button>
         </div>
       </section>
 
-      <!-- Papan kedudukan (dari menu) -->
-      <section id="scr-board" class="screen dim center" hidden>
+      <!-- Hadiah & syarat (config.js: contest) -->
+      <section id="scr-hadiah" class="screen dim center" hidden>
         <div class="panel">
           <img class="panel-logo" src="assets/thebaker-logo.png" alt="The Baker">
-          <h2 class="panel-title">PAPAN KEDUDUKAN</h2>
-          <p id="board-src" class="board-src">Peranti ini</p>
-          <ol id="board-list" class="board"></ol>
-          <button id="btn-board-close" class="btn btn-blue" type="button">TUTUP</button>
+          <h2 class="panel-title">MENANG VOUCHER</h2>
+          <p class="panel-text">Lagi banyak balang dihantar, lagi besar diskaun!</p>
+          <ol id="prize-list" class="prizes"></ol>
+          <p id="prize-date" class="board-src"></p>
+          <div id="v-menu" class="voucher subpanel" hidden></div>
+          <ul class="howto terms">
+            <li>Main seberapa banyak kali. Hantaran terbaik dalam satu permainan dikira, walaupun nyawa habis.</li>
+            <li>Satu nombor telefon = satu voucher sahaja.</li>
+            <li>Tekan TEBUS untuk dapat kod. Tidak boleh ditukar selepas itu.</li>
+            <li>Tertakluk kepada stok voucher. Rekod yang meragukan boleh dibatalkan.</li>
+            <li>Dianjurkan oleh The Baker. Tiada kaitan dengan Shopee.</li>
+          </ul>
+          <button id="btn-hadiah-close" class="btn btn-blue" type="button">TUTUP</button>
         </div>
       </section>
 
@@ -150,7 +159,8 @@
         <p class="mission fail">MISI GAGAL</p>
         <div class="crash-title"><span>ALAHAI!</span><span>OPPS!</span></div>
         <p id="crash-sub" class="crash-sub">Kuih raya bersepah...</p>
-        <div class="brand-card crash-brand"><img src="assets/thebaker-logo.png" alt="The Baker"></div>
+        <div id="v-crash" class="voucher subpanel" hidden></div>
+        <div id="crash-brand" class="brand-card crash-brand"><img src="assets/thebaker-logo.png" alt="The Baker"></div>
         <div class="crash-btns">
           <button id="btn-retry" class="btn btn-green" type="button">CUBA LAGI</button>
           <button id="btn-crash-menu" class="btn btn-blue" type="button">MENU</button>
@@ -182,10 +192,7 @@
             <div><dt>MASA</dt><dd id="r-time">00:00</dd></div>
             <div class="total"><dt>SKOR</dt><dd id="r-score">0</dd></div>
           </dl>
-          <div class="subpanel">
-            <h3 class="sub-title">PAPAN KEDUDUKAN <small id="result-src" class="board-src"></small></h3>
-            <ol id="result-board" class="board compact"></ol>
-          </div>
+          <div id="v-result" class="voucher subpanel"></div>
         </div>
         <div class="result-btns">
           <button id="btn-share" class="btn btn-blue" type="button">KONGSI</button>
