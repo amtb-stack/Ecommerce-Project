@@ -174,6 +174,13 @@ const Net = {
     })().finally(() => { this.busy = null; });
     return this.busy;
   },
+  // jumlah balang mengikut negeri (tiada data peribadi)
+  async negeri() {
+    if (!this.on) return null;
+    if (this.busy) await this.busy.catch(() => {});
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 12000);
+    try { const j = await (await fetch(CFG.endpoint + (CFG.endpoint.includes('?') ? '&' : '?') + 'action=negeri', ctl ? { signal: ctl.signal } : {})).json(); return j && j.ok && Array.isArray(j.rows) ? j.rows : null; } catch (e) { return null; } finally { clearTimeout(tm); }
+  },
   // tebus voucher: pelayan semak rekod pemain ini, kemudian beri kod dari Google Sheet
   async claim(tier) {
     if (!this.on) return { ok: false, error: 'pratonton' };
@@ -2834,7 +2841,7 @@ function drawUIfx(c) {
   if (mt && mt.warn > 0 && Math.floor(mt.warn * 8) % 2 === 0) {
     c.fillStyle = PAL.ink; pixCircle(c, 11, GY - 34, 9); c.fillStyle = '#ff8a1e'; pixCircle(c, 11, GY - 34, 8);
     text(c, '!', 11.5, GY - 33.5, { size: 9, color: '#fff', outline: null });
-    text(c, mt.type === 'motor' ? 'VROOM!' : 'KAYU GOLEK!', 50, GY - 50, { size: 6, color: '#ffd447' });
+    text(c, mt.type === 'motor' ? 'VROOM!' : mt.type === 'gulung' ? 'JERAMI GOLEK!' : 'KAYU GOLEK!', 50, GY - 50, { size: 6, color: '#ffd447' });
     text(c, mt.type === 'motor' ? 'MOTOR TERLEPAS -2' : 'LOMPAT! -2 NYAWA', 66, GY - 40, { size: 4, color: '#ff9a9a' });
   }
   // sepanduk fasa
@@ -3243,6 +3250,7 @@ function deliver() {
   setTimeout(() => Sfx.deliver(perfect), 260);
   popup(`${G.delivered}/${TOTAL}`, PX + 30, GY - 60, '#ffd447', 8, 1.1);
   popup(perfect ? 'SEMPURNA! LAJU!' : 'BAGUS!', PX + 30, GY - 74, perfect ? '#7dff8a' : '#ffffff', 6.5, 1.1);
+  if (CABAR && G.delivered === CABAR + 1) popup('SYABAS! LEPASI REKOD KAWAN!', W / 2, 112, '#8ff0b0', 6, 2);
   const tw = TIERS.find((t) => t.min === G.delivered); if (tw) { popup(`VOUCHER ${tw.no} DICAPAI!`, W / 2, 130, '#ffd447', 7, 2); Sfx.life(); }
   if (h.max > 1) popup(h.kind === 'opah' ? 'TEKAN LAGI! HANTAR 3x' : 'TEKAN LAGI! x2', PX + 40, GY - 98, '#ff9a3c', 5.5, 1.1);
   else if (mult > 1) popup('COMBO ' + G.combo + '!', PX + 30, GY - 86, '#ff9a3c', 6, 1.1);
@@ -3386,7 +3394,7 @@ function update(dt) {
 // UI
 // ============================================================
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['scr-menu', 'scr-fork', 'scr-pdpa', 'scr-howto', 'scr-hadiah', 'scr-pause', 'scr-crash', 'scr-done', 'scr-result'];
+const SCREENS = ['scr-menu', 'scr-fork', 'scr-pdpa', 'scr-howto', 'scr-hadiah', 'scr-negeri', 'scr-pause', 'scr-crash', 'scr-done', 'scr-result'];
 function showScreens(...ids) { for (const s of SCREENS) $(s).hidden = !ids.includes(s); }
 function setHud(on) { $('hud').hidden = !on; $('controls').hidden = !on; $('tapzone').hidden = !on; }
 
@@ -3528,6 +3536,7 @@ function enterMenu() {
   G.state = 'menu'; G.paused = false; G.todForced = null; G.tod = 0.06; G.village = 'ketupat'; G.chaser = null; G.lightning = 0; G.wipe = 0;
   G.level = buildLevel(4242, true); G.cam = 0; G.player = newPlayer(); G.tayar = null;
   G.particles.length = 0; G.popups.length = 0; G.fireworks.length = 0; G.confetti.length = 0; G.fx.length = 0; G.banner = null;
+  if (CABAR) $('tagline').textContent = `Kawan awak dah hantar ${CABAR} balang. Jom cuba!`;
   setHud(false); showScreens('scr-menu'); playerLabel(); soundLabel();
 }
 
@@ -3545,31 +3554,93 @@ function startGame(seed) {
   Sfx.tense = false; Sfx.stopMusic(); Sfx.play('play', 1);
 }
 
+// ---------- gelaran lawak ikut bilangan balang + kad untuk dikongsi ----------
+const GELARAN = [                                                                     // terbaik dahulu
+  { min: 30, t: 'CUCU KESAYANGAN OPAH (RASMI)', o: 'Yang lain jangan jeles ya.' },
+  { min: 26, t: 'LAGI LAJU DARI GOSIP GROUP FAMILY', o: 'Cepatnya! Opah belum sempat pakai bedak!' },
+  { min: 20, t: 'RIDER KESAYANGAN SATU TAMAN', o: 'Masuk dulu! Rendang ada, lemang ada!' },
+  { min: 15, t: 'CALON MENANTU MAK CIK KIAH', o: 'Kerja kat mana? Dah ada yang punya?' },
+  { min: 10, t: 'GPS PUN SURUH PATAH BALIK', o: 'Sesat sampai mana tadi, cu?' },
+  { min: 6, t: 'KUIH SAMPAI, TINGGAL SERBUK', o: 'Ni kuih tart ke tepung gomak?' },
+  { min: 0, t: 'OTW! (BARU NAK MANDI)', o: 'Kata on the way dari pukul 8 tadi!' },
+];
+const gelaranOf = (n) => GELARAN.find((g) => n >= g.min);
+const CABAR = clamp(parseInt(QS.get('k'), 10) || 0, 0, TOTAL);                       // bilangan balang kawan yang mengajak (?k=22)
+function wrapText(c, str, max, font) { c.font = font; const out = []; let l = ''; for (const w of str.split(' ')) { const q = l ? l + ' ' + w : w; if (l && c.measureText(q).width > max) { out.push(l); l = w; } else l = q; } out.push(l); return out; }
+function drawKad(n) {                                                                 // kad 1080x1920 untuk Story / WhatsApp
+  const cv = document.createElement('canvas'), k = 5, g = gelaranOf(n), low = n < 10; cv.width = W * k; cv.height = H * k;
+  const c = cv.getContext('2d'); c.scale(k, k); c.imageSmoothingEnabled = false;
+  const bg = c.createLinearGradient(0, 0, 0, 262); (n >= 26 ? ['#101a4a', '#5a3a90', '#e8789a'] : n >= 15 ? ['#ee8f3c', '#f7bd5a', '#ffe6a6'] : ['#3f9be8', '#7cc4f5', '#d8f2ff']).forEach((q, i) => bg.addColorStop(i / 2, q)); c.fillStyle = bg; c.fillRect(0, 0, W, 264);
+  for (let i = 0; i < 9; i++) { const x = 12 + i * 24, y = 5 + (i % 2 ? 0 : 5); c.fillStyle = PAL.ink; c.fillRect(x + 7, 0, 1, y + 3); c.drawImage(S.ketupat, x, y - 2); }                // tali ketupat
+  c.fillStyle = PAL.ink; c.fillRect(45, 29, 126, 37); c.fillStyle = '#ffffff'; c.fillRect(46, 30, 124, 35); c.fillStyle = '#ffd447'; c.fillRect(48, 32, 120, 1); c.fillRect(48, 62, 120, 1); drawLogo(c, 60, 38.6, 96);
+  text(c, 'SAYA DAH HANTAR', W / 2, 77, { size: 8 });
+  text(c, String(n), W / 2, 109, { size: 38, grad: ['#fff3b0', '#ffd447', '#f29a1e'], shadow: PAL.ink, ow: 7 });
+  text(c, 'BALANG KUIH RAYA', W / 2, 138, { size: 8 });
+  const ng = (G.profile || {}).negeri; if (ng) text(c, 'WAKIL ' + ng.toUpperCase(), W / 2, 151, { size: 6, color: '#8ff0b0' });
+  c.fillStyle = '#5d9e5e'; for (let x = 0; x < W; x++) c.fillRect(x, 214 - Math.round(8 + 6 * Math.sin(x / 21) + 3 * Math.sin(x / 8)), 1, 40);
+  c.drawImage(S.palm, -8, 136, 58, 108); c.drawImage(S.palm, 172, 146, 52, 98);
+  c.fillStyle = PAL.grass; c.fillRect(0, 226, W, 40); c.fillStyle = PAL.road; c.fillRect(0, 236, W, 24); c.fillStyle = PAL.roadLine; for (let x = 4; x < W; x += 30) c.fillRect(x, 248, 14, 1);
+  if (low) { c.save(); c.translate(102, 206); c.rotate(-0.5); c.drawImage(S.vespaBare, -50, -44, 100, 88); drawBoxLogo(c, -48, -30, 2); c.restore(); c.save(); c.translate(160, 172); c.rotate(0.5); c.drawImage(S.riderFly, -23, -25, 45, 50); c.restore(); }
+  else { c.drawImage(S.vespa[0], 54, 160, 100, 88); drawBoxLogo(c, 56, 174, 2); }
+  for (const [x, y, q] of low ? [[28, 246, 0], [150, 244, 1], [170, 250, 2], [184, 243, 0], [44, 251, 3]] : [[164, 240, 0]]) c.drawImage(S.kuih[q], x, y); if (!low) c.drawImage(S.jar, 172, 232);
+  c.fillStyle = PAL.ink; c.fillRect(0, 260, W, 124); c.fillStyle = RAYA.red; c.fillRect(0, 262, W, 122);                                                          // panel gelaran
+  c.fillStyle = 'rgba(255,255,255,0.05)'; for (let y = 264; y < H; y += 10) for (let x = (y / 10) % 2 > 1 ? 5 : 0; x < W; x += 10) c.fillRect(x, y, 4, 4);
+  let sz = 12, ls; do { ls = wrapText(c, g.t, 196, `${sz}px ${FONT_PIX}`); sz -= 0.5; } while (ls.length > 2 || ls.some((l) => c.measureText(l).width > 198)); sz += 0.5;
+  ls.forEach((l, i) => text(c, l, W / 2, (ls.length > 1 ? 276 : 283) + i * 15, { size: sz, grad: ['#fff3b0', '#ffd447'], shadow: PAL.ink, ow: 4 }));
+  c.drawImage(S.opah[0], 10, 306, 32, 54); c.fillStyle = PAL.ink; c.fillRect(49, 307, 158, 38); c.fillRect(44, 322, 6, 5); c.fillStyle = '#fff8ea'; c.fillRect(50, 308, 156, 36); c.fillRect(46, 323, 5, 3);
+  text(c, 'OPAH:', 55, 315, { size: 5, color: RAYA.redS, outline: null, align: 'left' });
+  const q = wrapText(c, '"' + g.o + '"', 146, `8.5px ${FONT_BODY}`); q.forEach((l, i) => text(c, l, 55, (q.length > 1 ? 325 : 330) + i * 10, { size: 8.5, font: FONT_BODY, color: PAL.ink, outline: null, align: 'left' }));
+  text(c, 'Awak boleh hantar berapa balang?', W / 2 + 14, 356, { size: 8, font: FONT_BODY, color: '#ffffff', outline: null }); text(c, 'VESPA RAYA THE BAKER', W / 2 + 14, 369, { size: 6, color: '#ffd447' });
+  return cv;
+}
+// ---------- wakil negeri: jumlah balang terkumpul setiap negeri ----------
+function lukisNegeri(rows) {
+  const list = $('negeri-list'), me = (G.profile || {}).negeri, all = rows.filter((r) => CFG.negeri.includes(r.n) && r.b > 0).sort((a, b) => b.b - a.b), fmt = (v) => Number(v).toLocaleString('en-US'); list.replaceChildren();
+  $('negeri-sub').textContent = all.length ? `${all[0].n} mendahului!` : 'Belum ada balang dihantar. Jadi yang pertama!';
+  all.slice(0, 8).forEach((r, i) => {
+    const li = document.createElement('li'), nm = document.createElement('span'), v = document.createElement('b'), bar = document.createElement('i');
+    li.className = (r.n === me ? 'me ' : '') + (i === 0 ? 'top' : ''); nm.textContent = `${i + 1}. ${r.n}`; v.textContent = fmt(r.b); bar.style.width = Math.max(4, r.b / all[0].b * 100) + '%'; li.append(nm, v, bar); list.append(li);
+  });
+  const k = all.findIndex((r) => r.n === me), el = $('negeri-anda'); el.hidden = k < 0;
+  if (k > 0) el.textContent = `${me} perlu ${fmt(all[k - 1].b - all[k].b + 1)} balang lagi untuk potong ${all[k - 1].n}!`; else if (k === 0) el.textContent = `${me} nombor satu! Jangan bagi kena potong.`;
+}
+async function bukaNegeri() {
+  $('negeri-list').replaceChildren(); $('negeri-anda').hidden = true; showScreens('scr-negeri');
+  if (!Net.on) { $('negeri-sub').textContent = 'Kiraan negeri bermula selepas game diterbitkan.'; return; }
+  $('negeri-sub').textContent = 'Mengira balang...'; const r = await Net.negeri(); if ($('scr-negeri').hidden) return;
+  if (r) lukisNegeri(r); else $('negeri-sub').textContent = 'Talian terputus. Cuba lagi sebentar.';
+}
+function linkKawan(n) { return location.origin === 'null' || !/^http/.test(location.protocol) ? '' : location.origin + location.pathname + (n ? '?k=' + n : ''); }
+function ayatKawan(n) {
+  return ['Salam Raya! 🌙', n ? `Saya baru hantar ${n} balang kuih raya dalam game Vespa Raya The Baker.` : 'Saya baru cuba game Vespa Raya The Baker.', 'Kalau ada masa, jemputlah cuba. Mana tahu ada rezeki dapat voucher Shopee.', 'Selamat mencuba, dan maaf zahir batin! 😊', linkKawan(n)].filter(Boolean).join('\n');
+}
+function ajakKawan() { window.open('https://wa.me/?text=' + encodeURIComponent(ayatKawan(G.delivered)), '_blank', 'noopener'); }
+const fonKad = () => Promise.all([document.fonts.load(`12px ${FONT_PIX}`), document.fonts.load(`12px ${FONT_BODY}`)]).catch(() => {});
+async function kongsiKad() {
+  await fonKad();
+  const blob = await new Promise((r) => drawKad(G.delivered).toBlob(r, 'image/png')), file = new File([blob], 'vespa-raya-the-baker.png', { type: 'image/png' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: ayatKawan(G.delivered) }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Kad disimpan. Boleh letak di Story!');
+}
+function isiGelaran(id) { const g = gelaranOf(G.delivered), el = $(id); el.querySelector('.g-t').textContent = g.t; el.querySelector('.g-o').textContent = `Opah: "${g.o}"`; }
+
 function showCrash() {
   G.state = 'crash'; setHud(false); showScreens('scr-crash'); Sfx.rain(false); recordGame('gagal');
   setTimeout(() => { if (G.state === 'crash') Sfx.play('dizzy'); }, 1500);
-  const left = TOTAL - G.processed;
-  $('crash-sub').textContent = `${G.delivered} kuih sampai, ${left} rumah masih menunggu`;
-  $('v-crash').hidden = true; $('crash-brand').hidden = false;
-  if (tierOf(G.delivered)) { renderVoucher($('v-crash'), G.delivered); $('crash-brand').hidden = true; }
+  $('crash-sub').textContent = `${G.delivered} BALANG SAMPAI`; isiGelaran('g-crash');
+  $('v-crash').hidden = true; if (tierOf(G.delivered)) renderVoucher($('v-crash'), G.delivered);
 }
 
 function showResult(sample) {
   G.state = 'result'; setHud(false); showScreens('scr-result');
   if (!sample) Sfx.play('menu');
-  const m = G.parts || {}, row = (id, v, k) => { const el = $(id), b = document.createElement('small'); el.textContent = v + ' '; b.textContent = Number(m[k] || 0).toFixed(1); el.append(b); };
-  row('r-del', `${G.delivered}/${TOTAL}`, 'hantar'); row('r-dodge', `${G.avoided}/${G.tot ? G.tot.obs : G.faced}`, 'elak'); row('r-lives', `${G.lives}/3`, 'nyawa'); row('r-time', fmtTime1(G.time), 'masa'); row('r-kuih', String(G.kuih), 'kuih');
+  $('r-del').textContent = G.delivered; isiGelaran('g-result');
+  const ng = (G.profile || {}).negeri; $('r-negeri').hidden = !ng || !G.delivered; $('r-negeri').textContent = `+${G.delivered} balang untuk ${ng}!`;
   $('r-score').textContent = G.score.toFixed(1) + '/100';
   renderVoucher($('v-result'), G.delivered);
 }
 
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 1800); }
-async function share() {
-  const msg = `Saya hantar ${G.delivered}/${TOTAL} kuih raya dan dapat ${G.score.toFixed(1)}/100 mata dalam Vespa Raya The Baker! Boleh kalahkan saya?`;
-  try { if (navigator.share) { await navigator.share({ title: 'Vespa Raya The Baker', text: msg }); return; } } catch (e) { /* jatuh balik ke salin */ }
-  try { await navigator.clipboard.writeText(msg); toast('Teks disalin! Tampal di WhatsApp.'); }
-  catch (e) { toast('Skor: ' + G.score.toFixed(1) + ' (' + G.delivered + '/30)'); }
-}
 
 function pause(on) {
   if (G.state !== 'play') return;
@@ -3633,6 +3704,8 @@ function bindUI() {
   });
   $('btn-pdpa-back').addEventListener('click', () => showScreens('scr-menu'));
   for (const [id, v] of [['btn-fork-a', 'ketupat'], ['btn-fork-b', 'lemang'], ['btn-fork-c', 'bendang']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); chooseRoad(v); });
+  $('btn-negeri').addEventListener('click', () => bukaNegeri());
+  $('btn-negeri-close').addEventListener('click', () => showScreens('scr-menu'));
   $('btn-hadiah').addEventListener('click', () => { renderMyVouchers(); showScreens('scr-hadiah'); });
   $('btn-hadiah-close').addEventListener('click', () => showScreens('scr-menu'));
   $('btn-howto').addEventListener('click', () => showScreens('scr-howto'));
@@ -3649,7 +3722,8 @@ function bindUI() {
   $('btn-crash-x').addEventListener('click', () => enterMenu());
   $('scr-done').addEventListener('pointerdown', () => { if (G.doneT > 0.8) showResult(); });
   $('btn-again').addEventListener('click', () => startGame());
-  $('btn-share').addEventListener('click', share);
+  for (const id of ['btn-share', 'btn-crash-share']) $(id).addEventListener('click', kongsiKad);
+  for (const id of ['btn-ajak', 'btn-crash-ajak']) $(id).addEventListener('click', ajakKawan);
   $('btn-result-menu').addEventListener('click', () => enterMenu());
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play' && !G.paused) pause(true); });
   window.addEventListener('resize', resize);
@@ -3739,10 +3813,13 @@ function setupFrame(name) {
       stage(12, 200, 0.4); G.delivered = 11; G.processed = 12; G.score = 22.8; showCrash(); break;
     case 'jatuh-voucher':
       stage(23, 200, 0.8, 'ketupat'); G.delivered = 21; G.processed = 23; showCrash(); break;
+    case 'negeri': enterMenu(); G.cam = 150; G.profile = { negeri: 'Selangor' }; showScreens('scr-negeri'); lukisNegeri([['Kelantan', 12000], ['Selangor', 11640], ['Johor', 9820], ['Kedah', 7415], ['Perak', 6380], ['Terengganu', 5904], ['Sarawak', 4777], ['Sabah', 4102], ['Melaka', 2950]].map(([n, b]) => ({ n, b }))); break;
+    case 'kad': { G.profile = { negeri: QS.get('g') || 'Selangor' }; const n = +QS.get('n') || 0, pasang = () => { const k = drawKad(n); k.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:99'; $('frame').append(k); }; pasang(); fonKad().then(pasang); showScreens(); setHud(false); break; }
+    case 'kawan': enterMenu(); G.cam = 150; break;
     case 'keputusan': {
       stage(29, 260, 0.95); Object.assign(G, { delivered: 28, time: 130.6, kuih: 112, bestCombo: 9, lives: 2, avoided: 44, faced: 51, tot: { obs: 51, kuih: 160 }, par: 131.7 });
       rand = mulberry32(9); for (let i = 0; i < 2; i++) { spawnFirework(); G.fireworks[i].y = G.fireworks[i].ty + 1; } for (let s = 0; s < 40; s++) updateFireworks(1 / 60); G.fireworks.forEach((f) => (f.flash = 0));
-      G.state = 'result'; syncScore(); showResult(true); break;
+      G.profile = { negeri: 'Selangor' }; G.state = 'result'; syncScore(); showResult(true); break;
     }
     case 'langgar':
       stage(6, 196, 0.16); obs('batu', 50, { hit: true });

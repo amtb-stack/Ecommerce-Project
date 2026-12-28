@@ -53,10 +53,13 @@
           <div class="brand-card"><img src="assets/thebaker-logo.png" alt="The Baker"></div>
           <h1 class="game-title" aria-label="Vespa Raya"><span>VESPA</span><span>RAYA</span></h1>
         </div>
-        <p class="tagline">Hantar 30 balang kuih raya sebelum malam raya!</p>
+        <p id="tagline" class="tagline">Hantar 30 balang kuih raya sebelum malam raya!</p>
         <div class="menu-bottom">
           <button id="btn-start" class="btn btn-green btn-xl" type="button">MULA</button>
-          <button id="btn-hadiah" class="btn btn-gold" type="button" hidden>MENANG VOUCHER</button>
+          <div class="menu-duo">
+            <button id="btn-hadiah" class="btn btn-gold" type="button" hidden>VOUCHER</button>
+            <button id="btn-negeri" class="btn btn-blue" type="button">WAKIL NEGERI</button>
+          </div>
           <div class="menu-row">
             <button id="btn-howto" class="btn btn-ghost" type="button">CARA MAIN</button>
             <button id="btn-sound" class="btn btn-ghost" type="button" aria-label="Bunyi">BUNYI: ON</button>
@@ -81,7 +84,8 @@
             <summary>Baca notis PDPA</summary>
             <p><span data-cfg="organiser">The Baker</span> mengumpul nama, negeri, kumpulan umur dan keputusan permainan anda (skor, hantaran, masa, kampung) untuk menyemak kelayakan, memberi voucher, menilai kempen ini serta merancang promosi dan iklan kami.</p>
             <p>Jika anda memilih untuk terima promosi, kami turut menyimpan nombor telefon anda untuk menghantar promosi dan memaparkan iklan kami kepada anda, termasuk melalui platform iklan seperti Facebook dan Instagram.</p>
-            <p>Data anda tidak dipapar kepada umum dan tidak dikongsi dengan pihak ketiga tanpa kebenaran anda.</p>
+            <p>Jumlah balang mengikut negeri dipapar kepada umum tanpa nama atau butiran pemain.</p>
+            <p>Data peribadi anda tidak dipapar kepada umum dan tidak dikongsi dengan pihak ketiga tanpa kebenaran anda.</p>
             <p>Untuk akses, pembetulan, pemadaman data atau tarik balik persetujuan, hubungi <span data-cfg="contact">penganjur</span>.</p>
             <p class="policy-local" hidden>Mod pratonton: data hanya disimpan dalam peranti ini.</p>
           </details>
@@ -156,13 +160,30 @@
       </section>
 
       <!-- 8. Skrin jatuh (gagal) -->
+      <section id="scr-negeri" class="screen dim center" hidden>
+        <div class="panel">
+          <img class="panel-logo" src="assets/thebaker-logo.png" alt="The Baker">
+          <h2 class="panel-title">WAKIL NEGERI</h2>
+          <p id="negeri-sub" class="panel-text"></p>
+          <ol id="negeri-list" class="negeri"></ol>
+          <p id="negeri-anda" class="negeri-anda" hidden></p>
+          <button id="btn-negeri-close" class="btn btn-blue" type="button">TUTUP</button>
+        </div>
+      </section>
       <section id="scr-crash" class="screen" hidden>
         <button id="btn-crash-x" class="btn btn-blue btn-x" type="button" aria-label="Tutup">X</button>
         <p class="mission fail">MISI GAGAL</p>
         <div class="crash-title"><span>ALAHAI!</span><span>OPPS!</span></div>
-        <p id="crash-sub" class="crash-sub">Kuih raya bersepah...</p>
+        <div id="g-crash" class="gelaran crash">
+          <p id="crash-sub" class="g-n">0 balang sampai</p>
+          <p class="g-t"></p>
+          <p class="g-o"></p>
+        </div>
         <div id="v-crash" class="voucher subpanel" hidden></div>
-        <div id="crash-brand" class="brand-card crash-brand"><img src="assets/thebaker-logo.png" alt="The Baker"></div>
+        <div class="crash-btns share">
+          <button id="btn-crash-share" class="btn btn-gold" type="button">KONGSI KAD</button>
+          <button id="btn-crash-ajak" class="btn btn-blue" type="button">AJAK KAWAN</button>
+        </div>
         <div class="crash-btns">
           <button id="btn-retry" class="btn btn-green" type="button">CUBA LAGI</button>
           <button id="btn-crash-menu" class="btn btn-blue" type="button">MENU</button>
@@ -186,18 +207,20 @@
         <div class="panel result">
           <img class="panel-logo" src="assets/thebaker-logo.png" alt="The Baker">
           <h2 class="panel-title gold">KEPUTUSAN</h2>
-          <dl class="stats">
-            <div><dt>HANTARAN</dt><dd id="r-del">0/30</dd></div>
-            <div><dt>NYAWA</dt><dd id="r-lives">0</dd></div>
-            <div><dt>ELAK</dt><dd id="r-dodge">0/0</dd></div>
-            <div><dt>KUIH</dt><dd id="r-kuih">0</dd></div>
-            <div><dt>MASA</dt><dd id="r-time">00:00</dd></div>
-            <div class="total"><dt>SKOR</dt><dd id="r-score">0</dd></div>
-          </dl>
+          <div id="g-result" class="gelaran">
+            <p class="g-n"><b id="r-del">0</b> BALANG</p>
+            <p class="g-t"></p>
+            <p class="g-o"></p>
+            <p id="r-negeri" class="g-w" hidden></p>
+          </div>
+          <dl class="stats"><div class="total"><dt>SKOR</dt><dd id="r-score">0</dd></div></dl>
           <div id="v-result" class="voucher subpanel"></div>
         </div>
         <div class="result-btns">
-          <button id="btn-share" class="btn btn-blue" type="button">KONGSI</button>
+          <button id="btn-share" class="btn btn-gold" type="button">KONGSI KAD</button>
+          <button id="btn-ajak" class="btn btn-blue" type="button">AJAK KAWAN</button>
+        </div>
+        <div class="result-btns">
           <button id="btn-again" class="btn btn-green" type="button">MAIN SEMULA</button>
         </div>
         <button id="btn-result-menu" class="linkish" type="button">Menu utama</button>

@@ -70,7 +70,25 @@ function doPost(e) {
   }
 }
 
-function doGet() { return json_({ ok: true, service: 'vespa-raya' }); }
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'negeri') return json_({ ok: true, rows: negeri_(SpreadsheetApp.getActive()) });
+  return json_({ ok: true, service: 'vespa-raya' });
+}
+
+// Jumlah balang setiap negeri, disimpan 60 saat. Hanya jumlah, tiada data peribadi.
+function negeri_(ss) {
+  const cache = CacheService.getScriptCache(), c = cache.get('negeri');
+  if (c) return JSON.parse(c);
+  const asal = {}, jum = {};
+  rows_(ss.getSheetByName(SHEET_PLAYERS), HEAD_PLAYERS.length).forEach((v) => { asal[String(v[1])] = String(v[3]); });
+  rows_(ss.getSheetByName(SHEET_GAMES), HEAD_GAMES.length).forEach((v) => {
+    const n = asal[String(v[1])], d = Number(v[5]) || 0;
+    if (n && d > 0 && (Number(v[6]) || 0) >= d * SAAT_SEBALANG) jum[n] = (jum[n] || 0) + d;
+  });
+  const rows = Object.keys(jum).map((n) => ({ n: n, b: jum[n] })).sort((a, b) => b.b - a.b).slice(0, 20);
+  cache.put('negeri', JSON.stringify(rows), 60);
+  return rows;
+}
 
 function rows_(sh, w) { return sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, w).getValues() : []; }
 function masa_(s) { return s ? new Date(s.replace(' ', 'T') + ':00+08:00').getTime() : null; }
