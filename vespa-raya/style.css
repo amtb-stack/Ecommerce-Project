@@ -136,7 +136,7 @@ body {
 
 /* ---------- HUD ---------- */
 #hud { inset: 0 0 auto 0; padding: calc(var(--px) * 5) calc(var(--px) * 7) 0; pointer-events: none; display: flex; flex-direction: column; gap: calc(var(--px) * 4); }
-.hud-row { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: start; }
+.hud-row { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: stretch; }
 .hud-cell {
   position: relative; display: flex; flex-direction: column; gap: calc(var(--px) * 1.5);
   padding: calc(var(--px) * 3) calc(var(--px) * 5) calc(var(--px) * 3.5);
@@ -157,8 +157,8 @@ body {
 .val { font-family: var(--f-pix); font-size: calc(var(--px) * 8); color: #fff; font-variant-numeric: tabular-nums; }
 .val.bump { animation: bump 0.25s steps(3); }
 @keyframes bump { 50% { transform: scale(1.25); color: var(--gold); } }
-.hearts { display: flex; gap: calc(var(--px) * 1); height: calc(var(--px) * 8); }
-.heart { width: calc(var(--px) * 9); height: calc(var(--px) * 8); background: var(--heart-full) center / contain no-repeat; image-rendering: pixelated; }
+.hearts { display: flex; gap: calc(var(--px) * 1.5); height: calc(var(--px) * 11); }
+.heart { width: calc(var(--px) * 10); height: calc(var(--px) * 11); background: var(--heart-full) center / contain no-repeat; image-rendering: pixelated; }
 .heart.lost { background-image: var(--heart-empty); }
 .heart.pop { animation: heartpop 0.5s steps(4); }
 @keyframes heartpop { 50% { transform: scale(1.6); } }

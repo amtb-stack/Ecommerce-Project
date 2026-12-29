@@ -88,6 +88,7 @@ Nyawa habis → skrin "ALAHAI! OPPS!".
 - Helaian **Tebusan** mencatat siapa dapat kod apa.
 - Tahap balang: `contest.tiers` (`config.js`) dan `HAD_BALANG` (`Code.gs`) mesti sama. Tempoh: `TARIKH_MULA`, `TARIKH_TAMAT` (`Code.gs`).
 - **Gelaran & kad kongsi**: ubah ayat dalam `GELARAN` (`game.js`). Skrin KOLEKSI ada 4 kad (`KAD`): terbuka pada 5, 10, 15 dan 20 balang mengikut rekod terbaik pemain.
+- **Motor raya & laju**: `NAIK_MIN` (15 hantaran), `ELAK_MIN`/`ELAK_K` (6 elakan = 7% laju), `SLOW_T`/`SLOW_K` (perlahan selepas langgar).
 - **Rupa pelanggan**: setiap nama ada pakaian dan barang sendiri dalam `WARGA` (`game.js`).
 - **Kirim Kuih**: nama kuih dalam `KUIH`, ucapan dalam `UCAPAN`. Pautan `#kirim=<kuih>.<ucapan>&dari=<nama>&k=<balang>`; bahagian selepas `#` tidak dihantar ke pelayan.
 - Skor 100 mata (hantaran 30, elak 25, nyawa 15, masa 15, kuih 15) hanya untuk keseronokan. `courseSeed` memberi jalan yang sama kepada semua pemain.

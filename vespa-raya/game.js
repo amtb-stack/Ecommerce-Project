@@ -330,7 +330,7 @@ function drawBoxLogo(c, x, y, k = 1) {                       // x,y = penjuru ki
   c.drawImage(LOGO_W, 166, 0, 474, 118, x + 1.5 * k, y + 10.3 * k, 14 * k, 3.5 * k);
   c.imageSmoothingEnabled = sm; c.imageSmoothingQuality = q;
 }
-function drawVespa(g, f, withRider, mood = 'ride', rain = false) {
+function drawVespa(g, f, withRider, mood = 'ride', rain = false, naik = false) {
   const P = { ...PAL, cream: '#dc1420', creamS: '#9c0c17', creamH: '#ff6a62' }, CR = '#fff3dc', CRS = '#d9c096';   // badan merah, jalur krim
   const wheel = (cx, cy) => {
     g.circ(cx, cy, 4.6, P.tyre);
@@ -371,6 +371,16 @@ function drawVespa(g, f, withRider, mood = 'ride', rain = false) {
   g.rect(-6, 2, 17, 15, BRAND.red); g.rect(-6, 2, 17, 3, '#f5303a'); g.hline(-6, 10, 2, BRAND.redH); g.hline(-6, 10, 5, CR);
   g.vline(-6, 6, 15, BRAND.redH); g.vline(10, 3, 16, BRAND.redS); g.hline(-6, 10, 16, BRAND.redD); g.hline(-5, 9, 15, BRAND.redS);
   g.rect(1, 1, 3, 1, P.metal);
+  if (naik) {                                                               // hiasan motor raya: ekzos emas, rim emas, lampu kelip, bendera & ketupat
+    const E = '#ffd447', ES = '#c98f22', EH = '#fff6c0';
+    g.rect(-5, 27, 13, 2, E); g.hline(-5, 7, 27, EH); g.rect(-5, 30, 11, 2, E); g.hline(-5, 5, 30, EH); g.vline(-5, 27, 28, ES); g.vline(-5, 30, 31, ES); g.px(f ? -3 : 2, 27, P.white);
+    for (const cx of [10, 33]) { g.circ(cx, 31, 2.4, E); g.circ(cx, 31, 1.2, ES); g.px(cx - 1, 30, EH); }
+    g.hline(3, 21, 25, E); g.hline(4, 20, 26, ES); g.line(30, 14, 28, 27, E); g.hline(30, 36, 9, E);
+    for (let k = 0; k < 9; k++) g.px(-6 + k * 2, 17 + (k % 2), ['#5ae0ff', '#ffd447', '#8cff6a'][(k + f) % 3]);
+    g.vline(-5, -4, 1, P.metal); g.rect(-4, -4, 5, 2, '#14814a'); g.rect(-4, -2, 3, 1, E);
+    g.rect(37, 7, 4, 6, E); g.rect(38, 8, 3, 4, '#fffbe0');
+    g.vline(38, 13, 14, E); g.poly([[38, 14], [41, 17], [38, 20], [35, 17]], PAL.ketG); g.px(38, 16, PAL.ketY); g.px(37, 17, PAL.ketY); g.px(39, 17, PAL.ketY); g.px(38, 18, PAL.ketY); g.px(38, 21, E);
+  }
   if (withRider) drawRider(g, 0, 0, 'ride', f, mood, rain);
 }
 
@@ -1004,6 +1014,9 @@ function drawGulung(g, f) {                                 // bal jerami besar 
 const S = {};
 function buildSprites() {
   S.vespa = [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true); }));
+  S.naik = { vespa: [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true, 'ride', false, true); })), vespaRain: [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true, 'ride', true, true); })),
+    vespaHurt: sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt', false, true); }), vespaRainHurt: sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt', true, true); }) };
+  S.pecah = sprite(26, 9, (g) => { g.ell(12, 6, 11, 1.6, '#d99a4a'); for (const [x, y, c] of [[2, 5, '#f2cf86'], [7, 4, '#f4c271'], [16, 5, '#f2cf86'], [20, 6, '#f4c271'], [11, 6, '#fbf3e4']]) g.rect(x, y, 2, 2, c); g.poly([[4, 5], [6, 0], [9, 5]], PAL.jar); g.poly([[13, 5], [17, 1], [18, 5]], PAL.jar); g.vline(6, 1, 4, PAL.white); g.rect(20, 2, 4, 2, PAL.lid); });
   S.vespaHurt = sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt'); });
   S.vespaRain = [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true, 'ride', true); }));
   S.vespaRainHurt = sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt', true); });
@@ -1083,16 +1096,15 @@ function buildSprites() {
   S.moon = m;
   // ikon untuk HTML
   const root = document.documentElement.style;
-  root.setProperty('--heart-full', `url(${heartURI('#ff2a2a', '#ffffff')})`);
-  root.setProperty('--heart-empty', `url(${heartURI('#5a2a30', '#7a4048')})`);
+  root.setProperty('--heart-full', `url(${balangURI(true)})`);
+  root.setProperty('--heart-empty', `url(${balangURI(false)})`);
   root.setProperty('--gift', `url(${S.gift.toDataURL()})`);
 }
 function pixCircle(c, cx, cy, r) { for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); c.fillRect(cx - w, cy + y, w * 2, 1); } }
-function heartURI(fill, shine) {
-  const rows = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
-  const g = new PG(9, 8); g.ox = 1; g.oy = 1;
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === 'X') g.px(x, y, fill); }));
-  g.px(1, 1, shine); g.outline(PAL.ink);
+function balangURI(ada) {                                                      // ikon nyawa: balang kuih penuh / balang pecah
+  const g = new PG(11, 12); g.ox = 1; g.oy = 1;
+  if (ada) { g.rect(1, 0, 7, 2, PAL.lid); g.hline(1, 7, 1, PAL.lidS); g.rect(0, 2, 9, 8, PAL.jar); g.rect(1, 6, 7, 3, '#f2b860'); g.px(2, 5, '#f2cf86'); g.px(5, 5, '#f2cf86'); g.rect(2, 4, 5, 2, '#e3141f'); g.vline(0, 3, 8, PAL.white); g.outline(PAL.ink); }
+  else { for (const [x, y] of [[0, 6], [1, 7], [2, 5], [3, 7], [4, 6], [5, 7], [6, 5], [7, 7], [8, 6]]) g.vline(x, y, 9, '#4d5a66'); g.outline('#2c2438'); }
   return g.canvas().toDataURL();
 }
 
@@ -1282,6 +1294,7 @@ const Sfx = {
   horn() { if (!this.ctx) return; const t = this.at(); const [a, b] = [392, 494]; for (const [f, d] of [[a, 0], [b, 0], [a, 0.26], [b, 0.26]]) this.env('square', f, t + d, 0.2, 0.06, this.master, { attack: 0.01 }); },
   engine() { if (!this.ctx) return; const t = this.at(); this.env('sawtooth', 58, t, 2.6, 0.1, this.master, { attack: 0.3, fEnd: 90, glide: 2.4, wob: 18, wobDepth: 0.12 }); this.noiseHit(t + 1.2, 1.2, 0.08, 'lowpass', 300); },
   gemuruh() { if (!this.ctx) return; const t = this.at(); for (let i = 0; i < 16; i++) { const v = 0.1 + Math.min(i, 11) * 0.02; this.env('sine', 52, t + i * 0.15, 0.13, v, this.master, { f0: 92, glide: 0.09 }); this.noiseHit(t + i * 0.15, 0.09, v * 0.5, 'lowpass', 420); } },
+  kaca() { if (!this.ctx) return; const t = this.at(); this.noiseHit(t, 0.16, 0.16, 'highpass', 4200); [2637, 3520, 4186, 3136].forEach((f, i) => this.env('triangle', f, t + i * 0.035, 0.16, 0.045, this.master)); },
   klang() { if (!this.ctx) return; const t = this.at(); for (const [f, v] of [[310, 0.09], [523, 0.06], [811, 0.04]]) this.env('triangle', f, t, 0.5, v, this.master, { f0: f * 1.04, glide: 0.1 }); this.noiseHit(t, 0.08, 0.2, 'bandpass', 1600, 1); },
   thunder() { if (!this.ctx) return; const t = this.at(); this.noiseHit(t, 1.6, 0.3, 'lowpass', 180); this.noiseHit(t + 0.05, 0.4, 0.22, 'lowpass', 900); this.env('sine', 48, t, 1.3, 0.2, this.master, { f0: 80, glide: 1.1 }); },
   zap() { if (!this.ctx) return; const t = this.at(); this.noiseHit(t, 0.25, 0.25, 'highpass', 2500); this.env('square', 120, t, 0.25, 0.06, this.master, { wob: 40, wobDepth: 0.3 }); },
@@ -1611,7 +1624,7 @@ const G = {
   player: null, tayar: null, fx: [], hitstop: 0, particles: [], popups: [], packages: [], confetti: [],
   shake: 0, flash: 0, phaseIdx: 0, banner: null, countdown: 0, deliverCd: 0, doneT: 0,
   paused: false, menuScale: 1, lights: [], jumps: 0, playerName: store.get('vrtb_name', ''), consent: store.get('vrtb_consent', false) === CFG.policyVersion, profile: store.get('vrtb_profile', {}), recorded: true,
-  avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, tayarIdx: 0,
+  avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, elakT: 0, naik: false, jatuh: [], tayarIdx: 0,
 };
 function newPlayer() { return { y: GY, vy: 0, grounded: true, coyote: 0, buffer: 0, holding: false, inv: 0, falling: false, splashT: 0, ghost: 0, wheelT: 0, crashT: 0, rot: 0, dropIn: 0 }; }
 G.player = newPlayer();
@@ -2777,8 +2790,8 @@ function drawPlayer(c, scale = 1, cx = null) {
   const crashing = G.state === 'crashing';
   const hurtFace = (p.inv > 1.15 && G.state === 'play') || crashing;
   if (p.inv > 0 && G.state === 'play' && !hurtFace && Math.floor(p.inv * 14) % 2 === 0) return;
-  const rainy = isLemang();
-  const spr = hurtFace ? (rainy ? S.vespaRainHurt : S.vespaHurt) : (rainy ? S.vespaRain : S.vespa)[Math.floor(p.wheelT) % 2];
+  const rainy = isLemang(), Q = G.naik ? S.naik : S;
+  const spr = hurtFace ? (rainy ? Q.vespaRainHurt : Q.vespaHurt) : (rainy ? Q.vespaRain : Q.vespa)[Math.floor(p.wheelT) % 2];
   const vib = p.grounded && G.state !== 'done' && !crashing ? (Math.floor(G.anim * 12) % 2) : 0;
   const x = cx == null ? PX : cx;
   const hgt = clamp((GY - p.y) / 70, 0, 1);
@@ -2795,7 +2808,7 @@ function drawPlayer(c, scale = 1, cx = null) {
     if (rainy && rainK() > 0.1) drawBasah(c, scale);
   }
   c.restore();
-  if (skyAt(G.tod).dark > 0.05 && !crashing) G.lights.push({ x: x + 39 * scale, y: Math.round(p.y) - 26 * scale, r: 30, i: 1, cone: true });
+  if (skyAt(G.tod).dark > 0.05 && !crashing) G.lights.push({ x: x + 39 * scale, y: Math.round(p.y) - 26 * scale, r: 30, i: 1, cone: true, naik: G.naik });
 }
 
 // ---------------- kesan khas (asap, debu, letupan) ----------------
@@ -2932,7 +2945,7 @@ function drawLighting(t) {
     d.fillStyle = `rgba(4,8,32,${dark})`; d.fillRect(0, 0, W, H);
     d.globalCompositeOperation = 'destination-out';
     for (const l of G.lights) {
-      if (l.cone) { d.globalAlpha = 1; d.drawImage(LIGHT.coneHole, l.x - 4, l.y - 50, 160, 100); d.globalAlpha = 0.7; d.drawImage(LIGHT.hole, l.x - 54, l.y - 26, 68, 68); }
+      if (l.cone) { d.globalAlpha = 1; if (l.naik) d.drawImage(LIGHT.coneHole, l.x - 4, l.y - 72, 190, 144); d.drawImage(LIGHT.coneHole, l.x - 4, l.y - 50, 160, 100); d.globalAlpha = 0.7; d.drawImage(LIGHT.hole, l.x - 54, l.y - 26, 68, 68); }
       else { d.globalAlpha = l.i; d.drawImage(LIGHT.hole, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
     }
     d.globalAlpha = 1;
@@ -2946,7 +2959,7 @@ function drawGlows(c, dark) {
   if (dark < 0.05) return;
   c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = true;
   for (const l of G.lights) {
-    if (l.cone) { c.globalAlpha = 0.32 * dark; c.drawImage(LIGHT.coneGlow, l.x - 4, l.y - 50, 160, 100); }
+    if (l.cone) { c.globalAlpha = (l.naik ? 0.6 : 0.32) * dark; if (l.naik) { c.drawImage(LIGHT.coneGlow, l.x - 4, l.y - 72, 190, 144); c.drawImage(LIGHT.glow, l.x - 16, l.y - 16, 32, 32); } else c.drawImage(LIGHT.coneGlow, l.x - 4, l.y - 50, 160, 100); }
     else { c.globalAlpha = 0.28 * dark * l.i; c.drawImage(LIGHT.glow, l.x - l.r * 0.6, l.y - l.r * 0.6, l.r * 1.2, l.r * 1.2); }
   }
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = false;
@@ -3055,7 +3068,7 @@ function render() {
   if (menu) drawPlayer(wc, G.menuScale, 30);
   else drawPlayer(wc);
   drawPackages(wc);
-  drawFx(wc);
+  drawJatuh(wc); drawFx(wc);
   if (hillOn()) { wc.fillStyle = '#285a30'; wc.fillRect(0, H - 34, W, 34); warpHill(wc, ROAD_BOT - 3, H, drawFrontHill); } else if (lem) drawFrontR(wc); else if (ben) drawFrontB(wc, t); else drawFrontCanal(wc);
   drawParticles(wc, G.particles, true);
   if (menu) { drawPantulan(wc); wc.fillStyle = PAL.grass; wc.fillRect(0, H, W, MENU_LIFT); G.lights.forEach((l) => { l.y -= MENU_LIFT; }); wc.translate(0, MENU_LIFT); } else if (ben) drawAngin(wc); else drawForeground(wc);
@@ -3182,10 +3195,11 @@ function mataParts() {
   };
 }
 function syncScore() { if (!G.tot) return; const m = mataParts(); G.parts = m; G.score = r1(m.hantar + m.elak + m.kuih + m.nyawa + m.masa); }
+const NAIK_MIN = 15, ELAK_MIN = 6, ELAK_K = 0.07;                             // motor raya selepas 15 hantaran; 6 elakan berturut = laju sedikit sehingga terlanggar
 const TURBO_T = 1.5, TURBO_K = 0.15, SLOW_T = 2, SLOW_K = 0.5;                 // SEMPURNA = laju seketika; kena halangan = perlahan
 function dodge(ok, msg, x) {
   G.faced++; if (!ok) return;
-  G.avoided++; popup(msg || 'ELAK!', x == null ? PX + 10 : x, GY - 50, '#8cff6a', msg ? 6 : 4.5, msg ? 1 : 0.6); updateHud();
+  G.avoided++; if (++G.elakT === ELAK_MIN) { popup('LINCAH! LAJU SIKIT!', PX + 50, GY - 88, '#ffd447', 6.5, 1.4); Sfx.life(); } popup(msg || 'ELAK!', x == null ? PX + 10 : x, GY - 50, '#8cff6a', msg ? 6 : 4.5, msg ? 1 : 0.6); updateHud();
 }
 function comboMult() { return 1 + Math.min(3, Math.floor(Math.max(0, G.combo - 1) / 2)); }
 function popup(textS, x, y, color, size = 7, life = 1.0) { G.popups.push({ text: textS, x: clamp(x, 30, W - 30), y, color, size, life, vy: -20 }); }
@@ -3272,7 +3286,8 @@ function hurt(kind, o, force, dmg = 1) {
   const p = G.player;
   if (!force && p.inv > 0) return;
   if (o) o.hit = true;
-  G.lives = Math.max(0, G.lives - dmg); G.combo = 0; p.inv = 1.7; G.slowT = SLOW_T; G.turboT = 0; G.shake = 0.35; G.flash = 0.22;
+  for (let k = 0; k < Math.min(dmg, G.lives); k++) G.jatuh.push({ x: PX - 2 - k * 5, y: p.y - 38, vx: 118 + k * 30, vy: -125 - k * 25, r: 0, pecah: false });
+  G.elakT = 0; G.lives = Math.max(0, G.lives - dmg); G.combo = 0; p.inv = 1.7; G.slowT = SLOW_T; G.turboT = 0; G.shake = 0.35; G.flash = 0.22;
   Sfx.hit(); vibrate(90);
   if (kind === 'guni') Sfx.thud(); else if (kind === 'mercun') Sfx.pom(); else if (kind === 'batang') Sfx.tuk(); else if (kind === 'banjir' || kind === 'selut' || kind === 'pam') Sfx.splash(); else if (kind === 'bal' || kind === 'gulung') Sfx.thud(); else if (kind === 'kayu') { Sfx.thud(); Sfx.krak(); } else if (kind === 'petir') Sfx.zap(); else if (kind === 'tong') Sfx.klang(); else if (kind === 'tayar') Sfx.golek();
   const msg = (isLemang() && HURT_LEMANG[kind]) || HURT_TEXT[kind] || 'ADUH!';
@@ -3298,12 +3313,29 @@ function hurt(kind, o, force, dmg = 1) {
     if (kind === 'kelapa') debris(hx, GY - 8, 5, [S.chips.coco]);
     if (kind === 'tayar') debris(PX + 10, GY - 14, 5, [S.bolt]);
   }
-  debris(PX + 6, G.player.y - 26, 4, S.kuih, { vx0: -80, vx1: -10, up0: 80, up1: 150 });
   updateHud(true);
   if (G.lives === 1) Sfx.setTense(true);
   if (G.lives <= 0) startCrash();
 }
 
+function updateJatuh(dt, scroll) {                                          // balang terjatuh dari peti lalu pecah di jalan
+  for (let i = G.jatuh.length - 1; i >= 0; i--) {
+    const j = G.jatuh[i];
+    if (j.pecah) { j.x -= scroll * dt; if (j.x < -30) G.jatuh.splice(i, 1); continue; }
+    j.vy += 420 * dt; j.y += j.vy * dt; j.x += j.vx * dt; j.r += dt * 9;
+    if (j.vy > 0 && j.y >= GY - 6) {
+      j.pecah = true; j.y = GY; G.shake = Math.max(G.shake, 0.12); Sfx.kaca();
+      burst(j.x, GY - 4, 14, ['#d8eef6', '#ffffff', '#9fd0e4'], { ang: -Math.PI / 2, spread: 1.3, min: 40, max: 110, g: 320, life: 0.6, size: 2 }); debris(j.x, GY - 6, 5, S.kuih, { vx0: -50, vx1: 40, up0: 60, up1: 130 });
+    }
+  }
+}
+function drawJatuh(c) {
+  if (G.elakT >= ELAK_MIN && G.slowT <= 0) { c.fillStyle = 'rgba(255,255,255,0.6)'; for (let k = 0; k < 6; k++) { const ph = (G.anim * 2.4 + k * 0.37) % 1; c.fillRect(Math.round(PX - 6 - ph * 34), GY - 34 + k * 6, Math.round(6 + 8 * (1 - ph)), 1); } }
+  for (const j of G.jatuh) {
+    if (j.pecah) { c.drawImage(S.pecah, Math.round(j.x - 13), GY - 5 + hillDy(j.x)); continue; }
+    c.save(); c.translate(Math.round(j.x), Math.round(j.y)); c.rotate(-Math.round(j.r / (Math.PI / 4)) * (Math.PI / 4)); c.drawImage(S.jar, -7, -9); c.restore();
+  }
+}
 function collect(it) {
   it.taken = true;
   const x = it.x - G.cam;
@@ -3356,6 +3388,7 @@ function deliver() {
   popup(`${G.delivered}/${TOTAL}`, PX + 30, GY - 60, '#ffd447', 8, 1.1);
   popup(perfect ? 'SEMPURNA! LAJU!' : 'BAGUS!', PX + 30, GY - 74, perfect ? '#7dff8a' : '#ffffff', 6.5, 1.1);
   if (CABAR && G.delivered === CABAR + 1) popup('SYABAS! LEPASI REKOD KAWAN!', W / 2, 112, '#8ff0b0', 6, 2);
+  if (G.delivered === NAIK_MIN) { G.naik = true; popup('MOTOR RAYA! LAMPU LAGI TERANG!', W / 2, 146, '#8ff0b0', 5.5, 2.4); burst(PX + 20, GY - 20, 22, ['#ffd447', '#fff6c0', '#8cff6a'], { min: 40, max: 110, g: 60, life: 0.9, size: 2 }); }
   const tw = TIERS.find((t) => t.min === G.delivered); if (tw) { popup(`VOUCHER ${tw.no} DICAPAI!`, W / 2, 130, '#ffd447', 7, 2); Sfx.life(); }
   if (h.max > 1) popup(h.kind === 'opah' ? 'TEKAN LAGI! HANTAR 3x' : 'TEKAN LAGI! x2', PX + 40, GY - 98, '#ff9a3c', 5.5, 1.1);
   else if (mult > 1) popup('COMBO ' + G.combo + '!', PX + 30, GY - 86, '#ff9a3c', 6, 1.1);
@@ -3400,7 +3433,7 @@ function updatePlay(dt) {
   if (G.turboT > 0) G.turboT -= dt; if (G.slowT > 0) G.slowT -= dt;
   // jangan perlahankan pemain betul-betul sebelum jambatan patah, supaya masih boleh dilompat
   const gapNear = L.crossings.some((c) => c.broken && c.gap[1] > G.cam + PX && c.gap[0] < G.cam + PX + 130);
-  const pace = G.slowT > 0 && !gapNear ? 1 - SLOW_K * (G.slowT / SLOW_T) : G.turboT > 0 ? 1 + TURBO_K : 1;
+  const pace = G.slowT > 0 && !gapNear ? 1 - SLOW_K * (G.slowT / SLOW_T) : G.turboT > 0 ? 1 + TURBO_K : G.elakT >= ELAK_MIN ? 1 + ELAK_K : 1;
   G.par += dt * pace;                                                       // masa sasaran = masa jika laju biasa sepanjang jalan
   G.speed = lerp(SPEED_MIN, SPEED_MAX, clamp(G.tod, 0, 1)) * pace;
   G.cam += G.speed * dt;
@@ -3482,14 +3515,14 @@ function update(dt) {
     G.exT = (G.exT || 0) - dt; if (G.exT <= 0) { G.exT = 0.14; fx('puff', 24, GY - 6, { col: 'smoke', dur: 0.55, vx: -30, vy: -16, sc: 0.6 }); }
     return;
   }
-  if (st === 'play') { updatePlay(dt); const sc = G.countdown > 0 || G.hitstop > 0 ? 0 : G.speed; updateParticles(dt, G.particles, sc); updateFx(dt, sc); }
+  if (st === 'play') { updatePlay(dt); const sc = G.countdown > 0 || G.hitstop > 0 ? 0 : G.speed; updateParticles(dt, G.particles, sc); updateFx(dt, sc); updateJatuh(dt, sc); }
   else if (st === 'crashing') {
     const p = G.player; p.crashT += dt; G.speed = Math.max(0, G.speed - 140 * dt); G.cam += G.speed * dt; p.wheelT += dt * G.speed / 10;
-    updateParticles(dt, G.particles, G.speed); updateFx(dt, G.speed);
+    updateParticles(dt, G.particles, G.speed); updateFx(dt, G.speed); updateJatuh(dt, G.speed);
     if (p.crashT > 1.0) showCrash();
   } else if (st === 'done') {
     G.speed = Math.max(0, G.speed - 90 * dt); G.cam += G.speed * dt; G.player.wheelT += dt * G.speed / 10; G.doneT += dt;
-    updateParticles(dt, G.particles, G.speed); updateFx(dt, G.speed);
+    updateParticles(dt, G.particles, G.speed); updateFx(dt, G.speed); updateJatuh(dt, G.speed);
   } else if (st === 'result' || st === 'crash') updateParticles(dt, G.particles, 0);
   updateHud();
 }
@@ -3648,7 +3681,7 @@ function renderMyVouchers() {                                              // sk
 
 function enterMenu() {
   Sfx.setTense(false); Sfx.rain(false); Sfx.play('menu');
-  G.state = 'menu'; G.paused = false; G.todForced = null; G.tod = QS.get('m') === 'malam' ? 0.9 : 0.7; G.village = 'ketupat'; G.chaser = null; G.lightning = 0; G.wipe = 0;
+  G.state = 'menu'; G.paused = false; G.todForced = null; G.tod = QS.get('m') === 'malam' ? 0.9 : 0.7; G.village = 'ketupat'; G.chaser = null; G.lightning = 0; G.wipe = 0; G.naik = false; G.jatuh.length = 0;
   G.level = buildLevel(4242, true); G.cam = 0; G.player = newPlayer(); G.tayar = null;
   G.particles.length = 0; G.popups.length = 0; G.confetti.length = 0; G.fx.length = 0; G.banner = null;
   if (CABAR) $('tagline').textContent = `${HADIAH.dari} dah hantar ${CABAR} balang. Jom cuba!`;
@@ -3661,6 +3694,7 @@ function startGame(seed) {
   const sd = seed != null ? seed : (CFG.courseSeed || (Date.now() & 0x7fffffff));
   G.tot = courseTotals(sd); G.level = buildLevel(sd);
   G.chaser = null; G.dangerOn = false; G.chaserIdx = 0; G.lightning = 0; G.wipe = 0; G.rainStopped = false; G.ltT = null; Sfx.village = 'shared';
+  G.elakT = 0; G.naik = false; G.jatuh.length = 0;
   Object.assign(G, { state: 'play', cam: 0, speed: SPEED_MIN, tod: 0, todForced: null, score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0, tayar: null, phaseIdx: 0, banner: null, countdown: 2.1, goTimer: 0, deliverCd: 0, paused: false, jumps: 0, tayarIdx: 0, avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, recorded: false });
   G.player = newPlayer(); G.fx.length = 0; G.hitstop = 0; G.particles.length = 0; G.popups.length = 0; G.packages.length = 0; G.confetti.length = 0;
   hudCache = {}; buildHearts(); updateHud();
@@ -3912,7 +3946,7 @@ function setupFrame(name) {
     clearView(G.cam - 40, G.cam + W + 60);
     for (let i = 0; i < houseIdx; i++) { L0().houses[i].state = i % 7 === 3 ? 'missed' : 'done'; L0().houses[i].thanks = 0; }
     G.delivered = L0().houses.filter((x) => x.state === 'done').length; G.processed = houseIdx;
-    G.phaseIdx = phaseOfTod(tod);
+    G.phaseIdx = phaseOfTod(tod); G.naik = G.delivered >= NAIK_MIN;
     if (village) { rand = mulberry32(houseIdx * 7 + 5); addDecor(L0(), G.cam - 60, G.cam + W + 40, village); sortLevel(L0()); }
   };
   const obs = (type, sx, extra = {}) => { const dims = { lubang: [22, 3], batu: [15, 11], tahi: [14, 6], kelapa: ROLE_DIM.drop, bonggol: ROLE_DIM.bonggol, tong: ROLE_DIM.ayam, mercun: ROLE_DIM.tap, batang: ROLE_DIM.tap, guni: ROLE_DIM.hold, banjir: ROLE_DIM.hold, durian: ROLE_DIM.drop, dahan: ROLE_DIM.drop, meriam: ROLE_DIM.rhythm, petir: ROLE_DIM.rhythm, wau: ROLE_DIM.steal, payung: ROLE_DIM.steal, bal: ROLE_DIM.tap, selut: ROLE_DIM.hold, pam: ROLE_DIM.rhythm, caping: ROLE_DIM.steal }[type]; const role = { mercun: 'tap', batang: 'tap', guni: 'hold', banjir: 'hold', durian: 'drop', dahan: 'drop', meriam: 'rhythm', petir: 'rhythm', wau: 'steal', payung: 'steal', bal: 'tap', selut: 'hold', kelapa: 'drop', pam: 'rhythm', caping: 'steal' }[type] || type; G.level.obs.push({ type, role, x: at(sx), w: dims[0], h: dims[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1, ...extra }); G.level.obs.sort((a, b) => a.x - b.x); };
@@ -3962,6 +3996,15 @@ function setupFrame(name) {
      
      
       break;
+    case 'pecah': {                                                          // ?k=0..2: jatuh, pecah, perlahan
+      const k = +QS.get('k') || 0; stage(8, 150, 0.2); G.speed = 90; G.lives = 3; obs('batu', PX + 44);
+      hurt('batu', null, true); G.hitstop = 0; const n = [20, 45, 62][k]; for (let i = 0; i < n; i++) { const sc = 50; updateParticles(1 / 60, G.particles, sc); updateFx(1 / 60, sc); updateJatuh(1 / 60, sc); G.popups.forEach((p) => { p.life -= 1 / 60; }); } if (k === 2) G.popups.length = 0; G.player.inv = 1.5; G.flash = 0; G.shake = 0; G.lives = 2; updateHud(true); break;
+    }
+    case 'naik-siang': case 'naik-malam': {                                  // ?n=0 motor biasa, 1 motor raya
+      if (name === 'naik-siang') { stage(15, 196, 0.42); G.delivered = 15; } else stage(24, 176, 0.92); G.naik = QS.get('n') !== '0';
+      if (G.naik && name === 'naik-siang') { popup('MOTOR RAYA! LAMPU LAGI TERANG!', W / 2, 146, '#8ff0b0', 5.5, 2.4); rand = mulberry32(3); burst(PX + 20, GY - 20, 22, ['#ffd447', '#fff6c0', '#8cff6a'], { min: 40, max: 110, g: 60, life: 0.9, size: 2 }); for (let i = 0; i < 12; i++) updateParticles(1 / 60, G.particles, 0); } break;
+    }
+    case 'lincah': stage(12, 190, 0.36); G.elakT = ELAK_MIN; popup('LINCAH! LAJU SIKIT!', PX + 50, GY - 88, '#ffd447', 6.5, 1.4); break;
     case 'banner':
       stage(16, 260, 0.56); G.banner = { mission: 'MISI 3', title: 'SENJA', sub: PHASES[2].sub, t: 1, dur: 2.4 }; G.score = 32.8;
       break;
