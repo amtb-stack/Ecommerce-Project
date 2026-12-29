@@ -15,7 +15,7 @@ Semua grafik dilukis dengan kod (tiada fail imej), muzik & bunyi disintesis deng
 | Hijau raya UI (butang, HUD, panel) | `#14814a`, cerah `#35b36c`, gelap `#0b5a33`; merah hanya pada motor, peti dan logo |
 | Putih & krim tepung | `#ffffff`, `#fff6ea` |
 
-Logo muncul di menu utama, setiap panel (PDPA, Cara Main, Papan Kedudukan, Rehat, Keputusan), skrin ALAHAI OPPS, lencana Misi Selesai, sudut kiri bawah semasa bermain, sepanduk misi, papan iklan tepi jalan dan ketuhar Rumah Opah.
+Logo muncul di menu utama, setiap panel (PDPA, Cara Main, Papan Kedudukan, Rehat, Keputusan), skrin ALAHAI OPPS, lencana Misi Selesai, sudut kiri bawah semasa bermain, sepanduk misi, papan iklan tepi jalan dan ketuhar Rumah Tok.
 Penunggang memakai baju Melayu hijau zamrud dengan samping songket hitam-emas, dan membawa peti penghantaran merah berikon topi chef.
 
 ## Cara jalankan
@@ -37,10 +37,10 @@ npx serve vespa-raya
 ## Laluan
 
 1. **Hantaran 1–10, jalan bersama** (siang): lubang, batu, bonggol, tong & tempurung bergolek, tayar golek dari belakang, jambatan patah, duit raya, satu rumah terbuka.
-2. **SIMPANG**: pemain ada **5 saat** untuk pilih Kampung A (atas) atau Kampung B (bawah). Halangan tidak didedahkan. Kalau tiada pilihan, jalan dipilih rawak.
+2. **SIMPANG**: pemain ada **5 saat** untuk pilih Jalan A (atas), B (tengah) atau C (bawah). Halangan tidak didedahkan. Kalau tiada pilihan, jalan dipilih rawak.
 3. **Hantaran 11–29 dalam kampung pilihan.** Kedua-dua kampung guna **benih rawak yang sama** untuk susunan halangan, jadi bilangan, jarak dan masa reaksi sama. Hanya "kulit" halangan berbeza.
    **Zon bahaya (hantaran 20 ke atas):** durian/dahan bertanda **-2** (hilang 2 nyawa), begitu juga meriam/petir mulai hantaran 25; durian/dahan jatuh berkembar; batu bergolek ke arah pemain; dua pengejar tambahan; jarak halangan lebih rapat. Tetapan: `DANGER_FROM`, `DANGER_CHASERS`, `isHeavy`.
-4. **Hantaran 30, Rumah Opah**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**. Tekan HANTAR 3x untuk bonus.
+4. **Hantaran 30, Rumah Tok**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**. Tekan HANTAR 3x untuk bonus.
 
 | Peranan halangan | Kampung A: Kampung Ketupat (cerah, sawah) | Kampung B: Kampung Lemang (hujan lebat, jalan berbukit, hutan buluh) |
 | --- | --- | --- |
@@ -52,7 +52,9 @@ npx serve vespa-raya
 | Curi markah (tak hilang nyawa) | Wau putus tali sambar kuih | Payung makcik terbang |
 | Rumah | Rumah kampung tebar layar | Rumah Kutai: tiang tinggi, dinding kelarai, atap limas nipah |
 
-Di Kampung B penunggang tidak memakai baju hujan: baju Melayunya basah lencun dengan air menitik. Hujan berhenti dekat Rumah Opah.
+**Jalan C: Bandar Kuala Lumpur.** Trafik di latar (`LORONG`) hanya hiasan. Halangan: kon, jalan dikorek / kereta rosak, pasu jatuh, pili air bocor, surat khabar terbang; pengejar teksi, paip golek dan bas mini. Peranan, saiz dan jarak halangan sama dengan Jalan A dan B.
+
+Di Kampung B penunggang tidak memakai baju hujan: baju Melayunya basah lencun dengan air menitik. Hujan berhenti dekat Rumah Tok.
 
 ## Muzik (gubahan asal)
 
@@ -61,7 +63,7 @@ Lagu dalam permainan ialah gubahan asal bergaya lagu rakyat dan raya, dirakam de
 | Keadaan | Rentak & alat |
 | --- | --- |
 | Menu, keputusan | Gamelan Melayu: saron, keromong, gambang, kenong, gong agung, gendang ibu/anak |
-| Jalan bersama & Kampung Ketupat | "Jalan ke Rumah Opah", G major: biola, akordion, seruling, gitar, bass, koir, kompang |
+| Jalan bersama & Kampung Ketupat | "Jalan ke Rumah Tok", G major: biola, akordion, seruling, gitar, bass, koir, kompang |
 | Kampung Lemang | "Kompang Bukit Buluh", A minor ke C major: kompang, seruling, akordion, biola, koir (+ bunyi hujan & guruh) |
 | Fasa seterusnya | Lagu sama, semakin laju sedikit |
 | Nyawa tinggal 1 | Rakaman versi tegang: 12% lebih laju, degupan jantung, biola tremolo |
@@ -69,7 +71,7 @@ Lagu dalam permainan ialah gubahan asal bergaya lagu rakyat dan raya, dirakam de
 
 ## Aliran skrin
 
-Menu → Kiraan 3-2-1 → Jalan bersama → SIMPANG (5 saat) → Kampung A / B / C → Rumah Opah → Keputusan → TEBUS VOUCHER → Daftar PDPA (nama, negeri, umur; telefon hanya jika mahu promosi; sekali sahaja) → Kod.
+Menu → Daftar PDPA (nama, negeri, umur; telefon hanya jika mahu promosi; sekali sahaja) → Kiraan 3-2-1 → Jalan bersama → SIMPANG (5 saat) → Jalan A / B / C → Rumah Tok → Keputusan → TEBUS VOUCHER → Kod.
 
 Pemain boleh terus main tanpa daftar. Permainan sebelum daftar disimpan dalam peranti sahaja, dan hanya dihantar ke Google Sheet selepas pemain setuju dengan notis PDPA.
 Nyawa habis → skrin "ALAHAI! OPPS!".
@@ -165,12 +167,12 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | Jumlah hantaran, kelajuan, lompatan | `TOTAL`, `SPEED_MIN/MAX`, `JUMP_V/GRAV` (atas fail) |
 | Tetapan setiap kampung (langit, fasa, jam) | `VILLAGES`, `SKY_KETUPAT`, `SKY_LEMANG`, `PHASES`, `PHASES_LEMANG` |
 | Jalan bersama & simpang | `buildLevel`, `SHARED_STOPS`, `checkFork`, `chooseRoad` |
-| Kampung selepas simpang & Rumah Opah | `extendLevel`, `makeStop` |
+| Kampung selepas simpang & Rumah Tok | `extendLevel`, `makeStop` |
 | Peranan & jenis halangan | `fillHazards`, `ROLE_TYPE`, `ROLE_DIM`, `RHYTHM_PERIOD` |
 | Tingkah laku halangan | `updateObstacles`, `stealKuih`, `updateChasers` |
 | Warna jenama & logo dalam permainan | `BRAND`, `drawLogo`, `drawBillboard`, `placeBillboards` (`game.js`); `:root` (`style.css`) |
 | Pakaian penunggang (termasuk basah lencun) | `drawRider` |
-| Rumah kampung / Kutai / Rumah Opah | `drawHouse`, `drawKutai`, `drawOpahHouse`, `drawOven` |
+| Rumah kampung / Kutai / Rumah Tok | `drawHouse`, `drawKutai`, `drawOpahHouse`, `drawOven` |
 | Bukit, buluh & hujan | `hillAt`, `drawHillBack`, `drawRumpun`, `drawRain`, `rainK` |
 | Nama penerima | `NAMES`, `NAMES_ORANG` |
 | Teks bila terlanggar | `HURT_TEXT`, `HURT_LEMANG` |

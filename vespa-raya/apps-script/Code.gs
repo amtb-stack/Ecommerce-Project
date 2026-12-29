@@ -124,7 +124,7 @@ function saveGame_(ss, r, pid, id) {
   const sh = sheet_(ss, SHEET_GAMES, HEAD_GAMES);
   const score = clamp1_(r.score, 0, MAX_SCORE), del = clamp_(r.delivered, 0, 30);
   const result = { selesai: 'Selesai', gagal: 'Gagal', berhenti: 'Berhenti' }[r.result] || 'Lain';
-  const route = { ketupat: 'Kg. Ketupat', lemang: 'Kg. Lemang' }[r.route] || '-';
+  const route = { ketupat: 'Kg. Ketupat', lemang: 'Kg. Lemang', bandar: 'Kuala Lumpur' }[r.route] || '-';
   sh.appendRow([new Date(), pid, txt_(str_(r.name, 24)), result, score, del, clamp1_(r.time, 0, 3600),
     clamp_(r.kuih, 0, 999), clamp_(r.combo, 0, 99), clamp_(r.lives, 0, 3), route, clamp_(r.seed, 0, 2147483647), str_(r.at, 40), id, clamp_(r.avoided, 0, 999), clamp_(r.faced, 0, 999)]);
   // kemas kini ringkasan pemain
