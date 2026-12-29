@@ -91,9 +91,9 @@ const NAMES_ORANG = ['Mak Jah', 'Pak Wahab', 'Adik Mira', 'Tok Ngah', 'Kak Ani',
 const HURT_LEMANG = { lubang: 'PLOK! LOPAK LUMPUR!', batu: 'ADUH! BATU BERLUMUT!' };
 const HURT_TEXT = {
   bonggol: 'BUK! BONGGOL!', tong: 'KELENTANG! TONG GOLEK!', mercun: 'POM! MERCUN!', guni: 'GEDEBUK! GUNI BERAS!', durian: 'ALAMAK, DURIAN!',
-  meriam: 'DUMM! MERIAM BULUH!', motor: 'DUM! MOTOR TERLEPAS! -2', batang: 'TUK! BATANG BULUH!', banjir: 'BASAH KUYUP!',
-  dahan: 'PRAK! DAHAN PATAH!', petir: 'ZZZT! KENA RENJATAN!', kayu: 'DUM! KAYU GOLEK! -2',
-  kon: 'PLAK! KON JALAN!', korek: 'ADOI! JALAN KENA KOREK!', kereta: 'DUM! KERETA ROSAK!', teksi: 'PIN! TEKSI LAJU! -2', bas: 'PONN! BAS MINI! -2', bomba: 'PSSH! PAIP BOCOR!', pasu: 'PRANG! PASU BUNGA!', paip: 'DUM! PAIP GOLEK! -2',
+  meriam: 'DUMM! MERIAM BULUH!', motor: 'DUM! MOTOR TERLEPAS!', batang: 'TUK! BATANG BULUH!', banjir: 'BASAH KUYUP!',
+  dahan: 'PRAK! DAHAN PATAH!', petir: 'ZZZT! KENA RENJATAN!', kayu: 'DUM! KAYU GOLEK!',
+  kon: 'PLAK! KON JALAN!', korek: 'ADOI! JALAN KENA KOREK!', kereta: 'DUM! KERETA ROSAK!', teksi: 'PIN! TEKSI LAJU!', bas: 'PONN! BAS MINI!', bomba: 'PSSH! PAIP BOCOR!', pasu: 'PRANG! PASU BUNGA!', paip: 'DUM! PAIP GOLEK!',
   lubang: 'ALAMAK! LUBANG!', batu: 'ADUH! BATU!', tahi: 'EEE! SELUT!',
   tayar: 'BOING! TAYAR GOLEK!', kelapa: 'BUK! KELAPA!', parit: 'PLUP! MASUK PARIT!',
 };
