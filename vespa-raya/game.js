@@ -330,7 +330,49 @@ function drawBoxLogo(c, x, y, k = 1) {                       // x,y = penjuru ki
   c.drawImage(LOGO_W, 166, 0, 474, 118, x + 1.5 * k, y + 10.3 * k, 14 * k, 3.5 * k);
   c.imageSmoothingEnabled = sm; c.imageSmoothingQuality = q;
 }
-function drawVespa(g, f, withRider, mood = 'ride', rain = false, naik = false) {
+// skuter besar berkuasa tinggi (selepas 15 hantaran): kedudukan peti, tempat duduk & pemegang sama dengan vespa
+function drawSkuter(g, f, withRider, mood = 'ride', rain = false) {
+  const P = PAL, A = '#e3141f', AH = '#ff6a62', AS = '#a00c16', AD = '#5e0a12', K = '#23202e', KH = '#4a4560', E = '#ffd447', ES = '#c98f22';
+  const wheel = (cx, cy) => {
+    g.circ(cx, cy, 6, '#17141f'); for (let k = 0; k < 6; k++) { const a = f * 0.5 + k * Math.PI / 3; g.px(cx + Math.cos(a) * 5.2, cy + Math.sin(a) * 5.2, KH); }
+    g.circ(cx, cy, 3.6, P.metal); g.circ(cx, cy, 2.4, K);
+    for (let k = 0; k < 5; k++) { const a = f * 0.6 + k * Math.PI * 0.4; g.line(cx, cy, cx + Math.cos(a) * 3.4, cy + Math.sin(a) * 3.4, E); } g.px(cx, cy, ES);
+  };
+  wheel(8, 29.5); wheel(42, 29.5);
+  // fork depan emas & lengan ayun
+  g.line(38, 15, 42, 28, E); g.line(39, 15, 43, 28, ES); g.rect(10, 28, 10, 2, KH);
+  // ekor tajam bertingkat + lampu belakang
+  g.poly([[-6, 18], [16, 18], [22, 23], [20, 28], [6, 26], [-2, 22]], A);
+  g.poly([[-6, 18], [10, 18], [6, 20], [-3, 20]], AH); g.line(-2, 22, 7, 26, AS); g.line(7, 26, 20, 28, AS);
+  g.rect(-7, 18, 2, 3, '#ff2a2a'); g.px(-7, 19, '#ffd0d0');
+  g.line(3, 22, 17, 24, P.white); g.line(4, 23, 17, 25, E);                    // jalur laju
+  // enjin & casis hitam
+  g.poly([[13, 25], [30, 25], [33, 31], [15, 31]], K); g.hline(16, 30, 31, '#0f0d16'); for (const x of [17, 20, 23]) g.vline(x, 27, 29, KH); g.rect(26, 27, 3, 2, P.metal);
+  // ekzos besar menegak ke belakang
+  g.poly([[-8, 23], [4, 27], [14, 29], [14, 31], [3, 30], [-8, 27]], P.metal); g.line(-8, 23, 4, 27, MS.metalH); g.line(-7, 27, 4, 30, P.metalD); g.rect(-8, 23, 2, 4, K); g.px(-8, 25, '#ff8a2a'); g.rect(-3, 25, 2, 3, E);
+  // lantai kaki
+  g.rect(19, 27, 10, 2, KH);
+  // perisai depan besar bersudut
+  g.poly([[26, 29], [28, 19], [30, 11], [38, 9], [47, 16], [43, 21], [38, 24], [35, 30]], A);
+  g.poly([[30, 11], [38, 9], [46, 15], [36, 14]], AH); g.line(35, 30, 38, 24, AS); g.line(38, 24, 43, 21, AS); g.line(27, 28, 31, 14, AS);
+  g.poly([[30, 25], [32, 18], [37, 18], [34, 25]], K); g.hline(33, 36, 20, KH); g.hline(32, 35, 22, KH);
+  g.line(38, 12, 34, 28, P.white); g.line(39, 12, 35, 28, E);
+  // spatbor depan
+  g.poly([[36, 25], [42, 22], [49, 26], [47, 27], [42, 24], [37, 27]], A); g.hline(41, 45, 23, AH);
+  // lampu LED berkembar
+  g.poly([[40, 13], [47, 15], [47, 18], [42, 17]], K); g.rect(42, 14, 5, 1, '#ffffff'); g.rect(43, 16, 5, 1, '#fff6c0'); g.px(47, 15, '#8fe0ff');
+  // cermin angin tinggi & cermin sisi
+  g.poly([[33, 9], [37, -1], [39, -1], [40, 9]], '#5a86a8'); g.line(37, 0, 34, 8, '#bfe4f4'); g.vline(39, 0, 8, '#38607e');
+  g.line(30, 9, 31, 5, K); g.rect(29, 3, 4, 2, K); g.px(30, 3, '#8fe0ff'); g.rect(27, 10, 4, 2, K);
+  // tempat duduk berperingkat
+  g.poly([[4, 18], [10, 16], [12, 18], [21, 18], [23, 21], [7, 20]], '#15121f'); g.hline(12, 20, 18, KH); g.hline(8, 20, 20, A);
+  // rak & peti kurier The Baker (sama kedudukan)
+  g.hline(-6, 10, 17, P.metal);
+  g.rect(-6, 2, 17, 15, BRAND.red); g.rect(-6, 2, 17, 3, '#f5303a'); g.hline(-6, 10, 2, BRAND.redH); g.hline(-6, 10, 5, '#fff3dc');
+  g.vline(-6, 6, 15, BRAND.redH); g.vline(10, 3, 16, BRAND.redS); g.hline(-6, 10, 16, BRAND.redD); g.hline(-5, 9, 15, BRAND.redS); g.rect(1, 1, 3, 1, P.metal);
+  if (withRider) drawRider(g, 0, 0, 'ride', f, mood, rain);
+}
+function drawVespa(g, f, withRider, mood = 'ride', rain = false) {
   const P = { ...PAL, cream: '#dc1420', creamS: '#9c0c17', creamH: '#ff6a62' }, CR = '#fff3dc', CRS = '#d9c096';   // badan merah, jalur krim
   const wheel = (cx, cy) => {
     g.circ(cx, cy, 4.6, P.tyre);
@@ -371,16 +413,6 @@ function drawVespa(g, f, withRider, mood = 'ride', rain = false, naik = false) {
   g.rect(-6, 2, 17, 15, BRAND.red); g.rect(-6, 2, 17, 3, '#f5303a'); g.hline(-6, 10, 2, BRAND.redH); g.hline(-6, 10, 5, CR);
   g.vline(-6, 6, 15, BRAND.redH); g.vline(10, 3, 16, BRAND.redS); g.hline(-6, 10, 16, BRAND.redD); g.hline(-5, 9, 15, BRAND.redS);
   g.rect(1, 1, 3, 1, P.metal);
-  if (naik) {                                                               // hiasan motor raya: ekzos emas, rim emas, lampu kelip, bendera & ketupat
-    const E = '#ffd447', ES = '#c98f22', EH = '#fff6c0';
-    g.rect(-5, 27, 13, 2, E); g.hline(-5, 7, 27, EH); g.rect(-5, 30, 11, 2, E); g.hline(-5, 5, 30, EH); g.vline(-5, 27, 28, ES); g.vline(-5, 30, 31, ES); g.px(f ? -3 : 2, 27, P.white);
-    for (const cx of [10, 33]) { g.circ(cx, 31, 2.4, E); g.circ(cx, 31, 1.2, ES); g.px(cx - 1, 30, EH); }
-    g.hline(3, 21, 25, E); g.hline(4, 20, 26, ES); g.line(30, 14, 28, 27, E); g.hline(30, 36, 9, E);
-    for (let k = 0; k < 9; k++) g.px(-6 + k * 2, 17 + (k % 2), ['#5ae0ff', '#ffd447', '#8cff6a'][(k + f) % 3]);
-    g.vline(-5, -4, 1, P.metal); g.rect(-4, -4, 5, 2, '#14814a'); g.rect(-4, -2, 3, 1, E);
-    g.rect(37, 7, 4, 6, E); g.rect(38, 8, 3, 4, '#fffbe0');
-    g.vline(38, 13, 14, E); g.poly([[38, 14], [41, 17], [38, 20], [35, 17]], PAL.ketG); g.px(38, 16, PAL.ketY); g.px(37, 17, PAL.ketY); g.px(39, 17, PAL.ketY); g.px(38, 18, PAL.ketY); g.px(38, 21, E);
-  }
   if (withRider) drawRider(g, 0, 0, 'ride', f, mood, rain);
 }
 
@@ -1014,8 +1046,8 @@ function drawGulung(g, f) {                                 // bal jerami besar 
 const S = {};
 function buildSprites() {
   S.vespa = [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true); }));
-  S.naik = { vespa: [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true, 'ride', false, true); })), vespaRain: [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true, 'ride', true, true); })),
-    vespaHurt: sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt', false, true); }), vespaRainHurt: sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt', true, true); }) };
+  const skuter = (f, orang, mood, rain) => sprite(60, 44, (g) => { g.ox = 9; g.oy = 5; drawSkuter(g, f, orang, mood, rain); });
+  S.naik = { vespa: [0, 1].map((f) => skuter(f, true, 'ride')), vespaRain: [0, 1].map((f) => skuter(f, true, 'ride', true)), vespaHurt: skuter(0, true, 'hurt'), vespaRainHurt: skuter(0, true, 'hurt', true), vespaBare: skuter(0, false) };
   S.pecah = sprite(26, 9, (g) => { g.ell(12, 6, 11, 1.6, '#d99a4a'); for (const [x, y, c] of [[2, 5, '#f2cf86'], [7, 4, '#f4c271'], [16, 5, '#f2cf86'], [20, 6, '#f4c271'], [11, 6, '#fbf3e4']]) g.rect(x, y, 2, 2, c); g.poly([[4, 5], [6, 0], [9, 5]], PAL.jar); g.poly([[13, 5], [17, 1], [18, 5]], PAL.jar); g.vline(6, 1, 4, PAL.white); g.rect(20, 2, 4, 2, PAL.lid); });
   S.vespaHurt = sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt'); });
   S.vespaRain = [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true, 'ride', true); }));
@@ -1624,7 +1656,7 @@ const G = {
   player: null, tayar: null, fx: [], hitstop: 0, particles: [], popups: [], packages: [], confetti: [],
   shake: 0, flash: 0, phaseIdx: 0, banner: null, countdown: 0, deliverCd: 0, doneT: 0,
   paused: false, menuScale: 1, lights: [], jumps: 0, playerName: store.get('vrtb_name', ''), consent: store.get('vrtb_consent', false) === CFG.policyVersion, profile: store.get('vrtb_profile', {}), recorded: true,
-  avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, elakT: 0, naik: false, jatuh: [], tayarIdx: 0,
+  avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, elakT: 0, naik: false, naikT: 0, jatuh: [], tayarIdx: 0,
 };
 function newPlayer() { return { y: GY, vy: 0, grounded: true, coyote: 0, buffer: 0, holding: false, inv: 0, falling: false, splashT: 0, ghost: 0, wheelT: 0, crashT: 0, rot: 0, dropIn: 0 }; }
 G.player = newPlayer();
@@ -2790,7 +2822,7 @@ function drawPlayer(c, scale = 1, cx = null) {
   const crashing = G.state === 'crashing';
   const hurtFace = (p.inv > 1.15 && G.state === 'play') || crashing;
   if (p.inv > 0 && G.state === 'play' && !hurtFace && Math.floor(p.inv * 14) % 2 === 0) return;
-  const rainy = isLemang(), Q = G.naik ? S.naik : S;
+  const rainy = isLemang(), tukar = G.naik && G.naikT > 0, naik = G.naik && !(tukar && Math.floor(G.naikT * 11) % 2), Q = naik ? S.naik : S;
   const spr = hurtFace ? (rainy ? Q.vespaRainHurt : Q.vespaHurt) : (rainy ? Q.vespaRain : Q.vespa)[Math.floor(p.wheelT) % 2];
   const vib = p.grounded && G.state !== 'done' && !crashing ? (Math.floor(G.anim * 12) % 2) : 0;
   const x = cx == null ? PX : cx;
@@ -2800,15 +2832,16 @@ function drawPlayer(c, scale = 1, cx = null) {
   if (crashing) {
     const k = clamp(p.crashT / 0.9, 0, 1), lift = Math.sin(k * Math.PI) * 34;
     c.translate(Math.round(x + 22 + k * 20), Math.round(p.y - 18 - lift)); c.rotate(-Math.round(k * 12) * (Math.PI / 6));
-    c.drawImage(spr, -28, -23); drawBoxLogo(c, -27, -16);
+    c.drawImage(spr, naik ? -30 : -28, -23); drawBoxLogo(c, -27, -16);
   } else {
     const ang = (p.grounded ? 0 : clamp(p.vy * 0.00045, -0.16, 0.16)) + (cx == null ? hillAngle() * (p.grounded ? 1 : 0.6) : 0);
     c.translate(x + 11 * scale, Math.round(p.y) - vib); c.rotate(ang);
-    c.drawImage(spr, -17 * scale, -41 * scale, spr.width * scale, spr.height * scale); drawBoxLogo(c, -16 * scale, -34 * scale, scale);
+    if (tukar) { c.fillStyle = `rgba(255,240,170,${0.55 * Math.min(1, G.naikT)})`; pixCircle(c, 12, -17, 30 + Math.round(Math.sin(G.naikT * 20) * 3)); }
+    c.drawImage(spr, (naik ? -19 : -17) * scale, -41 * scale, spr.width * scale, spr.height * scale); drawBoxLogo(c, -16 * scale, -34 * scale, scale);
     if (rainy && rainK() > 0.1) drawBasah(c, scale);
   }
   c.restore();
-  if (skyAt(G.tod).dark > 0.05 && !crashing) G.lights.push({ x: x + 39 * scale, y: Math.round(p.y) - 26 * scale, r: 30, i: 1, cone: true, naik: G.naik });
+  if (skyAt(G.tod).dark > 0.05 && !crashing) G.lights.push({ x: x + (G.naik ? 47 : 39) * scale, y: Math.round(p.y) - (G.naik ? 21 : 26) * scale, r: 30, i: 1, cone: true, naik: G.naik });
 }
 
 // ---------------- kesan khas (asap, debu, letupan) ----------------
@@ -3098,7 +3131,7 @@ function drawCrashScene(c) {
   }
   const bob = Math.round(Math.sin(G.anim * 3) * 2);
   // vespa terbalik
-  c.save(); c.translate(80, 86 + bob); c.rotate(-0.55); c.drawImage(S.vespaBare, -56, -44, 100, 88); drawBoxLogo(c, -54, -30, 2); c.restore();
+  c.save(); c.translate(80, 86 + bob); c.rotate(-0.55); if (G.naik) c.drawImage(S.naik.vespaBare, -60, -44, 120, 88); else c.drawImage(S.vespaBare, -56, -44, 100, 88); drawBoxLogo(c, -54, -30, 2); c.restore();
   // api & asap hitam berkepul (gaya arked)
   const cyc = Math.floor(G.anim * 8);
   c.drawImage(S.explo[1 + (cyc % 2)], 52, 92, 24, 24);
@@ -3318,6 +3351,10 @@ function hurt(kind, o, force, dmg = 1) {
   if (G.lives <= 0) startCrash();
 }
 
+function naikTaraf() {                                                      // bertukar daripada vespa kepada skuter besar
+  G.naikT = 1.3; G.shake = 0.2; Sfx.phase(); vibrate(60);
+  G.banner = { mission: '15 HANTARAN!', title: 'MOTOR PADU!', sub: 'Skuter besar, lampu lagi terang!', t: 0, dur: 2.4 };
+}
 function updateJatuh(dt, scroll) {                                          // balang terjatuh dari peti lalu pecah di jalan
   for (let i = G.jatuh.length - 1; i >= 0; i--) {
     const j = G.jatuh[i];
@@ -3388,8 +3425,8 @@ function deliver() {
   popup(`${G.delivered}/${TOTAL}`, PX + 30, GY - 60, '#ffd447', 8, 1.1);
   popup(perfect ? 'SEMPURNA! LAJU!' : 'BAGUS!', PX + 30, GY - 74, perfect ? '#7dff8a' : '#ffffff', 6.5, 1.1);
   if (CABAR && G.delivered === CABAR + 1) popup('SYABAS! LEPASI REKOD KAWAN!', W / 2, 112, '#8ff0b0', 6, 2);
-  if (G.delivered === NAIK_MIN) { G.naik = true; popup('MOTOR RAYA! LAMPU LAGI TERANG!', W / 2, 146, '#8ff0b0', 5.5, 2.4); burst(PX + 20, GY - 20, 22, ['#ffd447', '#fff6c0', '#8cff6a'], { min: 40, max: 110, g: 60, life: 0.9, size: 2 }); }
-  const tw = TIERS.find((t) => t.min === G.delivered); if (tw) { popup(`VOUCHER ${tw.no} DICAPAI!`, W / 2, 130, '#ffd447', 7, 2); Sfx.life(); }
+  if (G.delivered === NAIK_MIN) { G.naik = true; naikTaraf(); burst(PX + 20, GY - 20, 22, ['#ffd447', '#fff6c0', '#8cff6a'], { min: 40, max: 110, g: 60, life: 0.9, size: 2 }); }
+  const tw = TIERS.find((t) => t.min === G.delivered); if (tw) { popup(`VOUCHER ${tw.no} DICAPAI!`, W / 2, G.naikT > 0 ? 172 : 130, '#ffd447', 7, 2); Sfx.life(); }
   if (h.max > 1) popup(h.kind === 'opah' ? 'TEKAN LAGI! HANTAR 3x' : 'TEKAN LAGI! x2', PX + 40, GY - 98, '#ff9a3c', 5.5, 1.1);
   else if (mult > 1) popup('COMBO ' + G.combo + '!', PX + 30, GY - 86, '#ff9a3c', 6, 1.1);
   updateHud(true);
@@ -3430,7 +3467,7 @@ function updatePlay(dt) {
   if (G.goTimer > 0) G.goTimer -= dt;
   G.time += dt;
   if (G.deliverCd > 0) G.deliverCd -= dt;
-  if (G.turboT > 0) G.turboT -= dt; if (G.slowT > 0) G.slowT -= dt;
+  if (G.naikT > 0) G.naikT -= dt; if (G.turboT > 0) G.turboT -= dt; if (G.slowT > 0) G.slowT -= dt;
   // jangan perlahankan pemain betul-betul sebelum jambatan patah, supaya masih boleh dilompat
   const gapNear = L.crossings.some((c) => c.broken && c.gap[1] > G.cam + PX && c.gap[0] < G.cam + PX + 130);
   const pace = G.slowT > 0 && !gapNear ? 1 - SLOW_K * (G.slowT / SLOW_T) : G.turboT > 0 ? 1 + TURBO_K : G.elakT >= ELAK_MIN ? 1 + ELAK_K : 1;
@@ -3681,7 +3718,7 @@ function renderMyVouchers() {                                              // sk
 
 function enterMenu() {
   Sfx.setTense(false); Sfx.rain(false); Sfx.play('menu');
-  G.state = 'menu'; G.paused = false; G.todForced = null; G.tod = QS.get('m') === 'malam' ? 0.9 : 0.7; G.village = 'ketupat'; G.chaser = null; G.lightning = 0; G.wipe = 0; G.naik = false; G.jatuh.length = 0;
+  G.state = 'menu'; G.paused = false; G.todForced = null; G.tod = QS.get('m') === 'malam' ? 0.9 : 0.7; G.village = 'ketupat'; G.chaser = null; G.lightning = 0; G.wipe = 0; G.naik = false; G.naikT = 0; G.jatuh.length = 0;
   G.level = buildLevel(4242, true); G.cam = 0; G.player = newPlayer(); G.tayar = null;
   G.particles.length = 0; G.popups.length = 0; G.confetti.length = 0; G.fx.length = 0; G.banner = null;
   if (CABAR) $('tagline').textContent = `${HADIAH.dari} dah hantar ${CABAR} balang. Jom cuba!`;
@@ -3694,7 +3731,7 @@ function startGame(seed) {
   const sd = seed != null ? seed : (CFG.courseSeed || (Date.now() & 0x7fffffff));
   G.tot = courseTotals(sd); G.level = buildLevel(sd);
   G.chaser = null; G.dangerOn = false; G.chaserIdx = 0; G.lightning = 0; G.wipe = 0; G.rainStopped = false; G.ltT = null; Sfx.village = 'shared';
-  G.elakT = 0; G.naik = false; G.jatuh.length = 0;
+  G.elakT = 0; G.naik = false; G.naikT = 0; G.jatuh.length = 0;
   Object.assign(G, { state: 'play', cam: 0, speed: SPEED_MIN, tod: 0, todForced: null, score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0, tayar: null, phaseIdx: 0, banner: null, countdown: 2.1, goTimer: 0, deliverCd: 0, paused: false, jumps: 0, tayarIdx: 0, avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, recorded: false });
   G.player = newPlayer(); G.fx.length = 0; G.hitstop = 0; G.particles.length = 0; G.popups.length = 0; G.packages.length = 0; G.confetti.length = 0;
   hudCache = {}; buildHearts(); updateHud();
@@ -4002,7 +4039,7 @@ function setupFrame(name) {
     }
     case 'naik-siang': case 'naik-malam': {                                  // ?n=0 motor biasa, 1 motor raya
       if (name === 'naik-siang') { stage(15, 196, 0.42); G.delivered = 15; } else stage(24, 176, 0.92); G.naik = QS.get('n') !== '0';
-      if (G.naik && name === 'naik-siang') { popup('MOTOR RAYA! LAMPU LAGI TERANG!', W / 2, 146, '#8ff0b0', 5.5, 2.4); rand = mulberry32(3); burst(PX + 20, GY - 20, 22, ['#ffd447', '#fff6c0', '#8cff6a'], { min: 40, max: 110, g: 60, life: 0.9, size: 2 }); for (let i = 0; i < 12; i++) updateParticles(1 / 60, G.particles, 0); } break;
+      if (G.naik && name === 'naik-siang') { naikTaraf(); rand = mulberry32(3); burst(PX + 20, GY - 20, 22, ['#ffd447', '#fff6c0', '#8cff6a'], { min: 40, max: 110, g: 60, life: 0.9, size: 2 }); for (let i = 0; i < 12; i++) updateParticles(1 / 60, G.particles, 0); G.naikT = 0.95; G.banner.t = 0.8; G.shake = 0; if (QS.get('n') === '2') { G.naikT = 0; G.banner = null; G.particles.length = 0; } } break;
     }
     case 'lincah': stage(12, 190, 0.36); G.elakT = ELAK_MIN; popup('LINCAH! LAJU SIKIT!', PX + 50, GY - 88, '#ffd447', 6.5, 1.4); break;
     case 'banner':
