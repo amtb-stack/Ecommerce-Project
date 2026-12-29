@@ -1039,6 +1039,7 @@ function buildSprites() {
   S.sign = sprite(23, 36, drawSign);
   S.awas = sprite(23, 36, drawAwas);
   // Laluan bersama, Kampung A (Ketupat), Kampung B (Lemang, bukit & buluh), Rumah Opah
+  S.warga = {};
   S.orang = [0, 1, 2].map((v) => [0, 1].map((f) => sprite(16, 26, (g) => drawCustomer(g, v, f))));
   S.treeFall = sprite(44, 81, drawTreeFall);
   S.chopper = [0, 1].map((f) => sprite(64, 36, (g) => { g.oy = 2; drawChopper(g, f); }));
@@ -2579,6 +2580,12 @@ function drawHouses(c) {
     if (h.kind === 'opah') { drawOpahEnt(c, h, sx, dark); continue; }
     if (hillOn() && h.style === 'kutai') drawRumahBukit(c, h, sx);
     onHill(c, houseLift(h, sx), () => drawHouseOne(c, h, sx, dark));
+    if (h.state !== 'deco') onHill(c, hillDy(sx + 58), () => {                // tuan rumah menunggu di halaman
+      const tunggu = h.state === 'pending'; c.fillStyle = 'rgba(20,10,30,0.25)'; c.fillRect(sx + 54, ROAD_TOP - 1, 13, 2);
+      c.drawImage(wargaOf(h.name)[h.state === 'done' ? 1 : tunggu ? Math.floor(G.anim * 4 + h.x) % 2 : 0], sx + 52, ROAD_TOP - 28);
+      if (h.state === 'done') c.drawImage(S.jar, sx + 48, ROAD_TOP - 40, 10, 12);
+      if (tunggu && dark > 0.2) G.lights.push({ x: sx + 60, y: ROAD_TOP - 14, r: 16, i: 0.7 });
+    });
     if (h.state !== 'deco') onHill(c, hillDy(sx - 3), () => {
       c.drawImage(S.sign, sx - 14, ROAD_TOP - 35);
       text(c, String(h.idx), sx - 2.5, ROAD_TOP - 28.5, { size: 6, color: '#fff', outline: null });
@@ -2608,10 +2615,114 @@ function drawHouseOne(c, h, sx, dark) {
     }
 }
 
+// setiap nama ada rupa sendiri: w = wanita (baju, tudung, kain), l = lelaki (baju, kepala, kain)
+const WARGA = {
+  'Mak Cik Kiah': { w: 1, b: '#d83f7a', t: '#ffd447', k: '#a8285a', c: 2, p: 'kipas', tua: 0, gelang: 1 },
+  'Pak Abu': { b: '#8a6a3a', h: 'kopiah', k: '#3a6fc0', m: 'misai', p: 'cawan' },
+  'Tok Wan': { b: '#e9e2d0', h: 'kopiah', k: '#7a5a9a', m: 'janggut', p: 'tongkat', cm: 1, tua: 1 },
+  'Kak Long': { w: 1, b: '#2f9e9a', t: '#ffb35a', k: '#1f716f', c: 2, p: 'beg' },
+  'Abang Man': { b: '#2f6fd0', h: 'songkok', k: '#1d3a7a', sm: 1, p: 'telefon' },
+  'Cikgu Rahim': { b: '#5a6a7a', h: 'rambut', k: '#2a2d3a', cm: 1, m: 'misai', p: 'buku' },
+  'Mak Teh': { w: 1, b: '#e08a3a', t: '#7a3f17', k: '#b5651d', c: 0, p: 'periuk' },
+  'Pak Long Hassan': { b: '#14814a', h: 'songkok', k: '#0b5a33', sm: 1, m: 'misai', gemuk: 1 },
+  'Nek Som': { w: 1, b: '#9a7ab8', t: '#e8e0f0', k: '#6a4a8a', c: 0, p: 'tongkat', cm: 1, tua: 1 },
+  'Uncle Muthu': { b: '#ffffff', h: 'rambut', k: '#f4ecd0', kk: '#d9a520', kulit: '#8a5636', m: 'misai', p: 'cawan' },
+  'Auntie Lim': { w: 1, b: '#d42a3a', h: 'sanggul', k: '#d42a3a', c: 3, kulit: '#eec39a', p: 'limau' },
+  'Kak Yah': { w: 1, b: '#7ac04a', t: '#2f6a2a', k: '#4f8a2a', c: 2 , p: 'sudip' },
+  'Pak Mat': { b: '#c0392b', h: 'topi', k: '#3a3a4a', m: 'janggut2', p: 'cangkul' },
+  'Mak Lang': { w: 1, b: '#3a4fa8', t: '#9ab8f0', k: '#26357a', c: 0, gelang: 1 },
+  'Cikgu Ani': { w: 1, b: '#f0a0b8', t: '#8a2f52', k: '#c86a88', c: 1, cm: 1, p: 'buku' },
+  'Tok Penghulu': { b: '#1c1a2a', h: 'tengkolok', k: '#1c1a2a', sm: 1, m: 'misai', p: 'tongkat', tua: 1 },
+  'Abang Jai': { b: '#f08a24', h: 'rambut', k: '#2f3f6a', p: 'gitar' },
+  'Kak Ngah': { w: 1, b: '#b04fc0', t: '#ffb8e0', k: '#7a2f8a', c: 2, p: 'telefon' },
+  'Pak Su': { b: '#5ab0d8', h: 'songkok', k: '#2a6a8a', sm: 1, cm: 1 },
+  'Mak Uda': { w: 1, b: '#8a1f3a', t: '#e8c890', k: '#5e1226', c: 0, p: 'kipas' },
+  Opah: { w: 1, b: '#3f9a5a', t: '#f6f2e4', k: '#2f7a4a', c: 0, cm: 1, tua: 1, p: 'periuk' },
+  'Atuk Din': { b: '#b8a888', h: 'rambut', rambut: '#e8e4dc', k: '#8a3a3a', kk: '#e8d0d0', cm: 1, p: 'tongkat', tua: 1 },
+  'Bang Leh': { b: '#2a2a34', h: 'topi', topi: '#2f86e0', k: '#5a5f70', m: 'janggut2', p: 'bola' },
+  'Kak Ida': { w: 1, b: '#f4d03a', t: '#3a3a4a', k: '#c89a1a', c: 1, p: 'beg' },
+  'Mak Andak': { w: 1, b: '#2f7f5a', t: '#ff9a7a', k: '#1f5a3e', c: 3, gemuk: 1 },
+  'Pak Ngah': { b: '#7a3fa0', h: 'songkok', k: '#4a2068', sm: 1, m: 'janggut' },
+  'Cik Siti': { w: 1, b: '#9ae0d8', t: '#ff7aa8', k: '#5ab0a8', c: 2, p: 'bunga' },
+  'Encik Ahmad': { b: '#e8eef8', h: 'rambut', k: '#2a2d52', tali: 1, cm: 1, p: 'beg' },
+  'Aunty Mary': { w: 1, b: '#3f86e8', h: 'kerinting', k: '#22509f', c: 2, kulit: '#a86a48', p: 'bunga' },
+  'Imam Kassim': { b: '#fbf8f0', h: 'serban', k: '#e4decc', m: 'janggut', labuh: 1, p: 'tasbih' },
+  'Mak Jah': { w: 1, b: '#c86a2a', t: '#ffe6b0', k: '#8a4214', c: 0, p: 'periuk' },
+  'Pak Wahab': { b: '#4a7a3a', h: 'topi', topi: '#d8b46a', k: '#4a3a2a', m: 'misai', p: 'cangkul' },
+  'Adik Mira': { w: 1, b: '#ff8ac0', t: '#ffffff', k: '#e0609a', c: 3, kecil: 1, p: 'belon' },
+  'Tok Ngah': { b: '#6a8a9a', h: 'kopiah', k: '#9a4a3a', kk: '#f0d8c8', m: 'janggut', tua: 1, p: 'tongkat' },
+  'Kak Ani': { w: 1, b: '#4aa0f0', t: '#ffe066', k: '#2a68b0', c: 3, p: 'sudip' },
+  'Abang Lan': { b: '#e0b030', h: 'songkok', k: '#8a6410', sm: 1, p: 'gitar' },
+  'Nenek Esah': { w: 1, b: '#8a5a3a', t: '#d8d0e8', k: '#5e3a22', c: 0, cm: 1, tua: 1, p: 'tongkat' },
+  'Pak Hamid': { b: '#d06a4a', h: 'kopiah', k: '#4a6a3a', kk: '#d8e8c8', gemuk: 1, p: 'cawan' },
+  'Adik Danish': { b: '#2fb0a0', h: 'songkok', k: '#1a6a60', sm: 1, kecil: 1, p: 'belon', belon: '#ffd447' },
+  'Mak Su Ros': { w: 1, b: '#ff6a5a', t: '#5a1f2a', k: '#c03a30', c: 2, p: 'bunga' },
+  'Pak Cik Rahman': { b: '#8a94a8', h: 'rambut', rambut: '#8a8a94', k: '#3a3f50', m: 'misai', cm: 1, p: 'buku' },
+  'Kak Zura': { w: 1, b: '#4a3a8a', t: '#c0a8ff', k: '#2f2460', c: 3, p: 'telefon' },
+  'Atok Yusof': { b: '#f0dca0', h: 'songkok', k: '#a86a1a', m: 'janggut', cm: 1, tua: 1, p: 'tasbih' },
+  'Adik Aiman': { b: '#f05a3a', h: 'rambut', k: '#8a2a1a', kecil: 1, p: 'bola' },
+  'Mak Long Senah': { w: 1, b: '#1f8a9a', t: '#f0a030', k: '#12606c', c: 0, gemuk: 1, gelang: 1, p: 'kipas' },
+};
+function gelap(hex, f = 0.74) { const n = parseInt(hex.slice(1), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * f).toString(16).padStart(2, '0')).join(''); }
+function drawWarga(g, q, f) {
+  const P = PAL, up = f === 1, d = q.kecil ? 4 : 0, sk = q.kulit || P.skin, x0 = q.gemuk ? 2 : 3, w = q.gemuk ? 11 : 9, bs = gelap(q.b), ks = gelap(q.k), kaki = q.labuh ? 24 : 23;
+  g.rect(x0, 17, w, 7, q.k); g.vline(x0 + w - 1, 17, 23, ks);
+  if (q.w && q.c !== 3) for (const [x, y] of [[5, 19], [9, 21], [6, 22]]) g.px(x, y, P.gold);
+  if (!q.w && !q.sm && !q.labuh) for (let y = 18; y < 24; y += 2) g.hline(x0, x0 + w - 2, y, q.kk || ks);
+  g.rect(x0, kaki, 3, 1, '#7a4a22'); g.rect(x0 + w - 4, kaki, 3, 1, '#7a4a22');
+  g.rect(x0, 9 + d, w, (q.labuh ? 14 : q.w ? 10 : 9) - d, q.b); g.vline(x0 + w - 1, 10 + d, 17, bs);
+  if (q.w && q.c === 2) for (const [x, y] of [[5, 14], [8, 16], [10, 13]]) { g.px(x, y, '#ffffff'); g.px(x, y + 1, P.gold); }
+  if (q.w && q.c === 1) for (let x = x0 + 1; x < x0 + w - 1; x += 3) g.vline(x, 13, 17, bs);
+  if (!q.w) { g.px(6, 11 + d, P.gold); g.px(6, 13 + d, P.gold); }
+  if (q.sm) { g.rect(x0, 16, w, 4, '#2c2438'); for (let x = x0 + 1; x < x0 + w; x += 2) g.px(x, 17 + (x % 4 ? 0 : 1), P.gold); g.hline(x0, x0 + w - 1, 19, P.gold); }
+  if (q.tali) { g.vline(6, 10, 15, '#c0392b'); g.px(6, 11, '#c0392b'); g.px(6, 13, '#c0392b'); }
+  const hy = 5 + d;                                                        // kepala
+  if (q.w && q.t) {
+    const ts = gelap(q.t, 0.84);
+    if (q.c === 3) { g.poly([[3, hy + 2], [12, hy + 2], [11, hy + 6], [4, hy + 6]], q.t); } else if (q.c === 1) { g.poly([[1, hy + 1], [13, hy + 1], [12, hy + 5], [7, hy + 8], [2, hy + 5]], q.t); g.px(4, hy + 4, P.gold); } else { g.poly([[1, hy + 1], [13, hy + 1], [13, hy + 7], [1, hy + 7]], q.t); g.hline(2, 12, hy + 6, ts); }
+    g.ell(7, hy - 1, 4, 4, q.t); g.vline(11, hy - 2, hy + 3, ts); if (q.c === 2) g.rect(11, hy + 1, 2, 8, ts);
+    g.rect(3, hy - 2, 4, 4, sk); g.px(4, hy - 1, P.ink); g.px(4, hy + 1, '#a02840'); if (!q.tua) g.px(5, hy, P.blush);
+  } else {
+    const r = q.rambut || '#1a1626';
+    g.ell(7, hy, 3.6, 3.6, sk); g.px(4, hy, P.ink);
+    if (q.h === 'kopiah') { g.rect(4, hy - 4, 7, 2, '#f6f2e4'); g.hline(4, 10, hy - 4, '#ffffff'); g.rect(9, hy - 2, 2, 2, q.tua ? '#d8d0c8' : r); }
+    if (q.h === 'songkok') { g.rect(4, hy - 5, 7, 3, '#15121f'); g.hline(4, 10, hy - 5, '#3e3856'); g.rect(9, hy - 2, 2, 2, r); }
+    if (q.h === 'rambut') { g.rect(4, hy - 4, 7, 2, r); g.rect(9, hy - 3, 2, 5, r); g.px(3, hy - 3, r); }
+    if (q.h === 'topi') { const t = q.topi || '#2f7a4a'; g.rect(4, hy - 5, 7, 3, t); g.rect(1, hy - 3, 5, 1, gelap(t)); g.rect(9, hy - 2, 2, 2, r); }
+    if (q.h === 'serban') { g.ell(7, hy - 3, 4.4, 2.6, '#ffffff'); g.hline(4, 10, hy - 3, '#d8d4c8'); g.hline(4, 9, hy - 1, '#e8e4d8'); g.rect(10, hy - 1, 2, 6, '#f0ece0'); }
+    if (q.h === 'tengkolok') { g.rect(4, hy - 4, 7, 2, '#c8961e'); g.poly([[5, hy - 4], [8, hy - 8], [11, hy - 4]], '#ffd447'); g.px(7, hy - 3, '#fff0a0'); g.rect(9, hy - 2, 2, 2, r); }
+    if (q.h === 'sanggul') { g.rect(4, hy - 4, 7, 2, r); g.rect(9, hy - 3, 2, 5, r); g.ell(11, hy - 4, 2, 2, r); g.px(11, hy - 5, '#ffd447'); g.px(4, hy + 2, '#c02840'); }
+    if (q.h === 'kerinting') { g.ell(8, hy - 2, 4.6, 3.4, r); g.ell(11, hy + 1, 2, 3, r); g.rect(3, hy - 1, 4, 4, sk); g.px(4, hy, P.ink); g.px(4, hy + 2, '#a02840'); }
+    if (q.m === 'misai') g.rect(3, hy + 2, 3, 1, q.tua ? '#b8b0a8' : r);
+    if (q.m === 'janggut') { g.rect(4, hy + 2, 4, 3, '#e8e2d8'); g.px(5, hy + 5, '#e8e2d8'); }
+    if (q.m === 'janggut2') { g.rect(4, hy + 3, 3, 1, r); g.px(4, hy + 2, r); }
+  }
+  if (q.cm) { const y = q.w && q.t ? hy - 1 : hy; g.rect(3, y - 1, 3, 3, '#4a4a60'); g.px(4, y, '#bfe4f4'); g.hline(6, 8, y - 1, '#4a4a60'); }
+  g.rect(0, (up ? 4 : 8) + d, 2, 5, q.b); g.rect(0, (up ? 2 : 6) + d, 2, 2, sk); if (q.gelang) g.hline(0, 1, (up ? 4 : 8) + d, P.gold);
+  const X = q.gemuk ? 13 : 12, T = { rect: (x, y, a, b, c) => g.rect(X + x, y, a, b, c) };
+  switch (q.p) {
+    case 'tongkat': T.rect(1, 13, 1, 11, '#7a4a22'); T.rect(0, 12, 2, 1, '#9a6432'); break;
+    case 'kipas': T.rect(0, 11, 4, 4, '#ffd447'); T.rect(1, 12, 2, 2, '#e0503a'); T.rect(0, 15, 1, 3, '#7a4a22'); break;
+    case 'buku': T.rect(0, 13, 3, 5, '#3a6fd0'); T.rect(0, 14, 1, 3, '#ffffff'); break;
+    case 'cawan': T.rect(0, 13, 3, 3, '#ffffff'); T.rect(0, 13, 3, 1, '#7a4a22'); T.rect(1, 10 + f, 1, 2, '#e8e8f0'); break;
+    case 'beg': T.rect(0, 15, 4, 4, '#a03a5a'); T.rect(1, 13, 1, 2, '#6a2038'); break;
+    case 'telefon': T.rect(0, 11, 2, 4, '#1a1626'); T.rect(0, 12, 1, 2, '#8fe0ff'); break;
+    case 'periuk': T.rect(0, 14, 5, 4, '#9aa2b3'); T.rect(0, 13, 5, 1, '#d3d8e2'); T.rect(2, 12, 1, 1, '#5a6070'); break;
+    case 'sudip': T.rect(1, 9, 1, 8, '#a8703a'); T.rect(0, 7, 3, 3, '#d3d8e2'); break;
+    case 'cangkul': T.rect(1, 5, 1, 18, '#8a5a2a'); T.rect(0, 5, 4, 2, '#9aa2b3'); break;
+    case 'gitar': T.rect(-1, 14, 5, 5, '#c8742a'); T.rect(1, 6, 1, 8, '#5a3418'); T.rect(1, 16, 1, 1, '#2a1a10'); break;
+    case 'bunga': T.rect(1, 13, 1, 5, '#3a8a3a'); T.rect(0, 10, 3, 3, '#ff5a8a'); T.rect(1, 11, 1, 1, '#ffe066'); break;
+    case 'limau': T.rect(0, 13, 3, 3, '#ff9a24'); T.rect(1, 12, 1, 1, '#3a8a3a'); break;
+    case 'bola': T.rect(0, 19, 4, 4, '#ffffff'); T.rect(1, 20, 2, 2, '#1a1626'); break;
+    case 'belon': T.rect(1, 6, 1, 11, '#d8d8e0'); T.rect(0, 1, 4, 5, q.belon || '#ff4a6a'); T.rect(1, 2, 1, 1, '#ffffff'); break;
+    case 'tasbih': T.rect(0, 14, 1, 5, '#8a5a2a'); T.rect(2, 14, 1, 5, '#8a5a2a'); T.rect(1, 19, 1, 2, '#ffd447'); break;
+  }
+}
+const wargaOf = (name) => { const q = WARGA[name] ? name : 'Pak Abu'; return S.warga[q] || (S.warga[q] = [0, 1].map((f) => sprite(20, 28, (g) => { g.ox = 2; g.oy = 3; drawWarga(g, WARGA[q], f); }))); };
 function drawCustomerEnt(c, h, sx, dark) {
   const wave = h.state === 'pending' ? Math.floor(G.anim * 4 + h.x) % 2 : 0;
   c.fillStyle = 'rgba(20,10,30,0.25)'; c.fillRect(sx + 2, ROAD_TOP + 1, 12, 2);
-  c.drawImage(S.orang[h.v][h.state === 'done' ? 1 : wave], sx, ROAD_TOP - 24);
+  c.drawImage(wargaOf(h.name)[h.state === 'done' ? 1 : wave], sx - 1, ROAD_TOP - 26);
   if (rainK() > 0.2) c.drawImage(S.payung[0], sx - 2, ROAD_TOP - 34);
   if (h.state === 'done') c.drawImage(S.jar, sx - 4, ROAD_TOP - 38, 10, 12);
   if (h.state === 'pending' && dark > 0.2) G.lights.push({ x: sx + 7, y: ROAD_TOP - 12, r: 16, i: 0.7 });
@@ -2749,7 +2860,7 @@ function text(c, str, x, y, o = {}) {
 }
 
 function drawMarkers(c) {
-  const L = G.level; if (!L || G.state === 'menu') return;
+  const L = G.level; if (!L || G.state === 'menu' || G.state === 'done') return;
   for (const h of L.houses) {
     const sx = Math.round(h.x - G.cam);
     if (sx > W + 30 || sx < -100) continue;
@@ -3309,7 +3420,7 @@ function finish() {
   document.getElementById('done-title').textContent = good ? 'BERJAYA!' : 'SELESAI!';
   document.getElementById('done-sub').textContent = `${G.delivered}/${TOTAL} hantaran · Sampai Rumah Opah!`;
   showScreens('scr-done');
-  for (let i = 0; i < 70; i++) G.confetti.push({ x: rr(0, W), y: rr(-120, -5), vx: rr(-15, 15), vy: rr(30, 70), g: 10, life: rr(2.5, 4), max: 4, color: pick(['#ffd447', '#ff5a8a', '#5ae0ff', '#8cff6a', '#fff']), size: 2, sway: rr(0, 6), fade: false });
+  for (let i = 0; i < 70; i++) G.confetti.push({ x: rr(0, W), y: rr(-120, -5), vx: rr(-15, 15), vy: rr(30, 70), g: 10, life: rr(2.5, 4), max: 4, color: pick(['#ff4a4a', '#e3141f', '#ffffff', '#ffb8b8']), size: 2, sway: rr(0, 6), fade: false });
 }
 
 function updatePlay(dt) {
@@ -3523,6 +3634,7 @@ function submitPdpa() {
 function recordGame(result) {
   if (G.recorded || !G.level) return Promise.resolve(false);
   G.recorded = true; syncScore();
+  G.bestLama = FRAME ? 0 : store.get('vrtb_best', 0);
   if (G.delivered > store.get('vrtb_best', 0)) store.set('vrtb_best', G.delivered);
   const won = tierOf(G.delivered), have = store.get('vrtb_menang', []); if (won && !have.includes(won.no)) store.set('vrtb_menang', have.concat(won.no).sort());
   const rec = {
@@ -3605,7 +3717,7 @@ const GELARAN = [                                                               
   { min: 20, t: 'RIDER KESAYANGAN SATU TAMAN', o: 'Masuk dulu! Rendang ada, lemang ada!' },
   { min: 15, t: 'CALON MENANTU MAK CIK KIAH', o: 'Kerja kat mana? Dah ada yang punya?' },
   { min: 10, t: 'GPS PUN SURUH PATAH BALIK', o: 'Sesat sampai mana tadi, cu?' },
-  { min: 6, t: 'KUIH SAMPAI, TINGGAL SERBUK', o: 'Ni kuih tart ke tepung gomak?' },
+  { min: 5, t: 'KUIH SAMPAI, TINGGAL SERBUK', o: 'Ni kuih tart ke tepung gomak?' },
   { min: 0, t: 'OTW! (BARU NAK MANDI)', o: 'Kata on the way dari pukul 8 tadi!' },
 ];
 const gelaranOf = (n) => GELARAN.find((g) => n >= g.min);
@@ -3617,16 +3729,22 @@ const HADIAH = (() => {                                                         
   return { kuih: +m[1], ucapan: +m[2], dari: bersihNama(q.get('dari')) || 'Kawan awak', k: clamp(parseInt(q.get('k'), 10) || 0, 0, TOTAL) };
 })();
 const CABAR = HADIAH ? HADIAH.k : 0;                                                  // bilangan balang pengirim
-function catatGelaran() {                                                             // koleksi 7 gelaran: pulangkan true jika baharu
-  const g = gelaranOf(G.delivered), have = store.get('vrtb_gelaran', []); if (have.includes(g.min)) return false;
-  store.set('vrtb_gelaran', have.concat(g.min)); return true;
+const KAD = [                                                                         // 4 kad koleksi: terbuka secara terkumpul ikut rekod terbaik
+  { min: 5, t: 'KUIH SAMPAI, TINGGAL SERBUK', w: ['#ffb870', '#ff8a5a'], g: (r, im, c) => { im(S.kuih[0], 8, 32, 11, 10); im(S.kuih[1], 62, 34, 11, 10); r(20, 18, 40, 27, PAL.ink); r(21, 19, 38, 25, '#d8eef6'); for (let k = 0; k < 26; k++) r(22 + hash(k * 3) * 17 + 17, 32 + Math.abs(hash(k * 7)) * 10, 2, 1, k % 2 ? '#d99a4a' : '#f2cf86'); r(24, 21, 2, 17, '#ffffff'); r(29, 25, 22, 9, '#ffffff'); drawLogo(c, 30, 27, 20); r(44, 19, 1, 5, PAL.ink); r(45, 23, 1, 4, PAL.ink); r(43, 26, 1, 5, PAL.ink); c.save(); c.translate(60, 12); c.rotate(0.5); r(-10, -3, 20, 6, PAL.ink); r(-9, -2, 18, 4, '#d9a030'); c.restore(); } },
+  { min: 10, t: 'GPS PUN SURUH PATAH BALIK', w: ['#7ac8f0', '#4a86d8'], g: (r, im) => { im(S.simpang, 0, 1, 36, 51); r(42, 4, 27, 45, PAL.ink); r(44, 7, 23, 38, '#e8f4e0'); r(44, 18, 23, 4, '#ffffff'); r(52, 7, 4, 38, '#ffffff'); r(61, 7, 6, 11, '#a8dc90'); r(44, 24, 8, 21, '#a8dc90'); r(53, 28, 2, 14, '#e3141f'); r(53, 28, 9, 2, '#e3141f'); r(60, 28, 2, 9, '#e3141f'); r(58, 36, 6, 2, '#e3141f'); r(59, 38, 4, 1, '#e3141f'); r(60, 39, 2, 1, '#e3141f'); r(48, 10, 5, 5, '#e3141f'); r(50, 12, 1, 1, '#ffffff'); r(49, 15, 3, 2, '#e3141f'); r(53, 46, 5, 1, '#5a5468'); } },
+  { min: 15, t: 'CALON MENANTU MAK CIK KIAH', w: ['#ffc0d8', '#ff7aa8'], g: (r, im) => { im(S.vespa[0], -4, 8, 50, 44); im(wargaOf('Mak Cik Kiah')[1], 48, 8, 31, 44); const hati = (x, y, k) => { r(x, y, k, k, '#e3141f'); r(x + k * 2, y, k, k, '#e3141f'); r(x - k, y + k, k * 5, k, '#e3141f'); r(x, y + k * 2, k * 3, k, '#e3141f'); r(x + k, y + k * 3, k, k, '#e3141f'); }; hati(38, 5, 2); hati(48, 1, 1); hati(31, 2, 1); } },
+  { min: 20, t: 'RIDER KESAYANGAN SATU TAMAN', w: ['#ffe890', '#ffb020'], g: (r, im, c) => { c.fillStyle = 'rgba(255,255,255,0.45)'; for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; c.beginPath(); c.moveTo(40, 26); c.lineTo(40 + Math.cos(a) * 70, 26 + Math.sin(a) * 70); c.lineTo(40 + Math.cos(a + 0.3) * 70, 26 + Math.sin(a + 0.3) * 70); c.fill(); } im(wargaOf('Pak Abu')[1], 0, 24, 20, 28); im(wargaOf('Cik Siti')[1], 62, 24, 20, 28); im(S.vespa[0], 14, 8, 50, 44); r(32, 3, 12, 3, '#d99a10'); for (const x of [32, 37, 42]) r(x, 0, 2, 4, '#ffd447'); r(32, 4, 12, 1, '#fff0a0'); } },
+];
+const kadTerbuka = (n) => KAD.filter((k) => n >= k.min).length;
+function lukisKad(cv, i, buka) {
+  const k = KAD[i]; cv.width = 80 * 4; cv.height = 52 * 4; const c = cv.getContext('2d'); c.scale(4, 4); c.imageSmoothingEnabled = false;
+  const r = (x, y, w, h, q) => { c.fillStyle = q; c.fillRect(Math.round(x), Math.round(y), w, h); }, im = (sp, x, y, w, h) => c.drawImage(sp, x, y, w, h);
+  if (!buka) { r(0, 0, 80, 52, '#8f8a78'); for (let y = 0; y < 52; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < 80; x += 8) r(x, y, 4, 4, '#9c9786'); r(31, 22, 18, 15, PAL.ink); r(32, 23, 16, 13, '#d8d2be'); r(34, 14, 3, 9, PAL.ink); r(43, 14, 3, 9, PAL.ink); r(36, 12, 8, 3, PAL.ink); r(39, 27, 2, 5, PAL.ink); return; }
+  const g = c.createLinearGradient(0, 0, 0, 52); g.addColorStop(0, k.w[0]); g.addColorStop(1, k.w[1]); c.fillStyle = g; c.fillRect(0, 0, 80, 52); r(0, 47, 80, 5, 'rgba(60,30,20,0.25)'); k.g(r, im, c);
 }
-function lukisKoleksi(have = store.get('vrtb_gelaran', [])) {
-  const el = $('koleksi-list'); el.replaceChildren(); $('koleksi-sub').textContent = have.length >= GELARAN.length ? 'Lengkap! Opah bangga dengan awak.' : `Awak dah jumpa ${have.length} daripada ${GELARAN.length}`;
-  GELARAN.slice().reverse().forEach((g, i, a) => {
-    const li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'), ada = have.includes(g.min), hi = a[i + 1] ? a[i + 1].min - 1 : 0;
-    li.className = ada ? 'ada' : ''; b.textContent = ada ? g.t : '? ? ?'; sp.textContent = ada ? `"${g.o}"` : `Hantar ${hi ? g.min + '-' + hi : g.min} balang`; li.append(b, sp); el.append(li);
-  });
+function lukisKoleksi(best = store.get('vrtb_best', 0)) {
+  const el = $('koleksi-list'), n = kadTerbuka(best); el.replaceChildren(); $('koleksi-sub').textContent = n >= KAD.length ? 'Lengkap! Opah bangga dengan awak.' : `${n} daripada ${KAD.length} kad. ${KAD[n].min - best} balang lagi untuk kad seterusnya!`;
+  KAD.forEach((k, i) => { const li = document.createElement('li'), cv = document.createElement('canvas'), b = document.createElement('b'), sp = document.createElement('span'), ada = i < n; li.className = ada ? 'ada' : ''; lukisKad(cv, i, ada); b.textContent = ada ? k.t : '? ? ?'; sp.textContent = `${k.min} balang`; li.append(cv, b, sp); el.append(li); });
 }
 function lukisBalang(cv, kuih, buka, t = 1) {                                          // balang hadiah besar; t = 0..1 ketika kuih melompat keluar
   cv.width = 84 * 5; cv.height = 92 * 5; const c = cv.getContext('2d'), s = S.kuih[kuih], r = (x, y, w, h, q) => { c.fillStyle = q; c.fillRect(x, y, w, h); }; c.scale(5, 5); c.imageSmoothingEnabled = false;
@@ -3705,7 +3823,7 @@ async function kongsiKad() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Kad disimpan. Boleh letak di Story!');
 }
 function isiGelaran(id) {
-  const baru = !FRAME && catatGelaran(), g = gelaranOf(G.delivered), el = $(id), k = el.querySelector('.g-k'); k.hidden = !baru && !FRAME; k.textContent = `Gelaran baharu! Koleksi ${FRAME ? 3 : store.get('vrtb_gelaran', []).length}/${GELARAN.length}`; el.querySelector('.g-t').textContent = g.t; el.querySelector('.g-o').textContent = `Opah: "${g.o}"`; }
+  const n1 = kadTerbuka(Math.max(G.delivered, G.bestLama || 0)), baru = n1 - kadTerbuka(G.bestLama || 0), g = gelaranOf(G.delivered), el = $(id), k = el.querySelector('.g-k'); k.hidden = !baru; k.textContent = `${baru} kad baharu! Koleksi ${n1}/${KAD.length}`; el.querySelector('.g-t').textContent = g.t; el.querySelector('.g-o').textContent = `Opah: "${g.o}"`; }
 
 function showCrash() {
   G.state = 'crash'; setHud(false); showScreens('scr-crash'); Sfx.rain(false); recordGame('gagal');
@@ -3900,7 +4018,7 @@ function setupFrame(name) {
     case 'kad': { const n = +QS.get('n') || 0, pasang = () => { const k = drawKad(n); k.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:99'; $('frame').append(k); }; pasang(); fonKad().then(pasang); showScreens(); setHud(false); break; }
     case 'terima': case 'terima-buka': enterMenu(); G.cam = 150; LOGO.decode().then(() => { bukaTerima(); if (name === 'terima-buka') bukaBalang(); }); break;
     case 'kirim': enterMenu(); G.cam = 150; LOGO.decode().then(() => { $('in-dari').value = 'Siti'; bukaKirim(); }); break;
-    case 'koleksi': enterMenu(); G.cam = 150; lukisKoleksi([0, 10, 20]); showScreens('scr-koleksi'); break;
+    case 'koleksi': enterMenu(); G.cam = 150; lukisKoleksi(+QS.get('n') || 12); showScreens('scr-koleksi'); break;
     case 'jatuh-sikit': stage(15, 200, 0.5, 'bendang'); G.delivered = 13; G.processed = 15; showCrash(); break;
     case 'keputusan': {
       stage(29, 260, 0.95); Object.assign(G, { delivered: 28, time: 130.6, kuih: 112, bestCombo: 9, lives: 2, avoided: 44, faced: 51, tot: { obs: 51, kuih: 160 }, par: 131.7 });
