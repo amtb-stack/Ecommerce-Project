@@ -175,7 +175,8 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | Nama penerima | `NAMES`, `NAMES_ORANG` |
 | Teks bila terlanggar | `HURT_TEXT`, `HURT_LEMANG` |
 | Letupan, asap, debu, serpihan | `drawExplo`, `drawPuff`, `fx()`, `debris()`, `hurt` |
-| Muzik & bunyi gagal | `SONGS`, `tools/lagu.py`, `SONG_MENU`, `Sfx.crash`, `Sfx.stepDizzy` |
+| Lagu permainan (`assets/lagu-raya.mp3`), menu & bunyi gagal | `LAGU`, `SONG_MENU`, `Sfx.crash`, `Sfx.stepDizzy` |
+| Enjin, bunyi alam, voucher, naik taraf | `Sfx.enjin`, `suasana`, `Sfx.voucher`, `Sfx.padu` |
 | Markah hantaran / combo | `deliver`, `comboMult` |
 
 Teks butang & panel ada dalam `index.html`; gaya dalam `style.css`.

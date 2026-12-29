@@ -32,7 +32,7 @@ window.VRTB_CONFIG = {
       { no: 2, min: 20, prize: 'Voucher Shopee 2' },
       { no: 3, min: 15, prize: 'Voucher Shopee 3' },
     ],
-    start: '15 Januari 2027', end: '15 Februari 2027', // dipapar kepada pemain, cth: '1 Mac 2027', '14 Mac 2027'
+    start: '', end: '', // dipapar kepada pemain, cth: '1 Mac 2027', '14 Mac 2027'
   },
 
   // Tukar nilai ini bila teks notis PDPA berubah: pemain akan diminta setuju semula.
