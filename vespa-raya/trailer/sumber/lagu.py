@@ -128,8 +128,8 @@ for i,(c,m) in enumerate((('G',[('D5',2),('G5',1),('B5',3)]),('D',[('A5',1),('B5
 naik(T[10]+2*M,T[11],.8)
 # 11-12: korus akhir penuh
 simbal(T[11],1.1); gong(T[11],.7)
-for i in range(4):
-    c,m=A[[0,2,4,6][i]]; t=T[11]+i*M; rentak(t,3,i==3); bs(c,t,1.05); cak(c,t); lagu(m,t,akordion,1.05); lagu(m,t,biola,.8); lagu(m,t,gambus,.8,-1); [biola(n,t,M-.03,.2,-.3) for n in CH[c]]
+for i in range(6):
+    c,m=A[[0,2,4,5,6,7][i]]; t=T[11]+i*M; rentak(t,3,i==5); bs(c,t,1.05); cak(c,t); lagu(m,t,akordion,1.05); lagu(m,t,biola,.8); lagu(m,t,gambus,.8,-1); [biola(n,t,M-.03,.2,-.3) for n in CH[c]]
 # 13: penutup
 for i,(c,m) in enumerate((A[4],('A',[('E5',1),('F#5',1),('G5',1),('A5',1),('B5',1),('C#6',1)]))):
     t=T[13]+i*M; rentak(t,3,i==1); bs(c,t); cak(c,t); lagu(m,t,akordion,1.05); lagu(m,t,biola,.9); lagu(m,t,gambus,.8,-1)

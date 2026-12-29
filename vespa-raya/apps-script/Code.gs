@@ -21,8 +21,8 @@ const HEAD_PLAYERS = ['Kemas kini', 'ID Pemain', 'Nama', 'Negeri', 'Umur', 'Setu
 const HEAD_GAMES = ['Diterima', 'ID Pemain', 'Nama', 'Keputusan', 'Skor', 'Hantaran', 'Masa (s)', 'Kuih', 'Combo', 'Nyawa', 'Kampung', 'Benih', 'Masa Peranti', 'ID Rekod', 'Elak', 'Jumlah Halangan'];
 const MAX_SCORE = 100; // skor penuh = 100 mata
 // Tempoh pertandingan (waktu Malaysia). Kosong = kira semua permainan. cth: '2027-03-01 00:00' dan '2027-03-14 23:59'
-const TARIKH_MULA = '';
-const TARIKH_TAMAT = '';
+const TARIKH_MULA = '2027-01-15 00:00';
+const TARIKH_TAMAT = '2027-02-15 23:59';
 // Voucher ikut balang dihantar: [voucher, minimum balang], terbaik dahulu. Mesti sama dengan config.js.
 const HAD_BALANG = [[1, 26], [2, 20], [3, 15]];
 const SAAT_SEBALANG = 3; // lebih laju daripada ini mustahil dalam permainan sebenar, jadi rekod itu tidak layak

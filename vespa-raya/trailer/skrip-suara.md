@@ -1,4 +1,4 @@
-# Skrip suara trailer (30 saat)
+# Skrip suara trailer (32 saat)
 
 Bahasa Melayu Malaysia, santai. Suara asli, bukan tiruan orang sebenar.
 
@@ -11,4 +11,4 @@ Bahasa Melayu Malaysia, santai. Suara asli, bukan tiruan orang sebenar.
 | 0:19 | Opah | Alahai... | Mengeluh panjang |
 | 0:21 | Opah | Kuih jangan lupa kirim! | Mengingatkan |
 | 0:24 | Opah | Haa, sampai pun! | Lega, gembira |
-| 0:27 | Opah | Vespa Raya The Baker. Main sekarang! | Jelas, mesra |
+| 0:29 | Opah | Vespa Raya The Baker. Nantikan! | Jelas, mesra |
