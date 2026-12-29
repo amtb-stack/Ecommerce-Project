@@ -5,7 +5,9 @@
 window.VRTB_CONFIG = {
   // URL Web App Google Apps Script, berakhir dengan /exec.
   // Kosong = mod pratonton: tiada data dihantar, tiada voucher sebenar diberi.
-  endpoint: '',
+  // (Di localhost sentiasa mod pratonton, supaya ujian tidak masuk ke Sheet sebenar.)
+  endpoint: /^(localhost|127\.|$)/.test(location.hostname) ? ''
+    : 'https://script.google.com/macros/s/AKfycbxyNsgAFJRF8LxzlHN8zENLK61dB45S447FkZNkBUct9tl15w2Y96YKSeorft9bseNjKw/exec',
 
   // Dipaparkan dalam notis PDPA.
   organiser: 'The Baker',
