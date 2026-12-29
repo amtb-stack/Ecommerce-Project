@@ -206,7 +206,7 @@ body {
     0 calc(var(--px) * 3) 0 calc(var(--px) * 1) var(--ink);
 }
 .brand-card img { display: block; width: 100%; height: auto; }
-.logo { margin-top: calc(var(--px) * 22); display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 7); animation: logo 2.4s ease-in-out infinite; }
+.logo { margin-top: calc(var(--px) * 12); display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 7); animation: logo 2.4s ease-in-out infinite; }
 .logo .brand-card { width: calc(var(--px) * 176); padding: calc(var(--px) * 9) calc(var(--px) * 12); transform: rotate(-2deg); }
 .game-title { margin: 0; display: flex; gap: calc(var(--px) * 6); font-family: var(--f-pix); font-weight: 400; font-size: calc(var(--px) * 15); line-height: 1; color: #fff; transform: rotate(-2deg);
   --o: calc(var(--px) * 1.6);
@@ -216,11 +216,11 @@ body {
     calc(var(--px) * 2.5) calc(var(--px) * 3) 0 var(--raya), calc(var(--px) * 3.5) calc(var(--px) * 4) 0 var(--ink); }
 .game-title span:last-child { color: var(--gold); }
 @keyframes logo { 50% { transform: translateY(calc(var(--px) * -2)); } }
-.tagline { margin: calc(var(--px) * 10) 0 0; padding: calc(var(--px) * 3) calc(var(--px) * 8); background: var(--raya); border-radius: calc(var(--px) * 1.5); box-shadow: 0 0 0 var(--o) var(--ink), inset 0 calc(var(--px) * -1.5) 0 var(--raya-deep); font-size: calc(var(--px) * 7); color: #fff; text-align: center; text-shadow: 0 var(--o) 0 var(--raya-dark); position: relative; }
+.tagline { margin: calc(var(--px) * 8) 0 0; padding: calc(var(--px) * 3) calc(var(--px) * 8); background: var(--raya); border-radius: calc(var(--px) * 1.5); box-shadow: 0 0 0 var(--o) var(--ink), inset 0 calc(var(--px) * -1.5) 0 var(--raya-deep); font-size: calc(var(--px) * 7); color: #fff; text-align: center; text-shadow: 0 var(--o) 0 var(--raya-dark); position: relative; }
 .tagline::before, .tagline::after { content: ""; position: absolute; top: calc(var(--px) * 2); bottom: calc(var(--px) * -2); width: calc(var(--px) * 7); background: var(--raya-deep); z-index: -1; box-shadow: 0 0 0 var(--o) var(--ink); }
 .tagline::before { left: calc(var(--px) * -5); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 45% 50%); }
 .tagline::after { right: calc(var(--px) * -5); clip-path: polygon(0 0, 100% 0, 55% 50%, 100% 100%, 0 100%); }
-.menu-bottom { margin-top: auto; padding-bottom: calc(var(--px) * 12); display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 7); }
+.menu-bottom { margin-top: auto; padding-bottom: calc(var(--px) * 8); display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 5.5); }
 .menu-row { display: flex; gap: calc(var(--px) * 6); }
 
 /* ---------- panel ---------- */

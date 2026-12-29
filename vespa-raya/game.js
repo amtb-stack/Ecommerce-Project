@@ -1610,7 +1610,7 @@ const G = {
   score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0,
   player: null, tayar: null, fx: [], hitstop: 0, particles: [], popups: [], packages: [], fireworks: [], confetti: [],
   shake: 0, flash: 0, phaseIdx: 0, banner: null, countdown: 0, deliverCd: 0, doneT: 0,
-  paused: false, menuScale: 2, lights: [], jumps: 0, playerName: store.get('vrtb_name', ''), consent: store.get('vrtb_consent', false) === CFG.policyVersion, profile: store.get('vrtb_profile', {}), recorded: true,
+  paused: false, menuScale: 1.45, lights: [], jumps: 0, playerName: store.get('vrtb_name', ''), consent: store.get('vrtb_consent', false) === CFG.policyVersion, profile: store.get('vrtb_profile', {}), recorded: true,
   avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, tayarIdx: 0,
 };
 function newPlayer() { return { y: GY, vy: 0, grounded: true, coyote: 0, buffer: 0, holding: false, inv: 0, falling: false, splashT: 0, ghost: 0, wheelT: 0, crashT: 0, rot: 0, dropIn: 0 }; }
@@ -2301,6 +2301,47 @@ function drawOpahEnt(c, h, sx, dark) {
   c.drawImage(S.orang[2][wave], sx + 116, top + 42);
 }
 
+// ---------- skrin utama: suasana malam raya (kamera tetap) ----------
+const MENU_LIFT = 22;                                                      // naikkan pemandangan supaya butang tidak menutup motor
+const apiMenu = [];
+function drawApi(c, x, y, k = 0, r = 26) {                                 // api pelita
+  const fl = Math.sin(G.anim * 18 + k) > 0 ? 1 : 0;
+  apiMenu.push([x, y - MENU_LIFT, fl]);                                     // dilukis selepas cahaya malam supaya terang
+  G.lights.push({ x: x + 2, y: y + 2, r, i: 1 });
+}
+function drawMenuRaya(c, dark) {
+  c.drawImage(S.palm, -14, ROAD_TOP - 104); c.drawImage(S.palm, 186, ROAD_TOP - 96);
+  drawOpahEnt(c, { state: 'pending' }, 63, dark);
+  // gerbang buluh dengan pelita di kiri
+  c.fillStyle = PAL.ink; c.fillRect(3, ROAD_TOP - 53, 5, 53); c.fillRect(43, ROAD_TOP - 53, 5, 53); c.fillRect(0, ROAD_TOP - 55, 51, 5);
+  c.fillStyle = PAL.bamboo; c.fillRect(4, ROAD_TOP - 52, 3, 52); c.fillRect(44, ROAD_TOP - 52, 3, 52); c.fillRect(1, ROAD_TOP - 54, 49, 3);
+  c.fillStyle = PAL.bambooS; for (const y of [10, 22, 34, 46]) { c.fillRect(4, ROAD_TOP - y, 3, 1); c.fillRect(44, ROAD_TOP - y, 3, 1); }
+  for (let k = 0; k < 5; k++) { c.fillStyle = '#6b4b2a'; c.fillRect(3 + k * 10, ROAD_TOP - 57, 5, 3); drawApi(c, 3 + k * 10, ROAD_TOP - 62, k * 2, 20); }
+  // meja kuih raya
+  c.fillStyle = PAL.ink; c.fillRect(173, ROAD_TOP - 14, 41, 15); c.fillStyle = '#ffffff'; c.fillRect(174, ROAD_TOP - 13, 39, 5); c.fillStyle = RAYA.red; c.fillRect(174, ROAD_TOP - 8, 39, 8); c.fillStyle = '#ffd447'; for (let x = 176; x < 212; x += 5) c.fillRect(x, ROAD_TOP - 6, 2, 2);
+  for (let k = 0; k < 3; k++) c.drawImage(S.jar, 173 + k * 13, ROAD_TOP - 30);
+  // barisan pelita di tepi jalan
+  for (let k = 0; k < 9; k++) { const x = 6 + k * 25; if (x > 12 && x < 92) continue; c.drawImage(S.pelita, x - 2, ROAD_TOP - 12); drawApi(c, x, ROAD_TOP - 16, k * 3); }
+}
+function drawBungaApiKecil(c) {                                            // tetamu bermain bunga api di tepi jalan
+  c.drawImage(S.orang[1][Math.floor(G.anim * 3) % 2], 152, GY - 26);
+  const x = 170, y = GY - 25;
+  for (let k = 0; k < 14; k++) { const a = hash(k * 7 + Math.floor(G.anim * 14)) * Math.PI, r = 2 + (k % 5) * 1.7; c.fillStyle = k % 3 ? '#ffe890' : '#ffffff'; c.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 1, 1); }
+  G.lights.push({ x, y, r: 26, i: 1 });
+}
+function drawPantulan(c) {                                                 // cahaya pelita pada air parit
+  for (let k = 0; k < 9; k++) { const x = 6 + k * 25; for (let j = 0; j < 5; j++) { const w = 5 - j * 0.7, o = Math.round(Math.sin(G.anim * 3 + k + j * 1.7)); c.fillStyle = `rgba(255,190,80,${0.95 - j * 0.14})`; c.fillRect(Math.round(x + o + (5 - w) / 2), CANAL_TOP + 3 + j * 4, Math.round(w), 1); } }
+}
+function drawHiasan(c) {                                                   // lampu kelip & ketupat bergantung
+  for (const [x, y, fl] of apiMenu) { c.fillStyle = 'rgba(255,190,70,0.3)'; pixCircle(c, x + 2, y + 1, 6); c.fillStyle = '#ff8a2a'; c.fillRect(x, y - 1 - fl, 4, 5 + fl); c.fillStyle = '#fff0a0'; c.fillRect(x + 1, y + 1 - fl, 2, 3); }
+  apiMenu.length = 0;
+  const tali = (x0, x1, y, sag) => { const at = (x) => y + sag * 4 * ((x - x0) / (x1 - x0)) * (1 - (x - x0) / (x1 - x0)); c.fillStyle = PAL.ink; for (let x = x0; x <= x1; x++) c.fillRect(x, Math.round(at(x)), 1, 1); return at; };
+  for (const [x0, x1] of [[-6, 108], [108, 222]]) {
+    const at = tali(x0, x1, 118, 13);
+    for (let k = 1; k < 12; k++) { const x = Math.round(x0 + (x1 - x0) * k / 12); if (k % 4 === 2) continue; const on = (Math.floor(G.anim * 2.5) + k) % 3, col = ['#ff5a6a', '#ffd447', '#5ae0ff', '#8cff6a'][k % 4], y = Math.round(at(x)); c.globalAlpha = on ? 1 : 0.45; c.fillStyle = PAL.ink; c.fillRect(x - 2, y, 5, 6); c.fillStyle = col; c.fillRect(x - 1, y + 1, 3, 4); if (on) { c.globalAlpha = 0.25; c.fillRect(x - 4, y - 1, 9, 8); } c.globalAlpha = 1; }
+    for (const k of [2, 6, 10]) { const x = x0 + (x1 - x0) * k / 12, y = at(x); c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(Math.sin(G.anim * 1.6 + k + x0) * 0.1); c.drawImage(S.ketupat, -7, 0); c.fillStyle = '#ffd447'; c.fillRect(-1, 17, 1, 5); c.fillRect(1, 17, 1, 6); c.restore(); }
+  }
+}
 function drawSky(c, t) {
   const sk = skyAt(t);
   const g = c.createLinearGradient(0, 0, 0, 210);
@@ -2324,7 +2365,8 @@ function drawSky(c, t) {
     c.fillStyle = rgbStr(col, 1); pixCircle(c, Math.round(sx), Math.round(sy), Math.round(r));
   }
   // bulan sabit
-  if (night > 0) { c.globalAlpha = night; c.drawImage(S.moon, 158, Math.round(lerp(70, 44, night))); c.globalAlpha = 1; }
+  if (G.state === 'menu') c.drawImage(S.moon, 188, 66);
+  else if (night > 0) { c.globalAlpha = night; c.drawImage(S.moon, 158, Math.round(lerp(70, 44, night))); c.globalAlpha = 1; }
 }
 
 function drawClouds(c, t) {
@@ -2899,37 +2941,36 @@ function render() {
   const shx = G.shake > 0 ? Math.round((Math.random() - 0.5) * 4 * (G.shake / 0.35)) : 0;
   const shy = G.shake > 0 ? Math.round((Math.random() - 0.5) * 3 * (G.shake / 0.35)) : 0;
   wc.translate(shx, shy);
-  const lem = isLemang(), ben = isBendang();
+  const lem = isLemang(), ben = isBendang(), menu = G.state === 'menu';
+  if (menu) wc.translate(0, -MENU_LIFT);
   if (lem && hillOn()) { drawHillBack(wc, t); warpHill(wc, VERGE_TOP - 2, H, (c) => { drawVergeR(c); }); }
   else if (lem) { drawRiverBack(wc, t); drawVergeR(wc); }
   else if (ben) { drawBendangBack(wc, t); drawVergeB(wc); }
   else { drawClouds(wc, t); drawFarLayers(wc, t); drawSawah(wc, t); drawVerge(wc); }
-  drawDecor(wc);
-  drawHouses(wc);
+  if (menu) drawMenuRaya(wc, sk0.dark); else { drawDecor(wc); drawHouses(wc); }
   warpHill(wc, 250, H, (c) => {
     if (lem) drawRoadR(c); else if (ben) drawRoadB(c); else drawRoad(c);
-    if (G.level) for (const cr of G.level.crossings) { if (cr.x - G.cam > W + 10) break; drawCrossing(c, cr); }
-    drawZones(c);
+    if (G.level && !menu) for (const cr of G.level.crossings) { if (cr.x - G.cam > W + 10) break; drawCrossing(c, cr); }
+    if (!menu) drawZones(c);
   });
-  drawObstacles(wc);
-  drawItems(wc);
+  if (menu) drawBungaApiKecil(wc); else { drawObstacles(wc); drawItems(wc); }
   onHill(wc, G.tayar ? hillDy(G.tayar.x + 13) : 0, () => drawTayarEnt(wc));
   onHill(wc, G.chaser ? hillDy(G.chaser.x + 30) : 0, () => {
     const cx = G.chaser ? G.chaser.x + 30 : 0; wc.save(); wc.translate(cx, GY); wc.rotate(hillAngle(cx)); wc.translate(-cx, -GY); drawChaser(wc); wc.restore();
   });
-  if (G.state === 'menu') drawPlayer(wc, G.menuScale, 70);
+  if (menu) drawPlayer(wc, G.menuScale, 27);
   else drawPlayer(wc);
   drawPackages(wc);
   drawFx(wc);
   if (hillOn()) { wc.fillStyle = '#285a30'; wc.fillRect(0, H - 34, W, 34); warpHill(wc, ROAD_BOT - 3, H, drawFrontHill); } else if (lem) drawFrontR(wc); else if (ben) drawFrontB(wc, t); else drawFrontCanal(wc);
   drawParticles(wc, G.particles, true);
-  if (ben) drawAngin(wc); else drawForeground(wc);
+  if (menu) { drawPantulan(wc); wc.fillStyle = PAL.grass; wc.fillRect(0, H, W, MENU_LIFT); G.lights.forEach((l) => { l.y -= MENU_LIFT; }); wc.translate(0, MENU_LIFT); } else if (ben) drawAngin(wc); else drawForeground(wc);
   let dark = 0;
   if (useWorld) { dark = drawLighting(t); ctx.drawImage(worldCv, 0, 0, W, H); } else ctx.restore();
   if (lem) drawRain(ctx, rainK());
   drawGlows(ctx, dark);
   if (G.lightning > 0) { ctx.fillStyle = `rgba(232,240,255,${G.lightning * 0.42})`; ctx.fillRect(0, 0, W, H); }
-  drawMarkers(ctx);
+  if (menu) drawHiasan(ctx); else drawMarkers(ctx);
   drawParticles(ctx, G.confetti);
   drawUIfx(ctx);
 }
@@ -3074,7 +3115,7 @@ function updateParticles(dt, list, scroll) {
 }
 
 function spawnFirework() {
-  const x = rr(20, W - 20), ty = rr(30, 110);
+  const menu = G.state === 'menu', x = menu ? pick([rr(14, 60), rr(156, 202)]) : rr(20, W - 20), ty = menu ? rr(88, 116) : rr(30, 110);
   G.fireworks.push({ x, y: 205, ty, vy: -rr(150, 190), stage: 'rise', parts: [], flash: 0, col: pick(['#ffd447', '#ff5a8a', '#5ae0ff', '#8cff6a', '#ff9a3c', '#c89bff']) });
 }
 function updateFireworks(dt) {
@@ -3087,7 +3128,7 @@ function updateFireworks(dt) {
     if (f.stage === 'rise') {
       f.y += f.vy * dt;
       if (f.y <= f.ty) {
-        f.stage = 'burst'; f.flash = 1; Sfx.boom();
+        f.stage = 'burst'; f.flash = 1; if (G.state !== 'menu') Sfx.boom();
         const n = 40;
         for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, s = rr(30, 62); f.parts.push({ x: f.x, y: f.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rr(0.9, 1.4), max: 1.4, color: rand() < 0.2 ? '#ffffff' : f.col, size: rand() < 0.5 ? 2 : 1 }); }
       }
@@ -3367,8 +3408,8 @@ function update(dt) {
     updateHud(); return;
   }
   if (st === 'menu') {
-    G.cam += 34 * dt; G.player.wheelT += dt * 3.4; updateParticles(dt, G.particles, 34); updateFx(dt, 34);
-    G.exT = (G.exT || 0) - dt; if (G.exT <= 0) { G.exT = 0.14; fx('puff', 70, GY - 14, { col: 'smoke', dur: 0.55, vx: -30, vy: -16, sc: 0.6 }); }
+    updateParticles(dt, G.particles, 0); updateFx(dt, 0); G.fwTimer = (G.fwTimer || 0) - dt; if (G.fwTimer <= 0) { spawnFirework(); G.fwTimer = rr(0.7, 1.6); }
+    G.exT = (G.exT || 0) - dt; if (G.exT <= 0) { G.exT = 0.14; fx('puff', 14, GY - 8, { col: 'smoke', dur: 0.55, vx: -30, vy: -16, sc: 0.6 }); }
     return;
   }
   if (st === 'play') { updatePlay(dt); const sc = G.countdown > 0 || G.hitstop > 0 ? 0 : G.speed; updateParticles(dt, G.particles, sc); updateFx(dt, sc); }
@@ -3536,7 +3577,7 @@ function renderMyVouchers() {                                              // sk
 
 function enterMenu() {
   Sfx.setTense(false); Sfx.rain(false); Sfx.play('menu');
-  G.state = 'menu'; G.paused = false; G.todForced = null; G.tod = 0.06; G.village = 'ketupat'; G.chaser = null; G.lightning = 0; G.wipe = 0;
+  G.state = 'menu'; G.paused = false; G.todForced = null; G.tod = QS.get('m') === 'malam' ? 0.9 : 0.7; G.village = 'ketupat'; G.chaser = null; G.lightning = 0; G.wipe = 0;
   G.level = buildLevel(4242, true); G.cam = 0; G.player = newPlayer(); G.tayar = null;
   G.particles.length = 0; G.popups.length = 0; G.fireworks.length = 0; G.confetti.length = 0; G.fx.length = 0; G.banner = null;
   if (CABAR) $('tagline').textContent = `${HADIAH.dari} dah hantar ${CABAR} balang. Jom cuba!`;
@@ -3801,7 +3842,7 @@ function setupFrame(name) {
   const item = (type, sx, y, k = 0) => { G.level.items.push({ type, k, x: at(sx), y, taken: false }); G.level.items.sort((a, b) => a.x - b.x); };
   const cross = (sx, len, broken) => { const gw = 40; G.level.crossings.push({ x: at(sx), len, broken, gap: broken ? [at(sx) + (len - gw) / 2, at(sx) + (len + gw) / 2] : null }); G.level.crossings.sort((a, b) => a.x - b.x); if (broken) G.level.signs.push({ x: at(sx) - 30 }); };
   switch (name) {
-    case 'menu': enterMenu(); G.cam = 150; break;
+    case 'menu': enterMenu(); G.cam = 150; G.anim = 2; for (let i = 0; i < 900 && !(i > 200 && G.fireworks.filter((f) => f.stage === 'burst' && f.flash < 0.5 && f.parts.length > 30).length > 1); i++) update(1 / 60); break;
     case 'pdpa-promosi': enterMenu(); G.cam = 150; openPdpa(); $('in-name').value = 'Ahmad Faiz'; $('in-negeri').value = 'Selangor'; $('in-umur').value = '26 - 35'; $('in-agree').checked = $('in-mkt').checked = true; $('in-phone').value = '012-345 6789'; validatePdpa(); break;
     case 'pdpa': enterMenu(); G.cam = 150; openPdpa(); $('in-name').value = 'Ahmad Faiz'; $('in-negeri').value = 'Selangor'; $('in-umur').value = '26 - 35'; $('in-agree').checked = true; validatePdpa(); break;
     case 'hadiah': enterMenu(); G.cam = 150; showScreens('scr-hadiah'); break;
@@ -3961,7 +4002,7 @@ function setupFrame(name) {
     }
   }
   if (['siang', 'petang', 'hantar', 'senja', 'malam', 'banner', 'jalan', 'kg-a1', 'kg-b1', 'kg-b3', 'kg-b-malam', 'opah'].includes(name)) for (let i = 0; i < 4; i++) G.fx.push({ kind: 'puff', x: PX - i * 9, y: GY - 8 - i * 3, t: i * 0.11, dur: 0.45, vx: 0, vy: 0, sc: 0.32, col: 'smoke', world: true });
-  if (name === 'menu' || name === 'pdpa') for (let i = 0; i < 4; i++) G.fx.push({ kind: 'puff', x: 66 - i * 14, y: GY - 14 - i * 4, t: i * 0.13, dur: 0.55, vx: 0, vy: 0, sc: 0.6, col: 'smoke', world: true });
+  if (name === 'pdpa') for (let i = 0; i < 4; i++) G.fx.push({ kind: 'puff', x: 66 - i * 14, y: GY - 14 - i * 4, t: i * 0.13, dur: 0.55, vx: 0, vy: 0, sc: 0.6, col: 'smoke', world: true });
   updateHud();
 }
 
