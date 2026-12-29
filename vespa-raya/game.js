@@ -1053,7 +1053,7 @@ function buildSprites() {
   S.vespaRain = [0, 1].map((f) => sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, f, true, 'ride', true); }));
   S.vespaRainHurt = sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, true, 'hurt', true); });
   S.vespaBare = sprite(50, 44, (g) => { g.ox = 7; g.oy = 5; drawVespa(g, 0, false); });
-  S.riderFly = sprite(30, 33, (g) => { g.oy = 2; drawRider(g, 0, 1, 'fly'); });
+  S.ratap = [0, 1, 2].map((f) => sprite(33, 36, (g) => { g.ox = 3; drawRatap(g, f); }));
   S.puff = {}; for (const col of ['smoke', 'dust', 'dark']) S.puff[col] = [0, 1, 2, 3, 4].map((k) => sprite(23, 23, (g) => drawPuff(g, k, col), PUFF_COL[col][3]));
   S.explo = [0, 1, 2, 3, 4].map((k) => sprite(31, 31, (g) => drawExplo(g, k), k >= 3 ? '#26232f' : '#7a2a12'));
   S.chips = { rock: sprite(8, 7, (g) => drawChip(g, PAL.rock)), dung: sprite(8, 7, (g) => drawChip(g, PAL.dung)), coco: sprite(8, 7, (g) => drawChip(g, PAL.coconut)), wood: sprite(8, 7, (g) => drawChip(g, PAL.wood)), leaf: sprite(8, 7, (g) => drawChip(g, '#3f8a3e')), poop: sprite(8, 7, (g) => drawChip(g, '#ecece4')) };
@@ -1372,7 +1372,6 @@ const Sfx = {
   },
   crash() {
     if (!this.ctx) return; const t = this.at();
-    this.noiseHit(t, 0.35, 0.3, 'lowpass', 900);
     // "wah-wah-wah-waaah" — trombon sedih
     ['D4', 'C#4', 'C4'].forEach((n, i) => this.trombone(noteF(n), t + 0.3 + i * 0.36, 0.3, 0.19));
     this.trombone(noteF('B3'), t + 1.38, 1.1, 0.2, true);
@@ -2829,11 +2828,7 @@ function drawPlayer(c, scale = 1, cx = null) {
   const hgt = clamp((GY - p.y) / 70, 0, 1);
   if (!p.falling) { c.fillStyle = `rgba(20,10,30,${0.28 - hgt * 0.15})`; const sw = Math.round((34 - hgt * 12) * scale); c.fillRect(Math.round(x + (40 * scale - sw) / 2), GY - 1, sw, 2); }
   c.save();
-  if (crashing) {
-    const k = clamp(p.crashT / 0.9, 0, 1), lift = Math.sin(k * Math.PI) * 34;
-    c.translate(Math.round(x + 22 + k * 20), Math.round(p.y - 18 - lift)); c.rotate(-Math.round(k * 12) * (Math.PI / 6));
-    c.drawImage(spr, naik ? -30 : -28, -23); drawBoxLogo(c, -27, -16);
-  } else {
+  {
     const ang = (p.grounded ? 0 : clamp(p.vy * 0.00045, -0.16, 0.16)) + (cx == null ? hillAngle() * (p.grounded ? 1 : 0.6) : 0);
     c.translate(x + 11 * scale, Math.round(p.y) - vib); c.rotate(ang);
     if (tukar) { c.fillStyle = `rgba(255,240,170,${0.55 * Math.min(1, G.naikT)})`; pixCircle(c, 12, -17, 30 + Math.round(Math.sin(G.naikT * 20) * 3)); }
@@ -3115,7 +3110,29 @@ function render() {
   drawUIfx(ctx);
 }
 
-// ---------------- Skrin jatuh ----------------
+// ---------------- Skrin gagal: rider melutut meratap kuih yang pecah ----------------
+function drawRatap(g, f) {                                                 // f0 = tangan ke langit, f1 = tangan di kepala, f2 = menepuk tanah
+  const P = PAL, G1 = RAYA.red, GH = RAYA.redH, GS = RAYA.redS, SAMP = '#2a2230', SONG = '#1a1626', y = f === 2 ? 4 : 0, x = f === 2 ? 3 : 0;
+  g.rect(5, 29, 15, 4, G1); g.hline(5, 19, 32, GS); g.rect(2, 30, 4, 3, P.skin); g.rect(1, 32, 5, 1, '#7a4a22'); g.rect(17, 27, 4, 5, G1); g.vline(20, 27, 31, GS);
+  g.rect(6, 23, 12, 7, SAMP); g.hline(6, 17, 23, P.gold); g.hline(6, 17, 29, P.goldS); for (const [a, b] of [[8, 25], [11, 25], [14, 25], [9, 27], [12, 27], [15, 27]]) g.px(a, b, P.gold);
+  g.poly([[7, 24], [8 + x, 14 + y], [17 + x, 14 + y], [17, 24]], G1); g.line(8, 23, 9 + x, 15 + y, GH); g.line(16, 23, 16 + x, 16 + y, GS); g.px(14 + x, 17 + y, P.gold); g.px(14 + x, 20, P.gold);
+  const hx = 13 + x * 1.6, hy = 9 + y * 1.4;                                // kepala mendongak / tunduk
+  const X = (a) => Math.round(hx + a), Y = (b) => Math.round(hy + b);
+  g.ell(X(0), Y(0), 5, 4.4, P.skin); g.rect(X(-5), Y(-2), 3, 3, '#2b2033'); g.px(X(-2), Y(1), P.skinS);
+  g.rect(X(-5), Y(-6), 10, 4, SONG); g.hline(X(-5), X(4), Y(-6), '#3e3856'); g.hline(X(-5), X(4), Y(-3), '#0e0b16');
+  g.line(X(0), Y(-1), X(1), Y(0), P.ink); g.px(X(0), Y(0), P.ink); g.line(X(3), Y(0), X(4), Y(-1), P.ink);
+  g.rect(X(1), Y(2), 4, 3, MS.mouth); g.hline(X(1), X(4), Y(2), '#ffffff'); g.px(X(2), Y(4), '#ff8a8a'); g.px(X(-1), Y(2), P.blush);
+  if (f === 0) { for (const [a, b, q] of [[8, 1, -1], [17, 24, 1]]) { for (let k = 0; k < 3; k++) g.line(a + k * -q, 16, b + k * -q, 6, k === 1 ? G1 : k ? GS : G1); g.rect(b - 1, 2, 3, 4, P.skin); g.px(b - 1, 1, P.skin); g.px(b + 1, 1, P.skin); } }
+  else if (f === 1) { g.line(8, 16, 5, 11, G1); g.line(9, 16, 6, 11, G1); g.rect(6, 6, 3, 4, P.skin); g.line(17, 16, 21, 11, G1); g.line(16, 17, 20, 12, G1); g.line(17, 17, 21, 12, GS); g.rect(17, 5, 3, 4, P.skin); }
+  else { g.line(18, 20, 24, 28, G1); g.line(19, 20, 25, 28, G1); g.line(20, 20, 26, 28, GS); g.rect(25, 29, 4, 3, P.skin); }
+}
+function drawTangis(c, x, y, k = 2) {                                      // air mata berjurai (x,y = mata)
+  for (const [dx, dir] of [[-2, -1], [4, 1]]) for (let i = 0; i < 6; i++) { const ph = (G.anim * 1.7 + i / 6) % 1, a = x + (dx + dir * ph * 9) * k, b = y + (-Math.sin(ph * Math.PI * 0.8) * 5 + ph * ph * 22) * k; c.fillStyle = i % 2 ? '#8fdcff' : '#d8f4ff'; c.fillRect(Math.round(a), Math.round(b), k, ph > 0.5 ? k * 2 : k); }
+}
+function drawBalangTumpah(c, x, y, k = 2) {                                // balang pecah & kuih bersepah
+  c.drawImage(S.pecah, x, y - 8 * k, 26 * k, 9 * k);
+  for (const [dx, dy, q] of [[-10, -1, 0], [24, -7, 1], [31, -1, 2], [-3, 3, 3], [17, 4, 1]]) c.drawImage(S.kuih[q], Math.round(x + dx * k), Math.round(y + (dy - 4) * k), S.kuih[q].width * k * 0.75, S.kuih[q].height * k * 0.75);
+}
 function drawCrashScene(c) {
   const g = c.createRadialGradient(W / 2, 150, 20, W / 2, 170, 260);
   g.addColorStop(0, '#3a52b8'); g.addColorStop(1, '#0b1640');
@@ -3129,36 +3146,18 @@ function drawCrashScene(c) {
     const x = Math.round((hash(i * 5) * 0.5 + 0.5) * W), y = Math.round((hash(i * 9) * 0.5 + 0.5) * 110) + 8;
     c.fillRect(x, y, 1, 3); c.fillRect(x - 1, y + 1, 3, 1);
   }
-  const bob = Math.round(Math.sin(G.anim * 3) * 2);
-  // vespa terbalik
-  c.save(); c.translate(80, 86 + bob); c.rotate(-0.55); if (G.naik) c.drawImage(S.naik.vespaBare, -60, -44, 120, 88); else c.drawImage(S.vespaBare, -56, -44, 100, 88); drawBoxLogo(c, -54, -30, 2); c.restore();
-  // api & asap hitam berkepul (gaya arked)
-  const cyc = Math.floor(G.anim * 8);
-  c.drawImage(S.explo[1 + (cyc % 2)], 52, 92, 24, 24);
-  for (let i = 0; i < 4; i++) {
-    const ph = (G.anim * 0.55 + i / 4) % 1, spr = S.puff.dark[Math.min(4, Math.floor(ph * 5))], z = 20 + ph * 22;
-    c.globalAlpha = clamp(1.3 - ph * 1.3, 0, 1); c.drawImage(spr, Math.round(58 + Math.sin(i * 2 + ph * 3) * 6 - z / 2 - ph * 14), Math.round(96 - ph * 70 - z / 2), Math.round(z), Math.round(z));
-  }
-  c.globalAlpha = 1;
-  // garisan gerak
-  c.fillStyle = '#fff6dc';
-  for (let i = 0; i < 4; i++) c.fillRect(22 + i * 6, 40 + i * 9, 10 - i * 2, 2);
-  // penunggang tercampak
-  c.save(); c.translate(150, 66 - bob); c.rotate(0.5); c.drawImage(S.riderFly, -30, -32, 60, 64); c.restore();
-  // bintang pening
-  for (let i = 0; i < 3; i++) {
-    const a = G.anim * 4 + i * 2.1, x = Math.round(150 + Math.cos(a) * 14), y = Math.round(36 + Math.sin(a) * 4);
-    c.fillStyle = '#ffd447'; c.fillRect(x, y - 1, 1, 3); c.fillRect(x - 1, y, 3, 1);
-  }
-  // debu
-  c.fillStyle = 'rgba(255,255,255,0.18)'; pixCircle(c, 60, 128, 10); pixCircle(c, 76, 132, 8); pixCircle(c, 100, 128, 7);
-  // balang & kuih bersepah
-  c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(20, 300, 176, 6);
-  c.drawImage(S.jar, 24, 262, 30, 36);
-  c.save(); c.translate(110, 290); c.rotate(1.45); c.drawImage(S.jar, -15, -18, 30, 36); c.restore();
-  c.drawImage(S.jar, 156, 258, 34, 40);
-  const ks = [[70, 296, 0], [86, 300, 1], [132, 298, 2], [146, 302, 0], [60, 304, 1], [124, 306, 3], [98, 306, 2], [176, 304, 1], [40, 302, 3]];
-  for (const [x, y, k] of ks) c.drawImage(S.kuih[k], x, y, S.kuih[k].width * 1.6, S.kuih[k].height * 1.6);
+  // lampu sorot drama
+  c.fillStyle = 'rgba(255,240,180,0.13)'; c.beginPath(); c.moveTo(92, -6); c.lineTo(136, -6); c.lineTo(212, 132); c.lineTo(44, 132); c.fill();
+  c.fillStyle = 'rgba(255,240,180,0.2)'; c.beginPath(); c.ellipse(128, 131, 84, 9, 0, 0, 7); c.fill();
+  // motor diparkir elok di belakang
+  c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(12, 125, 66, 3);
+  if (G.naik) c.drawImage(S.naik.vespaBare, 1, 60, 90, 66); else c.drawImage(S.vespaBare, 4, 60, 75, 66); drawBoxLogo(c, 5.5, 70.5, 1.5);
+  // rider meratap: tangan ke langit, pegang kepala, tepuk tanah
+  const fr = [0, 0, 1, 1, 2, 1][Math.floor(G.anim * 1.6) % 6], esak = Math.floor(G.anim * 9) % 2;
+  c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(88, 131, 50, 3);
+  c.drawImage(S.ratap[fr], 84, 62 + esak, 66, 72);
+  drawTangis(c, fr === 2 ? 126 : 116, (fr === 2 ? 91 : 80) + esak);
+  drawBalangTumpah(c, 156, 133, 1.7);
 }
 
 // ---------------- Helaian aset ----------------
@@ -3435,11 +3434,8 @@ function deliver() {
 function startCrash() {
   G.state = 'crashing'; G.player.crashT = 0; Sfx.stopMusic(); Sfx.setTense(false); Sfx.rain(false); Sfx.crash(); vibrate([60, 40, 120]);
   setHud(false);
-  const px = PX + 22, py = G.player.y - 18;
-  fx('explo', px, py, { dur: 0.6, sc: 1.3 }); fx('explo', px - 14, py + 6, { dur: 0.5, sc: 0.8 });
-  for (let i = 0; i < 4; i++) fx('puff', px + rr(-12, 12), py + rr(-6, 6), { col: 'dark', dur: 0.9, vy: -rr(20, 40), vx: rr(-30, 10), sc: rr(0.8, 1.2) });
-  debris(px, py, 6, [S.bolt, S.chips.wood]); debris(px, py, 5, S.kuih);
-  G.shake = 0.6; G.flash = 0.3;
+  for (let i = 0; i < 3; i++) fx('puff', PX + 4 + i * 5, GY - 4, { col: 'dust', dur: 0.6, vx: -20, sc: 0.6 });   // brek: motor berhenti, balang terakhir pecah di depan
+  popup('ALAMAK... KUIH RAYA!', PX + 62, GY - 72, '#ffd447', 6, 1.4);
 }
 
 function finish() {
@@ -3554,9 +3550,9 @@ function update(dt) {
   }
   if (st === 'play') { updatePlay(dt); const sc = G.countdown > 0 || G.hitstop > 0 ? 0 : G.speed; updateParticles(dt, G.particles, sc); updateFx(dt, sc); updateJatuh(dt, sc); }
   else if (st === 'crashing') {
-    const p = G.player; p.crashT += dt; G.speed = Math.max(0, G.speed - 140 * dt); G.cam += G.speed * dt; p.wheelT += dt * G.speed / 10;
+    const p = G.player; p.crashT += dt; if (p.splashT <= 0 && p.y < GY) { p.vy += GRAV * dt; p.y = Math.min(GY, p.y + p.vy * dt); p.grounded = p.y >= GY; } G.speed = Math.max(0, G.speed - 110 * dt); G.cam += G.speed * dt; p.wheelT += dt * G.speed / 10;
     updateParticles(dt, G.particles, G.speed); updateFx(dt, G.speed); updateJatuh(dt, G.speed);
-    if (p.crashT > 1.0) showCrash();
+    if (p.crashT > 1.3) showCrash();
   } else if (st === 'done') {
     G.speed = Math.max(0, G.speed - 90 * dt); G.cam += G.speed * dt; G.player.wheelT += dt * G.speed / 10; G.doneT += dt;
     updateParticles(dt, G.particles, G.speed); updateFx(dt, G.speed); updateJatuh(dt, G.speed);
@@ -3824,9 +3820,9 @@ function drawKad(n) {                                                           
   c.fillStyle = '#5d9e5e'; for (let x = 0; x < W; x++) c.fillRect(x, 214 - Math.round(8 + 6 * Math.sin(x / 21) + 3 * Math.sin(x / 8)), 1, 40);
   c.drawImage(S.palm, -8, 136, 58, 108); c.drawImage(S.palm, 172, 146, 52, 98);
   c.fillStyle = PAL.grass; c.fillRect(0, 226, W, 40); c.fillStyle = PAL.road; c.fillRect(0, 236, W, 24); c.fillStyle = PAL.roadLine; for (let x = 4; x < W; x += 30) c.fillRect(x, 248, 14, 1);
-  if (low) { c.save(); c.translate(102, 206); c.rotate(-0.5); c.drawImage(S.vespaBare, -50, -44, 100, 88); drawBoxLogo(c, -48, -30, 2); c.restore(); c.save(); c.translate(160, 172); c.rotate(0.5); c.drawImage(S.riderFly, -23, -25, 45, 50); c.restore(); }
+  if (low) { c.drawImage(S.vespaBare, 4, 176, 75, 66); drawBoxLogo(c, 5.5, 186.5, 1.5); c.drawImage(S.ratap[0], 84, 178, 66, 72); drawTangis(c, 116, 196); drawBalangTumpah(c, 150, 252, 1.6); }
   else { c.drawImage(S.vespa[0], 54, 160, 100, 88); drawBoxLogo(c, 56, 174, 2); }
-  for (const [x, y, q] of low ? [[28, 246, 0], [150, 244, 1], [170, 250, 2], [184, 243, 0], [44, 251, 3]] : [[164, 240, 0]]) c.drawImage(S.kuih[q], x, y); if (!low) c.drawImage(S.jar, 172, 232);
+  for (const [x, y, q] of low ? [] : [[164, 240, 0]]) c.drawImage(S.kuih[q], x, y); if (!low) c.drawImage(S.jar, 172, 232);
   c.fillStyle = PAL.ink; c.fillRect(0, 260, W, 124); c.fillStyle = RAYA.red; c.fillRect(0, 262, W, 122);                                                          // panel gelaran
   c.fillStyle = 'rgba(255,255,255,0.05)'; for (let y = 264; y < H; y += 10) for (let x = (y / 10) % 2 > 1 ? 5 : 0; x < W; x += 10) c.fillRect(x, y, 4, 4);
   let sz = 12, ls; do { ls = wrapText(c, g.t, 196, `${sz}px ${FONT_PIX}`); sz -= 0.5; } while (ls.length > 2 || ls.some((l) => c.measureText(l).width > 198)); sz += 0.5;
