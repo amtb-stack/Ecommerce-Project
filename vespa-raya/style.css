@@ -36,6 +36,8 @@
   --f-body: "Pixelify Sans", "Trebuchet MS", system-ui, sans-serif;
   color-scheme: dark;
 }
+/* tandakan laman ini sudah menyokong mod gelap, supaya browser tidak menukar warnanya */
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -43,10 +45,8 @@ body {
   margin: 0;
   /* songket hijau dengan anyaman ketupat emas */
   background-color: #0d5c36;
-  background-image:
-    linear-gradient(45deg, rgba(255, 212, 71, 0.2) 1.5px, transparent 1.5px),
-    linear-gradient(-45deg, rgba(255, 212, 71, 0.2) 1.5px, transparent 1.5px),
-    radial-gradient(circle at 50% 50%, rgba(255, 212, 71, 0.28) 2px, transparent 2.5px);
+  /* gambar, bukan gradien: sesetengah browser telefon memaksa mod gelap dan memadam gradien */
+  background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABUCAIAAACTCYeWAAAB0UlEQVR42u3awU4bMRAG4H/GG0xCtoqCIkh66gtUe+Jp+u4cKirUlKXK0iSbZD0ctkCAtJwwkvf3Ya7W53/HXkuW/NsFujoUHR7EE0888cQTTzzxxBNPPPHEE0888cQTTzzxxBNPPPHEE0888cQTTzzx7zqy+FMeORn3JffiFRDUO1Qbu1mFbZM6ftyX2VAnQ1UYIIBBJASbL+VqEW7Xlix+3JcvIzc6FgDAQzWoyNmJ+Ewuy6aM6NeYX/tsqKNjAVreyzrymH3SXsRdSGPGPhk+z/xVnQzkdKAJ4nMvT5MJDuUPVcmPUkzeu8eEW+zr5AGDzyTVc97erpZi8vXuf93+WOuQIr7aItihtPf6PwBVneJRVy7DfGkH0t7r//mfUK5SxG8au1qE37X9q9tv1/ajsk0TD+/818/RJlvvUG9NVQY9iDzlH4Cfd/Z9ETX2D/i3L9dWbZpfJy7vBZ8JDHVAVVu5ipr5h93qtgHXVXPN+zzxxBNPPPHEE0888cQTTzzxxBNPPPHEE0888cQTTzzxxHcXX5y7bsqLaaYQdNBfTB3M/j6B7ZS/mDoYIO27wC75i3P38OTZFABE2pVI3l9Ms32vtmsAAGZp59/2+b73HvU5pF31br/lAAAAAElFTkSuQmCC);
   background-size: 28px 28px;
   color: var(--text);
   font-family: var(--f-body);
@@ -197,7 +197,7 @@ body {
 /* papan tanda jenama: logo The Baker atas kad putih */
 .brand-card {
   display: grid; place-items: center;
-  background: #fff;
+  background: #fff url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAATUlEQVR42u3PQQ0AAAgEILV/5zOFDzdoQCepz6aeExAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQELi3cqoDfaKuZM4AAAAASUVORK5CYII=); /* putih sebagai gambar: kekal putih dalam mod gelap paksa */
   border-radius: calc(var(--px) * 3);
   box-shadow:
     0 0 0 calc(var(--px) * 1) var(--ink),
@@ -470,7 +470,7 @@ select.field.bad { background-color: #fff3f3; }
 .pilih-ucapan button { text-align: left; padding: calc(var(--px) * 3.6) calc(var(--px) * 4); font-size: calc(var(--px) * 6.2); }
 .pilih-kuih button[aria-pressed="true"], .pilih-ucapan button[aria-pressed="true"] { background: #fff0b8; box-shadow: inset 0 0 0 calc(var(--px) * 1.3) var(--raya); }
 .pilih-kuih button:focus-visible, .pilih-ucapan button:focus-visible { outline: calc(var(--px) * 1) solid var(--gold); }
-.terima-logo { width: calc(var(--px) * 104); background: #fff; padding: calc(var(--px) * 6) calc(var(--px) * 9); box-shadow: 0 0 0 calc(var(--px) * 1) var(--ink); border-radius: calc(var(--px) * 1.5); }
+.terima-logo { width: calc(var(--px) * 104); background: #fff url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAATUlEQVR42u3PQQ0AAAgEILV/5zOFDzdoQCepz6aeExAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQELi3cqoDfaKuZM4AAAAASUVORK5CYII=); padding: calc(var(--px) * 6) calc(var(--px) * 9); box-shadow: 0 0 0 calc(var(--px) * 1) var(--ink); border-radius: calc(var(--px) * 1.5); }
 .terima-dari { margin: 0; width: calc(var(--px) * 190); text-align: center; text-wrap: balance; font-family: var(--f-pix); font-size: calc(var(--px) * 8.5); line-height: 1.6; color: #fff; text-shadow: 0 var(--o) 0 var(--ink), 0 calc(var(--px) * 1.2) 0 var(--ink); }
 .terima-ucapan { margin: 0; width: calc(var(--px) * 176); text-align: center; text-wrap: balance; font-size: calc(var(--px) * 9); color: var(--text-dark); background: #fff8ea; padding: calc(var(--px) * 7); border-radius: calc(var(--px) * 2); box-shadow: 0 0 0 calc(var(--px) * 1) var(--ink); }
 .terima-ucapan[hidden], .terima-btns[hidden] { display: none; }
