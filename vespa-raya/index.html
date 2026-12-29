@@ -20,14 +20,14 @@
     <div id="frame">
       <canvas id="cv" aria-label="Vespa Raya The Baker"></canvas>
 
-      <!-- Tap zone: tekan skrin untuk LOMPAT -->
+      <!-- Tap zone: tap 1x = lompat, 2x = hantar -->
       <div id="tapzone" class="layer" hidden></div>
 
       <!-- HUD -->
       <div id="hud" class="layer" hidden>
         <div class="hud-row">
           <div class="hud-cell"><span class="lbl">MATA</span><span id="h-score" class="val">0</span></div>
-          <div class="hud-cell mid"><span class="lbl">HANTARAN</span><span id="h-del" class="val">00/30</span></div>
+          <div class="hud-cell mid"><span class="lbl">HANTARAN</span><span id="h-del" class="val">00/20</span></div>
           <div class="hud-cell right"><span class="lbl">NYAWA</span><span id="h-lives" class="hearts"></span></div>
         </div>
         <div class="hud-sub">
@@ -41,11 +41,10 @@
         </div>
       </div>
 
-      <!-- Kawalan: hanya butang HANTAR -->
+      <!-- Kawalan: tiada butang. Tap 1x = lompat, tap 2x = hantar -->
       <div id="controls" class="layer" hidden>
         <img class="hud-logo" src="assets/thebaker-logo-white.png" alt="The Baker">
-        <div id="jump-hint" class="jump-hint"><span class="tap-ico"></span>TEKAN SKRIN<br>= LOMPAT</div>
-        <button id="btn-deliver" class="btn btn-deliver" type="button"><span class="gift-ico"></span>HANTAR</button>
+        <div id="jump-hint" class="jump-hint"><p><b>TAP 1x</b> LOMPAT</p><p><b>TAP 2x</b> HANTAR</p></div>
       </div>
 
       <!-- 1. Menu utama -->
@@ -54,7 +53,7 @@
           <div class="brand-card"><img src="assets/thebaker-logo.png" alt="The Baker"></div>
           <h1 class="game-title" aria-label="Vespa Raya"><span>VESPA</span><span>RAYA</span></h1>
         </div>
-        <p id="tagline" class="tagline">Hantar 30 balang kuih raya sebelum malam raya!</p>
+        <p id="tagline" class="tagline">Hantar 20 balang kuih raya sebelum malam raya!</p>
         <div class="menu-bottom">
           <button id="btn-start" class="btn btn-green btn-xl" type="button">MULA</button>
           <div class="menu-duo">
@@ -115,18 +114,14 @@
           <img class="panel-logo" src="assets/thebaker-logo.png" alt="The Baker">
           <h2 class="panel-title">CARA MAIN</h2>
           <ul class="howto">
-            <li><b>Tekan skrin</b> untuk LOMPAT. Tekan lama untuk lompat lebih tinggi.</li>
-            <li>Elak lubang, batu, bonggol, tong bergolek, tayar dari belakang dan jambatan patah.</li>
-            <li>Tekan <b>HANTAR</b> bila vespa dalam <b>zon kuning</b> depan rumah bertanda. Tepat di tengah = <b>SEMPURNA</b>: vespa laju seketika!</li>
-            <li>Hantar berturut-turut untuk <b>COMBO</b>. Kutip balang dan duit raya (+5 kuih), ketupat (+1 nyawa).</li>
-            <li>Selepas 10 hantaran ada <b>SIMPANG</b>: pilih Jalan A, B atau C dalam 5 saat. Apa yang menunggu? Rahsia!</li>
-            <li><b>Rumah terbuka</b> = tekan HANTAR 2x. <b>Rumah Tok</b> di hujung = 3x!</li>
-            <li>Terlanggar = <b>sebalang kuih pecah</b> dan motor perlahan sekejap. Elak 6 kali berturut-turut = <b>laju sikit</b>.</li>
-            <li>Hantar 15 balang = <b>MOTOR PADU</b>: skuter besar dengan lampu lagi terang!</li>
-            <li>Selepas hantaran 20 = <b>ZON BAHAYA</b>. Tanda <b>-2</b> bermaksud hilang 2 nyawa.</li>
-            <li><b>CARA MENANG</b>: hantar 15 balang ke atas untuk dapat voucher Shopee!</li>
+            <li><b>Tap skrin 1 kali</b> = LOMPAT halangan.</li>
+            <li><b>Tap skrin 2 kali</b> = HANTAR kuih, bila vespa dalam <b>zon kuning</b> depan rumah.</li>
+            <li>2 rumah pertama ialah <b>latihan</b>. Lepas tu, <b>20 rumah</b> sebenar bermula!</li>
+            <li>Selepas 6 hantaran ada <b>SIMPANG</b>: pilih Jalan A, B atau C dalam 5 saat. Apa yang menunggu? Rahsia!</li>
+            <li>Terlanggar = <b>sebalang kuih pecah</b>. Ada 3 balang. Ketupat = +1 nyawa.</li>
+            <li><b>CARA MENANG</b>: hantar 10 balang ke atas untuk dapat voucher Shopee!</li>
           </ul>
-          <p class="keys">Papan kekunci: Space/&uarr; = lompat, Enter/&rarr; = hantar, P = rehat</p>
+          <p class="keys">Papan kekunci: Space = lompat, Space 2x atau Enter = hantar, P = rehat</p>
           <button id="btn-howto-close" class="btn btn-blue" type="button">FAHAM!</button>
         </div>
       </section>
@@ -136,7 +131,7 @@
         <div class="panel">
           <img class="panel-logo" src="assets/thebaker-logo.png" alt="The Baker">
           <h2 class="panel-title">MENANG VOUCHER</h2>
-          <p class="panel-text">Hantar 15 balang ke atas untuk menang!</p>
+          <p class="panel-text">Hantar 10 balang ke atas untuk menang!</p>
           <ol id="prize-list" class="prizes"></ol>
           <p id="prize-date" class="board-src"></p>
           <div id="v-menu" class="v-list" hidden></div>
@@ -224,7 +219,7 @@
           <img class="badge-logo" src="assets/thebaker-logo.png" alt="The Baker">
           <span class="check-ico"></span>
           <span id="done-title" class="badge-title">BERJAYA!</span>
-          <span id="done-sub" class="badge-sub">30/30 hantaran</span>
+          <span id="done-sub" class="badge-sub">20/20 hantaran</span>
         </div>
         <p class="tap-cont">tekan untuk teruskan</p>
       </section>

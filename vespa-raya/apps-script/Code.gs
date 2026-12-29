@@ -24,7 +24,7 @@ const MAX_SCORE = 100; // skor penuh = 100 mata
 const TARIKH_MULA = '';
 const TARIKH_TAMAT = '';
 // Voucher ikut balang dihantar: [voucher, minimum balang], terbaik dahulu. Mesti sama dengan config.js.
-const HAD_BALANG = [[1, 26], [2, 20], [3, 15]];
+const HAD_BALANG = [[1, 17], [2, 13], [3, 10]];
 const SAAT_SEBALANG = 3; // lebih laju daripada ini mustahil dalam permainan sebenar, jadi rekod itu tidak layak
 const SHEET_CODES = 'Voucher';
 const SHEET_CLAIMS = 'Tebusan';
@@ -90,7 +90,7 @@ function claim_(ss, pid, want) {
   if ((a && now < a) || (z && now >= z + 60000)) return { ok: false, error: 'tamat' };
   const pl = rows_(ss.getSheetByName(SHEET_PLAYERS), HEAD_PLAYERS.length).find((v) => String(v[1]) === pid);
   if (!pl) return { ok: false, error: 'layak' };
-  const lo = HAD_BALANG[ti][1], hi = ti ? HAD_BALANG[ti - 1][1] - 1 : 30;
+  const lo = HAD_BALANG[ti][1], hi = ti ? HAD_BALANG[ti - 1][1] - 1 : 20;
   let best = null;
   rows_(ss.getSheetByName(SHEET_GAMES), HEAD_GAMES.length).forEach((v) => {
     const at = new Date(v[0]).getTime(), d = Number(v[5]) || 0;
@@ -122,7 +122,7 @@ function savePlayer_(ss, r, pid) {
 
 function saveGame_(ss, r, pid, id) {
   const sh = sheet_(ss, SHEET_GAMES, HEAD_GAMES);
-  const score = clamp1_(r.score, 0, MAX_SCORE), del = clamp_(r.delivered, 0, 30);
+  const score = clamp1_(r.score, 0, MAX_SCORE), del = clamp_(r.delivered, 0, 20);
   const result = { selesai: 'Selesai', gagal: 'Gagal', berhenti: 'Berhenti' }[r.result] || 'Lain';
   const route = { ketupat: 'Kg. Ketupat', lemang: 'Kg. Lemang', bandar: 'Kuala Lumpur' }[r.route] || '-';
   sh.appendRow([new Date(), pid, txt_(str_(r.name, 24)), result, score, del, clamp1_(r.time, 0, 3600),

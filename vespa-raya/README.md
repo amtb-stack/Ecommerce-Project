@@ -1,7 +1,7 @@
 # Vespa Raya The Baker
 
 Permainan runner pixel art 2D berjenama **The Baker** dengan sentuhan arked (shading tebal, letupan, asap, serpihan, HUD logam berivet).
-Penunggang berbusana Melayu (songkok, baju Melayu sedondon, samping songket, capal) membawa vespa untuk menghantar 30 kuih raya, dari siang hingga malam raya.
+Penunggang berbusana Melayu (songkok, baju Melayu sedondon, samping songket, capal) membawa vespa untuk menghantar 20 balang kuih raya, dari siang hingga malam raya.
 Semua grafik dilukis dengan kod (tiada fail imej), muzik & bunyi disintesis dengan WebAudio.
 
 ![Contoh frame](preview/frames.png)
@@ -30,24 +30,26 @@ npx serve vespa-raya
 
 | Tindakan | Sentuh | Papan kekunci |
 | --- | --- | --- |
-| Lompat (tekan lama = lebih tinggi) | Tekan mana-mana bahagian skrin | Space / ↑ |
-| Hantar kuih / balang | Butang **HANTAR** | Enter / → |
+| Lompat (tekan lama = lebih tinggi) | Tap skrin **1 kali** | Space / ↑ |
+| Hantar kuih, bila vespa dalam zon kuning | Tap skrin **2 kali** | Space 2x / Enter / → |
 | Rehat | Butang ‖ | P / Esc |
 
 ## Laluan
 
-1. **Hantaran 1–10, jalan bersama** (siang): lubang, batu, bonggol, tong & tempurung bergolek, tayar golek dari belakang, jambatan patah, duit raya, satu rumah terbuka.
-2. **SIMPANG**: pemain ada **5 saat** untuk pilih Jalan A (atas), B (tengah) atau C (bawah). Halangan tidak didedahkan. Kalau tiada pilihan, jalan dipilih rawak.
-3. **Hantaran 11–29 dalam kampung pilihan.** Kedua-dua kampung guna **benih rawak yang sama** untuk susunan halangan, jadi bilangan, jarak dan masa reaksi sama. Hanya "kulit" halangan berbeza.
-   **Zon bahaya (hantaran 20 ke atas):** durian/dahan bertanda **-2** (hilang 2 nyawa), begitu juga meriam/petir mulai hantaran 25; durian/dahan jatuh berkembar; batu bergolek ke arah pemain; dua pengejar tambahan; jarak halangan lebih rapat. Tetapan: `DANGER_FROM`, `DANGER_CHASERS`, `isHeavy`.
-4. **Hantaran 30, Rumah Tok**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**. Tekan HANTAR 3x untuk bonus.
+1. **2 rumah latihan** (tidak dikira): jalan berhenti sendiri sehingga pemain tap dengan betul. Rumah pertama ajar tap 2 kali, lubang ajar tap 1 kali, rumah kedua ulang tap 2 kali. Tiada nyawa hilang dan masa tidak dikira.
+2. **Hantaran 1–6, jalan bersama** (siang): lubang, batu, bonggol, tong bergolek, tayar golek, duit raya.
+3. **SIMPANG**: pemain ada **5 saat** untuk pilih Jalan A (atas), B (tengah) atau C (bawah). Halangan tidak didedahkan. Kalau tiada pilihan, jalan dipilih rawak.
+4. **Hantaran 7–19 dalam jalan pilihan.** Ketiga-tiga jalan guna **benih rawak yang sama**, jadi bilangan, jarak dan masa reaksi sama. Hanya "kulit" halangan berbeza. Semua halangan tolak 1 nyawa.
+5. **Hantaran 20, Rumah Tok**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**.
+
+Jumlah halangan lebih kurang 20 (satu setiap rumah). Tetapan: `count`, `minGap` dan `CHASERS` dalam `game.js`. Tempoh main lebih kurang 1 minit setengah.
 
 | Peranan halangan | Kampung A: Kampung Ketupat (cerah, sawah) | Kampung B: Kampung Lemang (hujan lebat, jalan berbukit, hutan buluh) |
 | --- | --- | --- |
 | Lompat pendek | Mercun di jalan | Batang buluh tumbang |
 | Lompat panjang | Guni beras & kon jalan | Banjir + batang hanyut |
 | Jatuh dari atas | Durian runtuh | Dahan patah selepas petir |
-| Pengejar dari belakang (-2 nyawa) | Motor besar terlepas (tiada penunggang) | Kayu balak golek |
+| Pengejar dari belakang | Motor besar terlepas (tiada penunggang) | Kayu balak golek |
 | Ikut rentak | Meriam buluh | Petir menyambar lopak |
 | Curi markah (tak hilang nyawa) | Wau putus tali sambar kuih | Payung makcik terbang |
 | Rumah | Rumah kampung tebar layar | Rumah Kutai: tiang tinggi, dinding kelarai, atap limas nipah |
@@ -71,7 +73,7 @@ Lagu dalam permainan ialah gubahan asal bergaya lagu rakyat dan raya, dirakam de
 
 ## Aliran skrin
 
-Menu → Daftar PDPA (nama, negeri, umur; telefon hanya jika mahu promosi; sekali sahaja) → Kiraan 3-2-1 → Jalan bersama → SIMPANG (5 saat) → Jalan A / B / C → Rumah Tok → Keputusan → TEBUS VOUCHER → Kod.
+Menu → Daftar PDPA (nama, negeri, umur; telefon hanya jika mahu promosi; sekali sahaja) → Kiraan 3-2-1 → Latihan → Jalan bersama → SIMPANG (5 saat) → Jalan A / B / C → Rumah Tok → Keputusan → TEBUS VOUCHER → Kod.
 
 Pemain boleh terus main tanpa daftar. Permainan sebelum daftar disimpan dalam peranti sahaja, dan hanya dihantar ke Google Sheet selepas pemain setuju dengan notis PDPA.
 Nyawa habis → skrin "ALAHAI! OPPS!".
@@ -80,17 +82,17 @@ Nyawa habis → skrin "ALAHAI! OPPS!".
 
 | Balang dihantar dalam satu permainan | Hadiah |
 | --- | --- |
-| 26 ke atas | Voucher 1 |
-| 20 hingga 25 | Voucher 2 |
-| 15 hingga 19 | Voucher 3 |
-| Bawah 15 | Tiada |
+| 17 ke atas | Voucher 1 |
+| 13 hingga 16 | Voucher 2 |
+| 10 hingga 12 | Voucher 3 |
+| Bawah 10 | Tiada |
 
 - Satu permainan = satu voucher ikut bilangan balang, walaupun nyawa habis. Pemain tekan **TEBUS** untuk dapat kod. Setiap voucher boleh ditebus sekali bagi setiap pemain (satu pelayar pada satu peranti, kerana nombor telefon tidak wajib), jadi seorang boleh kumpul ketiga-tiganya.
 - Kod disimpan dalam helaian **Voucher** (Google Sheet) sahaja, tidak dalam kod laman. Satu baris setiap kod; `Had Tebusan` = berapa kali kod itu boleh diberi (kosong = tiada had).
 - Helaian **Tebusan** mencatat siapa dapat kod apa.
 - Tahap balang: `contest.tiers` (`config.js`) dan `HAD_BALANG` (`Code.gs`) mesti sama. Tempoh: `TARIKH_MULA`, `TARIKH_TAMAT` (`Code.gs`).
-- **Gelaran & kad kongsi**: ubah ayat dalam `GELARAN` (`game.js`). Skrin KOLEKSI ada 4 kad (`KAD`): terbuka pada 5, 10, 15 dan 20 balang mengikut rekod terbaik pemain.
-- **Motor padu & laju**: `NAIK_MIN` (15 hantaran), `ELAK_MIN`/`ELAK_K` (6 elakan = 7% laju), `SLOW_T`/`SLOW_K` (perlahan selepas langgar).
+- **Gelaran & kad kongsi**: ubah ayat dalam `GELARAN` (`game.js`). Skrin KOLEKSI ada 4 kad (`KAD`): terbuka pada 4, 7, 10 dan 13 balang mengikut rekod terbaik pemain.
+- **Laju**: `TURBO_T`/`TURBO_K` (laju seketika selepas SEMPURNA), `SLOW_T`/`SLOW_K` (perlahan selepas langgar).
 - **Rupa pelanggan**: setiap nama ada pakaian dan barang sendiri dalam `WARGA` (`game.js`).
 - **Kirim Kuih**: nama kuih dalam `KUIH`, ucapan dalam `UCAPAN`. Pautan `#kirim=<kuih>.<ucapan>&dari=<nama>&k=<balang>`; bahagian selepas `#` tidak dihantar ke pelayan.
 - Skor 100 mata (hantaran 30, elak 25, nyawa 15, masa 15, kuih 15) hanya untuk keseronokan. `courseSeed` memberi jalan yang sama kepada semua pemain.
@@ -134,7 +136,7 @@ Setiap kali `config.js` atau permainan diubah, muat naik semula folder itu.
 ### 4. Uji
 
 Main sekali di telefon. Dalam 1 hingga 2 saat, baris baharu muncul dalam helaian **Pemain** dan **Permainan**.
-Tekan **TEBUS** selepas hantar 15 balang ke atas untuk uji kod voucher.
+Tekan **TEBUS** selepas hantar 10 balang ke atas untuk uji kod voucher.
 
 ### Data yang dikumpul
 
@@ -156,7 +158,7 @@ Tiada data pemain dipapar kepada umum.
 ## Pratonton setiap frame
 
 Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
-`menu`, `pdpa`, `caramain`, `jalan`, `simpang`, `kg-a1`, `kg-a2`, `kg-b1`, `kg-b2`, `kg-b-malam`, `bahaya-a`, `bahaya-b`, `opah`, `jatuh`, `keputusan`, `langgar`, `aset`, `aset2`.
+`menu`, `latihan-1`, `latihan-2`, `latihan-3`, `pdpa`, `caramain`, `jalan`, `simpang`, `kg-a1`, `kg-a2`, `kg-b1`, `kg-b2`, `kg-b-malam`, `opah`, `jatuh`, `keputusan`, `langgar`, `aset`, `aset2`.
 
 ## Di mana nak ubah
 
@@ -164,7 +166,7 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | --- | --- |
 | URL Google Sheet, medan borang, penganjur | `config.js` |
 | Pendaftaran, hantar data, voucher | `Net`, `submitPdpa`, `recordGame`, `renderVoucher` |
-| Jumlah hantaran, kelajuan, lompatan | `TOTAL`, `SPEED_MIN/MAX`, `JUMP_V/GRAV` (atas fail) |
+| Jumlah hantaran & latihan, kelajuan, lompatan | `TOTAL`, `TUTOR`, `SPEED_MIN/MAX`, `JUMP_V/GRAV` (atas fail) |
 | Tetapan setiap kampung (langit, fasa, jam) | `VILLAGES`, `SKY_KETUPAT`, `SKY_LEMANG`, `PHASES`, `PHASES_LEMANG` |
 | Jalan bersama & simpang | `buildLevel`, `SHARED_STOPS`, `checkFork`, `chooseRoad` |
 | Kampung selepas simpang & Rumah Tok | `extendLevel`, `makeStop` |
@@ -178,7 +180,8 @@ Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
 | Teks bila terlanggar | `HURT_TEXT`, `HURT_LEMANG` |
 | Letupan, asap, debu, serpihan | `drawExplo`, `drawPuff`, `fx()`, `debris()`, `hurt` |
 | Lagu permainan (`assets/lagu-raya.mp3`), menu & bunyi gagal | `LAGU`, `SONG_MENU`, `Sfx.crash`, `Sfx.stepDizzy` |
-| Enjin, bunyi alam, voucher, naik taraf | `Sfx.enjin`, `suasana`, `Sfx.voucher`, `Sfx.padu` |
-| Markah hantaran / combo | `deliver`, `comboMult` |
+| Enjin, bunyi alam, voucher | `Sfx.enjin`, `suasana`, `Sfx.voucher` |
+| Tap 1x / 2x, markah hantaran, combo | `tap`, `TAP2`, `deliver`, `comboMult` |
+| Latihan | `drawTutor`, `tutorHenti` |
 
 Teks butang & panel ada dalam `index.html`; gaya dalam `style.css`.

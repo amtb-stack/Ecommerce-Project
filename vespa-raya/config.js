@@ -22,7 +22,7 @@ window.VRTB_CONFIG = {
 
   // Jalan pertandingan: semua pemain dapat susunan halangan & kuih yang SAMA supaya adil.
   // Tukar nombor untuk jalan baharu (cth. minggu baharu). 0 = jalan rawak setiap kali main.
-  courseSeed: 2026,
+  courseSeed: 2176,
 
   // Voucher ikut bilangan balang dihantar dalam satu permainan (terbaik dahulu).
   // Kod voucher TIDAK disimpan di sini: isi dalam helaian "Voucher" di Google Sheet.
@@ -30,9 +30,9 @@ window.VRTB_CONFIG = {
   contest: {
     on: true,
     tiers: [
-      { no: 1, min: 26, prize: 'Voucher Shopee 1' }, // nama yang dipapar kepada pemain
-      { no: 2, min: 20, prize: 'Voucher Shopee 2' },
-      { no: 3, min: 15, prize: 'Voucher Shopee 3' },
+      { no: 1, min: 17, prize: 'Voucher Shopee 1' }, // nama yang dipapar kepada pemain
+      { no: 2, min: 13, prize: 'Voucher Shopee 2' },
+      { no: 3, min: 10, prize: 'Voucher Shopee 3' },
     ],
     start: '', end: '', // dipapar kepada pemain, cth: '1 Mac 2027', '14 Mac 2027'
   },
