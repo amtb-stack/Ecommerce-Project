@@ -92,7 +92,7 @@ Nyawa habis → skrin "ALAHAI! OPPS!".
 - Helaian **Tebusan** mencatat siapa dapat kod apa.
 - Tahap balang: `contest.tiers` (`config.js`) dan `HAD_BALANG` (`Code.gs`) mesti sama. Tempoh: `TARIKH_MULA`, `TARIKH_TAMAT` (`Code.gs`).
 - **Gelaran & kad kongsi**: ubah ayat dalam `GELARAN` (`game.js`). Skrin KOLEKSI ada 4 kad (`KAD`): terbuka pada 4, 7, 10 dan 13 balang mengikut rekod terbaik pemain.
-- **Booster** (pilihan): 4 cincin kilat di jalan kosong (`BOOSTER`, `letakBooster`); perlu lompat untuk ambil. `TURBO_T`/`TURBO_K` = 3.5 saat, 50% lebih laju, tamat jika terlanggar.
+- **Booster** (pilihan): 4 cincin kilat di jalan kosong (`BOOSTER`, `letakBooster`); perlu lompat untuk ambil. `TURBO_T`/`TURBO_K` = 4 saat, 50% lebih laju, tamat jika terlanggar. Semasa booster: magnet kuih (`MAGNET_R`, kuih biasa sahaja) dan 1-2 halangan bonus (`letakBonus`) yang hilang bila booster tamat dan tidak dikira dalam mata elak.
 - **Perlahan**: `SLOW_T`/`SLOW_K` (perlahan selepas langgar).
 - **Rupa pelanggan**: setiap nama ada pakaian dan barang sendiri dalam `WARGA` (`game.js`).
 - **Kirim Kuih**: nama kuih dalam `KUIH`, ucapan dalam `UCAPAN`. Pautan `#kirim=<kuih>.<ucapan>&dari=<nama>&k=<balang>`; bahagian selepas `#` tidak dihantar ke pelayan.
