@@ -16,7 +16,7 @@ const TUTOR = 2;                // rumah latihan di awal (tidak dikira)
 const TOTAL = 20;               // rumah yang dikira
 const STOPS = TUTOR + TOTAL;    // semua hentian di jalan
 const JUMP_V = 330, GRAV = 1000, HOLD_G = 0.7;
-const SPEED_MIN = 94, SPEED_MAX = 148;
+const SPEED_MIN = 104, SPEED_MAX = 168;
 const FONT_PIX = '"Press Start 2P", monospace';
 const FONT_BODY = '"Pixelify Sans", "Trebuchet MS", sans-serif';
 const QS = new URLSearchParams(location.search);
@@ -1517,7 +1517,7 @@ function speedAtIdx(i) { return lerp(SPEED_MIN, SPEED_MAX, i / (STOPS - 1)); }
 // jadi kesukaran (bilangan, jarak, masa reaksi) sentiasa sama.
 // ============================================================
 const SHARED_STOPS = TUTOR + 6;
-const CHASERS = { 13: 0, 19: 1 };                          // hentian yang ada pengejar dari belakang (sahaja)
+const CHASERS = { 11: 0, 14: 1, 17: 0, 20: 1 };                          // hentian yang ada pengejar dari belakang (sahaja)
 const ROLE_TYPE = {
   ketupat: { tap: 'mercun', hold: 'guni', drop: 'durian', rhythm: 'meriam', steal: 'wau', chaser: 'motor' },
   lemang: { tap: 'batang', hold: 'banjir', drop: 'dahan', rhythm: 'petir', steal: 'payung', chaser: 'kayu' },
@@ -1542,12 +1542,11 @@ function buildLevel(seed, decorOnly = false) {
   const n = decorOnly ? STOPS : SHARED_STOPS;
   for (let i = 0; i < n; i++) {
     const ph = phaseOfIdx(i), sp = speedAtIdx(i);
-    const tutor = !decorOnly && i < TUTOR, hx = tutor ? x + (i ? 330 : 40) : x + Math.round(lerp(350, 450, i / (STOPS - 1))) + ri(-15, 15);
+    const tutor = !decorOnly && i < TUTOR, hx = tutor ? x + (i ? 330 : 40) : x + Math.round(lerp(360, 540, i / (STOPS - 1))) + ri(-15, 15);
     const orang = !decorOnly && i === 5;
     if (tutor) { if (i) L.obs.push({ type: 'lubang', role: 'basic', tutor: true, x: x + 120, w: 22, h: 3, hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1 }); }
     else if (!decorOnly) fillHazards(L, x + 20, hx - 70, i, ph, sp, 'shared');
     else if (rand() < 0.4) L.crossings.push({ x: x + 120, len: 60, broken: false });
-    if (!decorOnly && i === 6) L.items.push({ type: 'ketupat', x: hx - 40, y: GY - 46, taken: false });
     L.houses.push(makeStop(orang ? 'orang' : 'house', hx, i, L.names[i], decorOnly, 'ketupat'));
     if (!decorOnly && !tutor && !orang && rand() < 0.5) for (let k = 0; k < 3; k++) L.items.push({ type: 'kuih', k: ri(0, 3), x: hx + 26 + k * 12, y: GY - 12, taken: false });
     x = hx + (orang ? 54 : 102);
@@ -1595,7 +1594,7 @@ function extendLevel(L, village) {
   for (let i = SHARED_STOPS; i < STOPS; i++) {
     const ph = phaseOfIdx(i), sp = speedAtIdx(i), j = i - SHARED_STOPS + 1, last = i === STOPS - 1;
     const kind = last ? 'opah' : (j % 3 === 0 ? 'orang' : 'house');
-    const hx = x + Math.round(lerp(350, 450, i / (STOPS - 1))) + ri(-15, 15) + (last ? 160 : 0);
+    const hx = x + Math.round(lerp(360, 540, i / (STOPS - 1))) + ri(-15, 15) + (last ? 160 : 0);
     fillHazards(L, x + 20, hx - 70 - (last ? 190 : 0), i, ph, sp, 'kampung', village);
     if (kets.has(i)) L.items.push({ type: 'ketupat', x: hx - 40, y: GY - 46, taken: false });
     if (last) L.joinX = hx - 160;
@@ -1629,12 +1628,12 @@ function addDecor(L, from, to, village) {
 }
 
 function fillHazards(L, a, b, i, ph, sp, seg, village) {
-  const minGap = sp * 0.95 + 26;
+  const minGap = sp * 0.85 + 20;
   let cur = a + rr(26, 60);
   const W0 = seg === 'shared'
     ? { basic: 3, bonggol: 2.4, tong: i >= 4 ? 1.4 : 0, tayar: i >= 5 ? 1 : 0, bridge: 1, kuih: 1, duit: 0.4 }
     : { basic: 1.6, tap: 2, hold: 1.4, drop: 1.6, rhythm: 1.2, steal: 1, broken: 0.8, kuih: 0.8, duit: 0.4 };
-  const count = seg === 'shared' ? (i < 5 ? 1 : 2) : ph < 2 && i % 2 ? 1 : 2;   // mula senang, kemudian dua halangan setiap rumah
+  const count = seg === 'shared' ? (i < 4 ? 1 : 2) : ph < 3 ? 2 : 3;          // mula senang, kemudian dua, dan tiga waktu malam
   let placed = 0, guard = 0;
   if (seg === 'kampung' && i in CHASERS) { L.chasers.push({ x: cur + 30 - PX - Math.round(sp * 1.7), type: village === 'bandar' ? ['teksi', 'bas'][CHASERS[i]] : ROLE_TYPE[village].chaser }); cur += 30 + minGap * 1.6; placed = count - 1; }
   while (cur < b - 16 && guard++ < 20) {
