@@ -42,7 +42,7 @@ npx serve vespa-raya
 4. **Hantaran 7–19 dalam jalan pilihan.** Ketiga-tiga jalan guna **benih rawak yang sama**, jadi bilangan, jarak dan masa reaksi sama. Hanya "kulit" halangan berbeza. Semua halangan tolak 1 nyawa.
 5. **Hantaran 20, Rumah Tok**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**.
 
-Jumlah halangan lebih kurang 20 (satu setiap rumah). Tetapan: `count`, `minGap` dan `CHASERS` dalam `game.js`. Tempoh main lebih kurang 1 minit setengah.
+Jumlah halangan 32: satu setiap rumah pada 3 hantaran pertama, kemudian kebanyakannya dua. Tetapan: `count`, `minGap` dan `CHASERS` dalam `game.js`. Tempoh main lebih kurang 1 minit setengah.
 
 | Peranan halangan | Kampung A: Kampung Ketupat (cerah, sawah) | Kampung B: Kampung Lemang (hujan lebat, jalan berbukit, hutan buluh) |
 | --- | --- | --- |

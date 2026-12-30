@@ -22,7 +22,7 @@ window.VRTB_CONFIG = {
 
   // Jalan pertandingan: semua pemain dapat susunan halangan & kuih yang SAMA supaya adil.
   // Tukar nombor untuk jalan baharu (cth. minggu baharu). 0 = jalan rawak setiap kali main.
-  courseSeed: 2176,
+  courseSeed: 2995,
 
   // Voucher ikut bilangan balang dihantar dalam satu permainan (terbaik dahulu).
   // Kod voucher TIDAK disimpan di sini: isi dalam helaian "Voucher" di Google Sheet.
