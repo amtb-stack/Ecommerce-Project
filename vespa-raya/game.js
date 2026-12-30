@@ -93,7 +93,7 @@ const HURT_TEXT = {
   bonggol: 'BUK! BONGGOL!', tong: 'KELENTANG! TONG GOLEK!', mercun: 'POM! MERCUN!', guni: 'GEDEBUK! GUNI BERAS!', durian: 'ALAMAK, DURIAN!',
   meriam: 'DUMM! MERIAM BULUH!', motor: 'DUM! MOTOR TERLEPAS!', batang: 'TUK! BATANG BULUH!', banjir: 'BASAH KUYUP!',
   dahan: 'PRAK! DAHAN PATAH!', petir: 'ZZZT! KENA RENJATAN!', kayu: 'DUM! KAYU GOLEK!',
-  kon: 'PLAK! KON JALAN!', korek: 'ADOI! JALAN KENA KOREK!', kereta: 'DUM! KERETA ROSAK!', teksi: 'PIN! TEKSI LAJU!', bas: 'PONN! BAS MINI!', bomba: 'PSSH! PAIP BOCOR!', pasu: 'PRANG! PASU BUNGA!', paip: 'DUM! PAIP GOLEK!',
+  kon: 'PLAK! KON JALAN!', berlubang: 'GEDEGANG! JALAN BERLUBANG!', kereta: 'DUM! KERETA ROSAK!', teksi: 'PIN! TEKSI LAJU!', bas: 'PONN! BAS MINI!', bomba: 'PSSH! PAIP BOCOR!', pasu: 'PRANG! PASU BUNGA!', paip: 'DUM! PAIP GOLEK!',
   lubang: 'ALAMAK! LUBANG!', batu: 'ADUH! BATU!', tahi: 'EEE! SELUT!',
   tayar: 'BOING! TAYAR GOLEK!', kelapa: 'BUK! KELAPA!', parit: 'PLUP! MASUK PARIT!',
 };
@@ -1521,7 +1521,7 @@ const CHASERS = { 13: 0, 19: 1 };                          // hentian yang ada p
 const ROLE_TYPE = {
   ketupat: { tap: 'mercun', hold: 'guni', drop: 'durian', rhythm: 'meriam', steal: 'wau', chaser: 'motor' },
   lemang: { tap: 'batang', hold: 'banjir', drop: 'dahan', rhythm: 'petir', steal: 'payung', chaser: 'kayu' },
-  bandar: { tap: 'kon', hold: 'korek', drop: 'pasu', rhythm: 'bomba', steal: 'akhbar', chaser: 'paip' },
+  bandar: { tap: 'kon', hold: 'berlubang', drop: 'pasu', rhythm: 'bomba', steal: 'akhbar', chaser: 'paip' },
 };
 const ROLE_DIM = { bonggol: [18, 5], tong: [34, 9], batu: [15, 11], tap: [14, 8], hold: [32, 12], drop: [16, 10], rhythm: [26, 10], steal: [14, 12] };
 const RHYTHM_PERIOD = 1.5, RHYTHM_ON = 0.4;
@@ -1848,7 +1848,7 @@ function updateObstacles(dt) {
     if (o.hit || o.tutor || p.inv > 0 || p.splashT > 0) continue;
     const osx = o.x - G.cam;
     let hit = false;
-    if (o.type === 'lubang' || o.type === 'banjir' || o.type === 'korek') hit = p.grounded && overlap(PX + 13, PX + 29, osx + 5, osx + o.w - 5);
+    if (o.type === 'lubang' || o.type === 'banjir' || o.type === 'berlubang') hit = p.grounded && overlap(PX + 13, PX + 29, osx + 5, osx + o.w - 5);
     else if (o.role === 'drop') hit = o.state === 'ground' ? (overlap(PX + 13, PX + 30, osx + 3, osx + o.w - 3) && p.y > GY - o.h + 3) : o.state === 'fall' ? (overlap(PX + 10, PX + 32, osx + 2, osx + o.w - 2) && o.fy + 5 > p.y - 30 && o.fy - 5 < p.y) : false;
     else if (o.role === 'rhythm') hit = rhythmState(o).on && p.y > GY - 10 && overlap(PX + 13, PX + 30, osx + 2, osx + o.w - 2);
     else if (o.role === 'steal') hit = o.state === 'go' && overlap(PX + 13, PX + 30, osx + 2, osx + o.w - 2) && p.y > GY - o.h + 3;
@@ -2212,11 +2212,20 @@ function drawObsOne(c, o, sx, f, lem) {
         if (f) { c.fillStyle = '#ffd447'; c.fillRect(sx + 11, GY - 15, 1, 1); c.fillRect(sx + 12, GY - 14, 1, 1); c.fillStyle = '#ff7a2a'; c.fillRect(sx + 10, GY - 14, 1, 1); }
         break;
       case 'kon': c.drawImage(S.kon, sx - 1, GY - 10); break;
-      case 'korek': {                                                       // lubang korek jalan
-        const y0 = ROAD_TOP + 4, h0 = ROAD_BOT - ROAD_TOP - 8; c.fillStyle = '#8a7a66'; c.fillRect(sx - 2, y0 - 1, o.w + 4, h0 + 2); c.fillStyle = '#5a4030'; c.fillRect(sx, y0, o.w, h0); c.fillStyle = '#33231c'; c.fillRect(sx + 2, y0 + 3, o.w - 4, h0 - 5);
-        c.fillStyle = '#8a94a4'; c.fillRect(sx + 2, y0 + 10, o.w - 4, 3); c.fillStyle = '#c4ccd6'; c.fillRect(sx + 2, y0 + 10, o.w - 4, 1); c.fillStyle = '#7a5a40'; for (let k = 0; k < 7; k++) c.fillRect(sx + 3 + (k * 11) % (o.w - 6), y0 + 5 + (k * 7) % 12, 2, 1);
-        for (let k = 0; k < o.w + 2; k += 5) { c.fillStyle = (k / 5) % 2 ? '#2a2630' : '#ffb01a'; c.fillRect(sx - 1 + k, GY - 21, Math.min(5, o.w + 2 - k), 4); } c.fillStyle = '#8a94a4'; c.fillRect(sx, GY - 21, 1, 9); c.fillRect(sx + o.w - 1, GY - 21, 1, 9);
-        if (Math.floor(G.anim * 4) % 2) { c.fillStyle = '#ffdf5a'; c.fillRect(sx + o.w / 2 - 1, GY - 24, 3, 3); G.lights.push({ x: sx + o.w / 2, y: GY - 22, r: 12, i: 0.7 }); } break;
+      case 'berlubang': {                                                   // jalan berlubang: satu lubang besar, dua kecil, tar retak
+        const L1 = (cx, cy, rx, ry) => {                                    // lubang tepi bergerigi, dasar gelap berbatu
+          for (let y = -ry; y <= ry; y++) {
+            const t = y / (ry + 0.6), w = rx * Math.sqrt(1 - t * t), a = Math.round(cx - w + hash(cx - sx + y * 5) * 1.6), b = Math.round(cx + w + hash(cx - sx + y * 9 + 3) * 1.6), yy = cy + y;
+            c.fillStyle = '#a39cb0'; c.fillRect(a - 1, yy, b - a + 2, 1);
+            if (Math.abs(y) < ry) { c.fillStyle = y < -ry + 3 ? '#0f0d16' : '#241f2e'; c.fillRect(a + 1, yy, b - a - 2, 1); }
+          }
+        };
+        const x = sx, y = GY; c.fillStyle = '#2f2a3a';                       // retak
+        for (const [a, b, dx, dy, n] of [[1, -4, -1, -1, 5], [0, 3, -1, 1, 4], [31, -4, 1, -1, 5], [32, 2, 1, 1, 5], [14, -10, 1, -1, 4]]) for (let k = 0; k < n; k++) c.fillRect(x + a + dx * k, y + b + dy * (k >> 1), 1, 1);
+        L1(x + 16, y - 1, 15, 7); L1(x + 36, y + 5, 4, 2); L1(x - 5, y - 9, 4, 2);
+        c.fillStyle = '#6a6278'; for (const [a, b] of [[10, 2], [17, 3], [23, 1]]) c.fillRect(x + a, y + b, 3, 2); c.fillStyle = '#8f87a0'; for (const [a, b] of [[10, 2], [17, 3], [23, 1]]) c.fillRect(x + a, y + b, 2, 1);
+        c.fillStyle = PAL.ink; for (const [a, b] of [[-3, 1], [33, -8], [6, 7]]) c.fillRect(x + a - 1, y + b - 1, 5, 4); c.fillStyle = '#8f87a0'; for (const [a, b] of [[-3, 1], [33, -8], [6, 7]]) c.fillRect(x + a, y + b, 3, 2); c.fillStyle = '#c4bdd0'; for (const [a, b] of [[-3, 1], [33, -8], [6, 7]]) c.fillRect(x + a, y + b, 2, 1);   // serpihan tar
+        G.lights.push({ x: x + 16, y: y - 1, r: 30, i: 0.55 }); break;
       }
       case 'kereta': {                                                      // kereta rosak: lampu kecemasan & asap
         c.fillStyle = 'rgba(20,10,30,0.3)'; c.fillRect(sx - 2, GY - 1, o.w + 4, 2); c.drawImage(S.kereta[1], sx - 4, GY - 22);
@@ -3317,7 +3326,7 @@ function hurt(kind, o, force) {
   G.jatuh.push({ x: PX - 2, y: p.y - 38, vx: 118, vy: -125, r: 0, pecah: false });
   G.lives = Math.max(0, G.lives - 1); G.combo = 0; p.inv = 1.7; G.slowT = SLOW_T; G.turboT = 0; G.shake = 0.35; G.flash = 0.22;
   Sfx.duck(0.35, 0.9); Sfx.hit(); vibrate(90);
-  if (kind === 'guni') Sfx.thud(); else if (kind === 'mercun') Sfx.pom(); else if (kind === 'batang') Sfx.tuk(); else if (kind === 'banjir' || kind === 'bomba') Sfx.splash(); else if (kind === 'kon') Sfx.tuk(); else if (kind === 'pasu') Sfx.kaca(); else if (kind === 'korek' || kind === 'paip') Sfx.thud(); else if (kind === 'kereta' || kind === 'teksi' || kind === 'bas') { Sfx.horn(); Sfx.klang(); } else if (kind === 'kayu') { Sfx.thud(); Sfx.krak(); } else if (kind === 'petir') Sfx.zap(); else if (kind === 'tong') Sfx.klang(); else if (kind === 'tayar') Sfx.golek();
+  if (kind === 'guni') Sfx.thud(); else if (kind === 'mercun') Sfx.pom(); else if (kind === 'batang') Sfx.tuk(); else if (kind === 'banjir' || kind === 'bomba') Sfx.splash(); else if (kind === 'kon') Sfx.tuk(); else if (kind === 'pasu') Sfx.kaca(); else if (kind === 'berlubang' || kind === 'paip') Sfx.thud(); else if (kind === 'kereta' || kind === 'teksi' || kind === 'bas') { Sfx.horn(); Sfx.klang(); } else if (kind === 'kayu') { Sfx.thud(); Sfx.krak(); } else if (kind === 'petir') Sfx.zap(); else if (kind === 'tong') Sfx.klang(); else if (kind === 'tayar') Sfx.golek();
   const msg = (isLemang() && HURT_LEMANG[kind]) || HURT_TEXT[kind] || 'ADUH!';
   popup(msg, PX + 50, GY - 56, '#ff7b7b', 6.5, 1.2);
   G.hitstop = 0.08;
@@ -3327,7 +3336,7 @@ function hurt(kind, o, force) {
     if (kind === 'petir') { G.lightning = 1; for (let k = 0; k < 6; k++) G.particles.push({ x: hx + rr(-10, 10), y: hy + rr(-10, 4), vx: rr(-60, 60), vy: -rr(20, 80), g: 200, life: 0.4, max: 0.4, color: pick(['#8ff0ff', '#ffffff', '#fff6b0']), size: 2, world: true }); }
     if (kind === 'kayu') { debris(hx, GY - 10, 8, [S.chips.wood, S.chips.leaf]); G.shake = 0.55; }
     if (kind === 'kon' || kind === 'paip' || kind === 'pasu') { burst(hx, GY - 8, 18, { kon: ['#ff8a2a', '#ffffff', '#c85a1a'], paip: ['#ccccc4', '#a8a8a4', '#84847e'], pasu: ['#b5653a', '#3f9a4a', '#ff7ab0'] }[kind], { ang: -Math.PI / 2, spread: 1.3, min: 40, max: 130, g: 260, life: 0.8, size: 2 }); if (kind === 'paip') G.shake = 0.55; }
-    if (kind === 'korek') burst(hx - 8, GY - 4, 14, ['#7a5a34', '#5c4224', '#a07c4c'], { ang: -Math.PI / 2, spread: 1, min: 50, max: 120, g: 320, life: 0.6, size: 2 });
+    if (kind === 'berlubang') burst(hx - 8, GY - 4, 14, ['#8f87a0', '#4a4458', '#c4bdd0'], { ang: -Math.PI / 2, spread: 1, min: 50, max: 120, g: 320, life: 0.6, size: 2 });
     if (kind === 'banjir' || kind === 'bomba') burst(hx - 8, GY - 4, 14, ['#bfe6ff', '#ffffff', '#7fb8d8'], { ang: -Math.PI / 2, spread: 1, min: 50, max: 120, g: 320, life: 0.6, size: 2 });
     if (kind === 'tong') debris(hx, GY - 8, 5, [S.bolt, S.chips.coco]);
     if (kind === 'motor' || kind === 'kereta' || kind === 'teksi' || kind === 'bas') { fx('explo', hx - 16, hy + 2, { dur: 0.5, sc: 1 }); debris(hx, GY - 10, 5, [S.bolt]); G.shake = 0.55; }
@@ -4002,7 +4011,7 @@ function setupFrame(name) {
     G.phaseIdx = phaseOfTod(tod);
     if (village) { rand = mulberry32(houseIdx * 7 + 5); addDecor(L0(), G.cam - 60, G.cam + W + 40, village); sortLevel(L0()); }
   };
-  const obs = (type, sx, extra = {}) => { const dims = { lubang: [22, 3], batu: [15, 11], tahi: [14, 6], kelapa: ROLE_DIM.drop, bonggol: ROLE_DIM.bonggol, tong: ROLE_DIM.ayam, mercun: ROLE_DIM.tap, batang: ROLE_DIM.tap, guni: ROLE_DIM.hold, banjir: ROLE_DIM.hold, durian: ROLE_DIM.drop, dahan: ROLE_DIM.drop, meriam: ROLE_DIM.rhythm, petir: ROLE_DIM.rhythm, wau: ROLE_DIM.steal, payung: ROLE_DIM.steal, kon: ROLE_DIM.tap, korek: ROLE_DIM.hold, kereta: ROLE_DIM.hold, pasu: ROLE_DIM.drop, bomba: ROLE_DIM.rhythm, akhbar: ROLE_DIM.steal }[type]; const role = { mercun: 'tap', batang: 'tap', guni: 'hold', banjir: 'hold', durian: 'drop', dahan: 'drop', meriam: 'rhythm', petir: 'rhythm', wau: 'steal', payung: 'steal', kon: 'tap', korek: 'hold', kereta: 'hold', pasu: 'drop', bomba: 'rhythm', akhbar: 'steal' }[type] || type; G.level.obs.push({ type, role, x: at(sx), w: dims[0], h: dims[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1, ...extra }); G.level.obs.sort((a, b) => a.x - b.x); };
+  const obs = (type, sx, extra = {}) => { const dims = { lubang: [22, 3], batu: [15, 11], tahi: [14, 6], kelapa: ROLE_DIM.drop, bonggol: ROLE_DIM.bonggol, tong: ROLE_DIM.ayam, mercun: ROLE_DIM.tap, batang: ROLE_DIM.tap, guni: ROLE_DIM.hold, banjir: ROLE_DIM.hold, durian: ROLE_DIM.drop, dahan: ROLE_DIM.drop, meriam: ROLE_DIM.rhythm, petir: ROLE_DIM.rhythm, wau: ROLE_DIM.steal, payung: ROLE_DIM.steal, kon: ROLE_DIM.tap, berlubang: ROLE_DIM.hold, kereta: ROLE_DIM.hold, pasu: ROLE_DIM.drop, bomba: ROLE_DIM.rhythm, akhbar: ROLE_DIM.steal }[type]; const role = { mercun: 'tap', batang: 'tap', guni: 'hold', banjir: 'hold', durian: 'drop', dahan: 'drop', meriam: 'rhythm', petir: 'rhythm', wau: 'steal', payung: 'steal', kon: 'tap', berlubang: 'hold', kereta: 'hold', pasu: 'drop', bomba: 'rhythm', akhbar: 'steal' }[type] || type; G.level.obs.push({ type, role, x: at(sx), w: dims[0], h: dims[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1, ...extra }); G.level.obs.sort((a, b) => a.x - b.x); };
   const item = (type, sx, y, k = 0) => { G.level.items.push({ type, k, x: at(sx), y, taken: false }); G.level.items.sort((a, b) => a.x - b.x); };
   const cross = (sx, len, broken) => { const gw = 40; G.level.crossings.push({ x: at(sx), len, broken, gap: broken ? [at(sx) + (len - gw) / 2, at(sx) + (len + gw) / 2] : null }); G.level.crossings.sort((a, b) => a.x - b.x); if (broken) G.level.signs.push({ x: at(sx) - 30 }); };
   switch (name) {
@@ -4147,7 +4156,7 @@ function setupFrame(name) {
       stage(20, 112, 0.88, 'bandar'); G.score = 58.1; G.lives = 2; G.kuih = 54; obs('pasu', 192, { state: 'fall', fy: 236 });
       break;
     case 'kg-c-bas':
-      stage(20, 340, 0.8, 'bandar'); G.score = 55.4; G.kuih = 52; obs('korek', 150); G.player.y = GY - 46; G.player.vy = -40; G.player.grounded = false; G.chaser = { type: 'bas', x: 6, warn: 0, hit: false, passed: false, hitT: 0, ex: 0, honk2: true };
+      stage(20, 340, 0.8, 'bandar'); G.score = 55.4; G.kuih = 52; obs('berlubang', 150); G.player.y = GY - 46; G.player.vy = -40; G.player.grounded = false; G.chaser = { type: 'bas', x: 6, warn: 0, hit: false, passed: false, hitT: 0, ex: 0, honk2: true };
       break;
     case 'kg-c-tok':
       stage(21, 24, 0.97, 'bandar'); G.score = 77.8; G.lives = 2; G.kuih = 70; G.delivered = 17; rand = mulberry32(3);

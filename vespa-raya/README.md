@@ -54,7 +54,7 @@ Jumlah halangan lebih kurang 20 (satu setiap rumah). Tetapan: `count`, `minGap` 
 | Curi markah (tak hilang nyawa) | Wau putus tali sambar kuih | Payung makcik terbang |
 | Rumah | Rumah kampung tebar layar | Rumah Kutai: tiang tinggi, dinding kelarai, atap limas nipah |
 
-**Jalan C: Bandar Kuala Lumpur.** Trafik di latar (`LORONG`) hanya hiasan. Halangan: kon, jalan dikorek / kereta rosak, pasu jatuh, pili air bocor, surat khabar terbang; pengejar teksi, paip golek dan bas mini. Peranan, saiz dan jarak halangan sama dengan Jalan A dan B.
+**Jalan C: Bandar Kuala Lumpur.** Trafik di latar (`LORONG`) hanya hiasan. Halangan: kon, jalan berlubang / kereta rosak, pasu jatuh, pili air bocor, surat khabar terbang; pengejar teksi, paip golek dan bas mini. Peranan, saiz dan jarak halangan sama dengan Jalan A dan B.
 
 Di Kampung B penunggang tidak memakai baju hujan: baju Melayunya basah lencun dengan air menitik. Hujan berhenti dekat Rumah Tok.
 
