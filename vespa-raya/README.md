@@ -42,7 +42,7 @@ npx serve vespa-raya
 4. **Hantaran 7–19 dalam jalan pilihan.** Ketiga-tiga jalan guna **benih rawak yang sama**, jadi bilangan, jarak dan masa reaksi sama. Hanya "kulit" halangan berbeza. Semua halangan tolak 1 nyawa.
 5. **Hantaran 20, Rumah Tok**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**.
 
-Jumlah halangan 38 (termasuk 4 pengejar dari belakang): satu setiap rumah pada 2 hantaran pertama, kemudian kebanyakannya dua. Tetapan: `count`, `minGap` dan `CHASERS` dalam `game.js`. Tempoh main lebih kurang 1 minit setengah.
+Jumlah halangan 37 (termasuk 4 pengejar dari belakang): satu setiap rumah pada 2 hantaran pertama, kemudian kebanyakannya dua. Laju motor sama sepanjang jalan (`SPEED`). Tetapan: `count`, `minGap` dan `CHASERS` dalam `game.js`. Tempoh main lebih kurang 1 minit 40 saat.
 
 | Peranan halangan | Kampung A: Kampung Ketupat (cerah, sawah) | Kampung B: Kampung Lemang (hujan lebat, jalan berbukit, hutan buluh) |
 | --- | --- | --- |
@@ -92,7 +92,8 @@ Nyawa habis → skrin "ALAHAI! OPPS!".
 - Helaian **Tebusan** mencatat siapa dapat kod apa.
 - Tahap balang: `contest.tiers` (`config.js`) dan `HAD_BALANG` (`Code.gs`) mesti sama. Tempoh: `TARIKH_MULA`, `TARIKH_TAMAT` (`Code.gs`).
 - **Gelaran & kad kongsi**: ubah ayat dalam `GELARAN` (`game.js`). Skrin KOLEKSI ada 4 kad (`KAD`): terbuka pada 4, 7, 10 dan 13 balang mengikut rekod terbaik pemain.
-- **Laju**: `TURBO_T`/`TURBO_K` (laju seketika selepas SEMPURNA), `SLOW_T`/`SLOW_K` (perlahan selepas langgar).
+- **Booster** (pilihan): 4 cincin kilat di jalan kosong (`BOOSTER`, `letakBooster`); perlu lompat untuk ambil. `TURBO_T`/`TURBO_K` = 3.5 saat, 50% lebih laju, tamat jika terlanggar.
+- **Perlahan**: `SLOW_T`/`SLOW_K` (perlahan selepas langgar).
 - **Rupa pelanggan**: setiap nama ada pakaian dan barang sendiri dalam `WARGA` (`game.js`).
 - **Kirim Kuih**: nama kuih dalam `KUIH`, ucapan dalam `UCAPAN`. Pautan `#kirim=<kuih>.<ucapan>&dari=<nama>&k=<balang>`; bahagian selepas `#` tidak dihantar ke pelayan.
 - Skor 100 mata (hantaran 30, elak 25, nyawa 15, masa 15, kuih 15) hanya untuk keseronokan. `courseSeed` memberi jalan yang sama kepada semua pemain.
@@ -158,7 +159,7 @@ Tiada data pemain dipapar kepada umum.
 ## Pratonton setiap frame
 
 Tambah `?frame=<nama>` pada URL untuk paparan statik satu skrin:
-`menu`, `latihan-1`, `latihan-2`, `latihan-3`, `pdpa`, `caramain`, `jalan`, `simpang`, `kg-a1`, `kg-a2`, `kg-b1`, `kg-b2`, `kg-b-malam`, `opah`, `jatuh`, `keputusan`, `langgar`, `aset`, `aset2`.
+`menu`, `latihan-1`, `latihan-2`, `latihan-3`, `booster`, `booster-laju`, `pdpa`, `caramain`, `jalan`, `simpang`, `kg-a1`, `kg-a2`, `kg-b1`, `kg-b2`, `kg-b-malam`, `opah`, `jatuh`, `keputusan`, `langgar`, `aset`, `aset2`.
 
 ## Di mana nak ubah
 

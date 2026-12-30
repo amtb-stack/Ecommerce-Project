@@ -16,7 +16,7 @@ const TUTOR = 2;                // rumah latihan di awal (tidak dikira)
 const TOTAL = 20;               // rumah yang dikira
 const STOPS = TUTOR + TOTAL;    // semua hentian di jalan
 const JUMP_V = 330, GRAV = 1000, HOLD_G = 0.7;
-const SPEED_MIN = 104, SPEED_MAX = 168;
+const SPEED = 108;                                          // laju biasa, sama sepanjang jalan (booster sahaja yang melajukan)
 const FONT_PIX = '"Press Start 2P", monospace';
 const FONT_BODY = '"Pixelify Sans", "Trebuchet MS", sans-serif';
 const QS = new URLSearchParams(location.search);
@@ -1102,6 +1102,7 @@ function buildSprites() {
   S.opah = [0, 1].map((f) => sprite(16, 27, (g) => drawOpahLady(g, f)));
   S.tong = [0, 1, 2].map((f) => sprite(16, 15, (g) => drawTong(g, f)));
   S.tempurung = [0, 1].map((f) => sprite(9, 9, (g) => drawTempurung(g, f)));
+  S.booster = sprite(17, 17, (g) => { g.circ(8, 8, 8, '#c8862a'); g.circ(8, 8, 7, '#ffd447'); g.circ(8, 8, 5.4, '#fff3b0'); g.poly([[9, 2], [4, 9], [8, 9], [7, 14], [12, 7], [8.6, 7], [11, 2]], '#e8640a'); });
   S.duit = sprite(11, 14, drawDuit);
   S.mercun = sprite(16, 13, (g) => { g.oy = 3; drawMercun(g); });
   S.guni = [0, 1].map((f) => sprite(40, 24, (g) => drawGuni(g, f)));
@@ -1456,6 +1457,7 @@ const Sfx = {
   land() { if (!this.ctx) return; const t = this.at(); this.env('sine', 80, t, 0.09, 0.26, this.master, { f0: 150, glide: 0.05 }); this.noiseHit(t, 0.06, 0.15, 'lowpass', 1100); },
   klik() { if (!this.ctx) return; this.kompang(this.at(), 0.4, false, this.master); },
   combo() { if (!this.ctx) return; const t = this.at(0.3); [0, 0.1, 0.2, 0.3, 0.4].forEach((d, i) => this.kompang(t + d, 0.2 + i * 0.05, i === 0 || i === 4, this.master)); },
+  laju() { if (!this.ctx) return; const t = this.at(); this.env('sawtooth', 520, t, 0.4, 0.035, this.master, { f0: 130, glide: 0.38, attack: 0.05 }); this.noiseHit(t, 0.45, 0.08, 'bandpass', 1500, 0.8); ['A5', 'D6'].forEach((n, i) => this.bonang(noteF(n), t + 0.3 + i * 0.07, 0.09, this.master)); },
   voucher() {                                                               // capai tahap voucher: paluan kompang + tangga keromong
     if (!this.ctx) return; const t = this.at(0.35); this.duck(0.4, 1.7);
     [0, 0.12, 0.24, 0.36, 0.42, 0.48].forEach((d, i) => this.kompang(t + d, 0.34, i % 3 === 0, this.master));
@@ -1509,7 +1511,6 @@ function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } cat
 // Penjana tahap
 // ============================================================
 function phaseOfIdx(i) { return i < 7 ? 0 : i < 12 ? 1 : i < 17 ? 2 : 3; }
-function speedAtIdx(i) { return lerp(SPEED_MIN, SPEED_MAX, i / (STOPS - 1)); }
 
 // ============================================================
 // Laluan: 2 rumah latihan -> jalan bersama (hantaran 1-6) -> SIMPANG (pilih dalam 5 saat) -> Jalan A / B / C (7-19) -> Rumah Tok (20)
@@ -1518,6 +1519,8 @@ function speedAtIdx(i) { return lerp(SPEED_MIN, SPEED_MAX, i / (STOPS - 1)); }
 // ============================================================
 const SHARED_STOPS = TUTOR + 6;
 const CHASERS = { 11: 0, 14: 1, 17: 0, 20: 1 };                          // hentian yang ada pengejar dari belakang (sahaja)
+const BOOSTER = new Set([4, 9, 13, 18]);                    // hentian yang ada booster (pilihan) sebelum halangannya
+function letakBooster(L, x) { L.items.push({ type: 'booster', x: x + 74, y: GY - 52, taken: false }); return x + 140; }   // jalan kosong: ruang lompat & mendarat tanpa halangan
 const ROLE_TYPE = {
   ketupat: { tap: 'mercun', hold: 'guni', drop: 'durian', rhythm: 'meriam', steal: 'wau', chaser: 'motor' },
   lemang: { tap: 'batang', hold: 'banjir', drop: 'dahan', rhythm: 'petir', steal: 'payung', chaser: 'kayu' },
@@ -1541,8 +1544,9 @@ function buildLevel(seed, decorOnly = false) {
   let x = 300;
   const n = decorOnly ? STOPS : SHARED_STOPS;
   for (let i = 0; i < n; i++) {
-    const ph = phaseOfIdx(i), sp = speedAtIdx(i);
-    const tutor = !decorOnly && i < TUTOR, hx = tutor ? x + (i ? 330 : 40) : x + Math.round(lerp(360, 540, i / (STOPS - 1))) + ri(-15, 15);
+    const ph = phaseOfIdx(i), sp = SPEED;
+    if (!decorOnly && BOOSTER.has(i)) x = letakBooster(L, x);
+    const tutor = !decorOnly && i < TUTOR, hx = tutor ? x + (i ? 330 : 40) : x + Math.round(lerp(340, 440, i / (STOPS - 1))) + ri(-15, 15);
     const orang = !decorOnly && i === 5;
     if (tutor) { if (i) L.obs.push({ type: 'lubang', role: 'basic', tutor: true, x: x + 120, w: 22, h: 3, hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1 }); }
     else if (!decorOnly) fillHazards(L, x + 20, hx - 70, i, ph, sp, 'shared');
@@ -1592,9 +1596,10 @@ function extendLevel(L, village) {
   const kets = new Set([15]);
   let x = L.forkX + 260;
   for (let i = SHARED_STOPS; i < STOPS; i++) {
-    const ph = phaseOfIdx(i), sp = speedAtIdx(i), j = i - SHARED_STOPS + 1, last = i === STOPS - 1;
+    const ph = phaseOfIdx(i), sp = SPEED, j = i - SHARED_STOPS + 1, last = i === STOPS - 1;
+    if (BOOSTER.has(i)) x = letakBooster(L, x);
     const kind = last ? 'opah' : (j % 3 === 0 ? 'orang' : 'house');
-    const hx = x + Math.round(lerp(360, 540, i / (STOPS - 1))) + ri(-15, 15) + (last ? 160 : 0);
+    const hx = x + Math.round(lerp(340, 440, i / (STOPS - 1))) + ri(-15, 15) + (last ? 160 : 0);
     fillHazards(L, x + 20, hx - 70 - (last ? 190 : 0), i, ph, sp, 'kampung', village);
     if (kets.has(i)) L.items.push({ type: 'ketupat', x: hx - 40, y: GY - 46, taken: false });
     if (last) L.joinX = hx - 160;
@@ -2808,6 +2813,13 @@ function drawItems(c) {
     if (it.taken) continue;
     const sx = Math.round(it.x - G.cam); if (sx > W + 20) break; if (sx < -20) continue;
     const by = hillDy(sx) + Math.round(it.y + Math.sin(G.anim * 4 + it.x * 0.1) * 1.5);
+    if (it.type === 'booster') {                                             // cincin kilat + anak panah lompat di jalan
+      const dy = hillDy(sx), k = Math.floor(G.anim * 6) % 3; G.lights.push({ x: sx, y: by, r: 26, i: 0.9 });
+      c.fillStyle = `rgba(255,212,71,${0.25 + 0.15 * Math.sin(G.anim * 8)})`; pixCircle(c, sx, by, 13); c.drawImage(S.booster, sx - 9, by - 9);
+      for (let q = 0; q < 3; q++) { c.fillStyle = q === k ? '#ffd447' : 'rgba(255,212,71,0.35)'; const yy = GY - 8 - q * 9 + dy; for (let w = 0; w < 5; w++) { c.fillRect(sx - w - 1, yy + w, 2, 2); c.fillRect(sx + w, yy + w, 2, 2); } }
+      text(c, 'BOOSTER', clamp(sx, 34, W - 34), by - 24, { size: 6, color: '#ffd447' }); text(c, 'NAK LAJU? LOMPAT!', clamp(sx, 50, W - 50), by - 15.5, { size: 8, font: FONT_BODY, color: '#ffffff', ow: 2 });
+      continue;
+    }
     let spr = it.type === 'jar' ? S.jar : it.type === 'ketupat' ? S.ketupat : it.type === 'duit' ? S.duit : S.kuih[it.k];
     c.drawImage(spr, sx - (spr.width >> 1), by - (spr.height >> 1));
     if ((it.type !== 'kuih' || (Math.floor(G.anim * 2 + it.x) % 5 === 0)) && Math.sin(G.anim * 6 + it.x) > 0.7) {
@@ -3104,7 +3116,7 @@ function render() {
   if (menu) drawPlayer(wc, G.menuScale, 30);
   else drawPlayer(wc);
   drawPackages(wc);
-  drawJatuh(wc); drawFx(wc);
+  if (!menu) drawBooster(wc); drawJatuh(wc); drawFx(wc);
   if (hillOn()) { wc.fillStyle = '#285a30'; wc.fillRect(0, H - 34, W, 34); warpHill(wc, ROAD_BOT - 3, H, drawFrontHill); } else if (lem) drawFrontR(wc); else if (ben) drawFrontK(wc, t); else drawFrontCanal(wc);
   drawParticles(wc, G.particles, true);
   if (menu) { drawPantulan(wc); wc.fillStyle = PAL.grass; wc.fillRect(0, H, W, MENU_LIFT); G.lights.forEach((l) => { l.y -= MENU_LIFT; }); wc.translate(0, MENU_LIFT); } else if (!ben) drawForeground(wc);
@@ -3213,7 +3225,7 @@ function drawAssetSheet2(c) {
 // ---- Peraturan menang: 100 mata = hantaran 30 + elak 25 + nyawa 15 + masa 15 + kuih 15 ----
 const MATA = { hantar: 30, elak: 25, nyawa: 15, masa: 15, kuih: 15 };
 const KUIH_PENUH = 0.9;                                    // kutip 90% kuih = mata penuh (ada kuih yang bertindih dengan laluan elak)
-const MASA_LAJU = 3, MASA_LAMBAT = -4;                     // saat lebih awal / lewat daripada masa sasaran untuk 15 / 0 mata
+const MASA_LAJU = 5, MASA_LAMBAT = -4;                     // saat lebih awal / lewat daripada masa sasaran untuk 15 / 0 mata
 const KUIH_VAL = { kuih: 1, jar: 5, duit: 5 };
 // jumlah halangan & kuih sepanjang jalan (sama untuk Kampung A & B)
 function courseTotals(seed) {
@@ -3233,7 +3245,7 @@ function mataParts() {
   };
 }
 function syncScore() { if (!G.tot) return; const m = mataParts(); G.parts = m; G.score = r1(m.hantar + m.elak + m.kuih + m.nyawa + m.masa); }
-const TURBO_T = 1.5, TURBO_K = 0.15, SLOW_T = 2, SLOW_K = 0.5;                 // SEMPURNA = laju seketika; kena halangan = perlahan
+const TURBO_T = 3.5, TURBO_K = 0.5, SLOW_T = 2, SLOW_K = 0.5;                  // booster = laju 3.5 saat (tamat jika terlanggar); kena halangan = perlahan
 function dodge(ok, msg, x) {
   G.faced++; if (!ok) return;
   G.avoided++; popup(msg || 'ELAK!', x == null ? PX + 10 : x, GY - 50, '#8cff6a', msg ? 6 : 4.5, msg ? 1 : 0.6); updateHud();
@@ -3304,7 +3316,7 @@ function updatePlayer(dt) {
   // asap ekzos
   G.exT = (G.exT || 0) - dt;
   if (p.grounded && G.exT <= 0) { G.exT = 0.12; fx('puff', PX, GY - 8, { col: 'smoke', dur: 0.45, vx: -28, vy: -14, sc: 0.32 }); }
-  if (p.grounded && G.speed > 105 && Math.random() < dt * 6) fx('puff', PX + 6, GY - 3, { col: 'dust', dur: 0.35, vx: -40, sc: 0.35 });
+  if (p.grounded && G.speed > 115 && Math.random() < dt * 6) fx('puff', PX + 6, GY - 3, { col: 'dust', dur: 0.35, vx: -40, sc: 0.35 });
 }
 
 function splash() {
@@ -3365,6 +3377,15 @@ function updateJatuh(dt, scroll) {                                          // b
     }
   }
 }
+function drawBooster(c) {                                                    // api ekzos, garis laju & baki masa
+  if (G.turboT <= 0 || G.state !== 'play') return;
+  const y = G.player.y - 9, a = Math.min(1, G.turboT * 2);
+  c.save(); c.globalAlpha = a; const f = 9 + Math.floor(G.anim * 20) % 3 * 4;
+  for (const [col, l, h] of [['#e8640a', f + 6, 7], ['#ffb01a', f, 5], ['#fff3b0', f - 5, 3]]) { c.fillStyle = col; for (let x = 0; x < l; x += 2) { const q = Math.max(1, Math.round(h * (1 - x / l))); c.fillRect(PX - 1 - x, Math.round(y - q / 2), 2, q); } }
+  c.fillStyle = 'rgba(255,255,255,0.65)'; for (let k = 0; k < 14; k++) { const u = (G.anim * 2.6 + k * 0.37) % 1; c.fillRect(Math.round(W + 20 - u * (W + 80)), 96 + (k * 47) % 184, 26, 1); }
+  c.fillStyle = PAL.ink; c.fillRect(PX - 1, G.player.y - 50, 44, 6); c.fillStyle = '#ffd447'; c.fillRect(PX, G.player.y - 49, Math.round(42 * G.turboT / TURBO_T), 4);
+  c.restore(); G.lights.push({ x: PX - 6, y, r: 24, i: 0.9 });
+}
 function drawJatuh(c) {
   for (const j of G.jatuh) {
     if (j.pecah) { c.drawImage(S.pecah, Math.round(j.x - 13), GY - 5 + hillDy(j.x)); continue; }
@@ -3374,7 +3395,8 @@ function drawJatuh(c) {
 function collect(it) {
   it.taken = true;
   const x = it.x - G.cam;
-  if (it.type === 'kuih') { G.kuih++; Sfx.coin(); popup('+1', x, it.y - 10, '#fff6dc', 5, 0.6); }
+  if (it.type === 'booster') { G.turboT = TURBO_T; G.slowT = 0; Sfx.laju(); vibrate(40); popup('BOOSTER! LAJU!', PX + 60, GY - 84, '#ffd447', 8, 1.2); }
+  else if (it.type === 'kuih') { G.kuih++; Sfx.coin(); popup('+1', x, it.y - 10, '#fff6dc', 5, 0.6); }
   else if (it.type === 'duit') { G.kuih += KUIH_VAL.duit; Sfx.jar(); popup('DUIT RAYA! +5 KUIH', x, it.y - 12, '#7dff8a', 6); }
   else if (it.type === 'jar') { G.kuih += KUIH_VAL.jar; Sfx.jar(); popup('BALANG! +5 KUIH', x, it.y - 12, '#ffd447', 6); }
   else if (it.type === 'ketupat') {
@@ -3414,10 +3436,10 @@ function deliver() {                                                        // t
   h.state = 'done'; h.thanks = 1.8;
   G.delivered++; G.processed++; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo);
   const mult = comboMult(), perfect = acc > 0.62;
-  if (perfect) { G.perfects++; if (G.slowT <= 0) G.turboT = TURBO_T; }
+  if (perfect) G.perfects++;
   setTimeout(() => Sfx.deliver(perfect), 260);
   popup(`${G.delivered}/${TOTAL}`, PX + 30, GY - 60, '#ffd447', 8, 1.1);
-  popup(perfect ? 'SEMPURNA! LAJU!' : 'BAGUS!', PX + 30, GY - 74, perfect ? '#7dff8a' : '#ffffff', 6.5, 1.1);
+  popup(perfect ? 'SEMPURNA!' : 'BAGUS!', PX + 30, GY - 74, perfect ? '#7dff8a' : '#ffffff', 6.5, 1.1);
   if (CABAR && G.delivered === CABAR + 1) popup('SYABAS! LEPASI REKOD KAWAN!', W / 2, 112, '#8ff0b0', 6, 2);
   const tw = TIERS.find((t) => t.min === G.delivered); if (tw) { popup(`VOUCHER ${tw.no} DICAPAI!`, W / 2, 130, '#ffd447', 7, 2); Sfx.voucher(); }
   else if (G.combo % 5 === 0) Sfx.combo();
@@ -3507,7 +3529,7 @@ function updatePlay(dt) {
   const gapNear = L.crossings.some((c) => c.broken && c.gap[1] > G.cam + PX && c.gap[0] < G.cam + PX + 130);
   const pace = G.slowT > 0 && !gapNear ? 1 - SLOW_K * (G.slowT / SLOW_T) : G.turboT > 0 ? 1 + TURBO_K : 1;
   if (!G.tutor) G.par += dt * pace;                                                       // masa sasaran = masa jika laju biasa sepanjang jalan
-  G.speed = lerp(SPEED_MIN, SPEED_MAX, clamp(G.tod, 0, 1)) * (G.henti ? 0 : pace);
+  G.speed = SPEED * (G.henti ? 0 : pace);
   G.cam += G.speed * dt;
   G.tod = todAt(G.cam);
   const ph = phaseOfTod(G.tod);
@@ -3761,7 +3783,7 @@ function startGame(seed) {
   G.tot = courseTotals(sd); G.level = buildLevel(sd);
   G.chaser = null; G.chaserIdx = 0; G.lightning = 0; G.wipe = 0; G.rainStopped = false; G.ltT = null; 
   G.jatuh.length = 0; G.tutor = !FRAME; G.henti = null; G.tapT = -9; G.antri = 0;
-  Object.assign(G, { state: 'play', cam: 0, speed: SPEED_MIN, tod: 0, todForced: null, score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0, tayar: null, phaseIdx: 0, banner: null, countdown: 2.1, goTimer: 0, paused: false, jumps: 0, tayarIdx: 0, avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, recorded: false });
+  Object.assign(G, { state: 'play', cam: 0, speed: SPEED, tod: 0, todForced: null, score: 0, delivered: 0, processed: 0, lives: 3, combo: 0, bestCombo: 0, kuih: 0, time: 0, perfects: 0, tayar: null, phaseIdx: 0, banner: null, countdown: 2.1, goTimer: 0, paused: false, jumps: 0, tayarIdx: 0, avoided: 0, faced: 0, par: 0, turboT: 0, slowT: 0, recorded: false });
   G.player = newPlayer(); G.fx.length = 0; G.hitstop = 0; G.particles.length = 0; G.popups.length = 0; G.packages.length = 0; G.confetti.length = 0;
   hudCache = {}; buildHearts(); updateHud();
   $('jump-hint').classList.toggle('fade', G.tutor);
@@ -4065,6 +4087,10 @@ function setupFrame(name) {
       startGame(777); G.countdown = 0; G.tutor = true; $('jump-hint').classList.add('fade'); const L = G.level, n = +name.slice(-1);
       if (n > 1) L.houses[0].state = 'done'; if (n > 2) L.obs.find((o) => o.tutor).passed = true;
       const z = L.houses[n > 2 ? 1 : 0].zone; G.cam = n === 2 ? L.obs.find((o) => o.tutor).x - PX - 37 : (z[0] + z[1]) / 2 - PX - 19; G.henti = n === 2 ? 'lompat' : 'hantar'; G.anim = n === 2 ? 1.12 : 1.36; G.tapT = -9; break;
+    }
+    case 'booster': case 'booster-laju': {                                   // booster pilihan: sebelum & selepas diambil
+      stage(QS.get('n') ? 13 : 9, 520, QS.get('n') ? 0.86 : 0.42, QS.get('v') || 'ketupat'); L0().items = L0().items.filter((i) => i.type !== 'booster');
+      if (name === 'booster') item('booster', 142, GY - 52); else { G.turboT = 2.4; obs('batu', 176); G.player.y = GY - 20; G.player.grounded = false; G.speed = SPEED * 1.5; } break;
     }
     case 'banner':
       stage(14, 260, 0.56); G.banner = { mission: 'MISI 3', title: 'SENJA', sub: PHASES[2].sub, t: 1, dur: 2.4 }; G.score = 32.8;
