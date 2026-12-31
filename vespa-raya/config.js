@@ -22,7 +22,7 @@ window.VRTB_CONFIG = {
 
   // Jalan pertandingan: semua pemain dapat susunan halangan & kuih yang SAMA supaya adil.
   // Tukar nombor untuk jalan baharu (cth. minggu baharu). 0 = jalan rawak setiap kali main.
-  courseSeed: 2016,
+  courseSeed: 2017,
 
   // Tahap kesukaran: 'biasa' = versi pertandingan; 'gila' = versi cubaan, hampir mustahil (guna courseSeedGila).
   tahap: 'biasa',

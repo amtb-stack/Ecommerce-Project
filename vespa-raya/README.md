@@ -42,7 +42,7 @@ npx serve vespa-raya
 4. **Hantaran 7–19 dalam jalan pilihan.** Ketiga-tiga jalan guna **benih rawak yang sama**, jadi bilangan, jarak dan masa reaksi sama. Hanya "kulit" halangan berbeza. Semua halangan tolak 1 nyawa.
 5. **Hantaran 20, Rumah Tok**: rumah paling besar (gaya Rumah Melaka, tangga berjubin) dengan ketuhar **The Baker**.
 
-Jumlah halangan 36 (termasuk 4 pengejar dari belakang): satu pada hantaran pertama, kemudian dua, kadang-kadang tiga selepas simpang. Jarak makin rapat menjelang malam (`minGap`). Dari hentian `KEMBAR_DARI`, batu dan halangan kecil datang berkembar (dikira satu). Kuih asal (barisan dan lengkung) kekal; `taburKuih` menambah kuih tunggal yang perlu lompat di ruang kosong (`KUIH_JARAK`), sebagai bonus yang tidak dikira dalam jumlah sasaran. Kutip 80% daripada jumlah asal untuk mata penuh (`KUIH_PENUH`). Laju motor sama sepanjang jalan (`SPEED`). Tetapan: `count`, `minGap` dan `CHASERS` dalam `game.js`. Tempoh main lebih kurang 1 minit 50 saat.
+Jumlah halangan 39 (termasuk 4 pengejar dari belakang). **Rumah 1-10 mudah**: satu halangan setiap rumah, kemudian dua, berjarak luas, tiada pengejar. **Rumah 11-20 makin susah** (`SUSAH_DARI`): pengejar, sehingga tiga halangan, jarak makin rapat (`minGap`), dan dari `KEMBAR_DARI` batu dan halangan kecil datang berkembar (dikira satu). Kuih dalam barisan dan lengkung; kutip 80% untuk mata penuh (`KUIH_PENUH`). Laju motor sama sepanjang jalan (`SPEED`). Tetapan: `count`, `minGap` dan `CHASERS` dalam `game.js`. Tempoh main lebih kurang 1 minit 50 saat.
 
 | Peranan halangan | Kampung A: Kampung Ketupat (cerah, sawah) | Kampung B: Kampung Lemang (hujan lebat, jalan berbukit, hutan buluh) |
 | --- | --- | --- |
