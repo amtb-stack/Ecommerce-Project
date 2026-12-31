@@ -1659,22 +1659,18 @@ function extendLevel(L, village) {
   sortLevel(L);
 }
 
-// Kuih bertabur satu-satu sepanjang jalan, berjarak, pada 3 ketinggian: rendah = lalu sahaja, tengah = lompat, tinggi = lompat & tekan lama.
-// Menggantikan barisan kuih rapat. Rawak berasingan supaya susunan halangan tidak berubah.
-const KUIH_JARAK = [50, 78];
+// Kuih TAMBAHAN: satu-satu, berjarak, di ruang kosong antara susunan kuih asal. Tengah = lompat; tinggi = lompat & tekan lama.
+// Susunan asal tidak disentuh, dan tambahan ini tidak dikira dalam jumlah sasaran (bonus sahaja). Rawak berasingan supaya halangan tidak berubah.
+const KUIH_JARAK = [70, 110];
 function taburKuih(L, from, to) {
   const rng = mulberry32(L.seed * 17 + Math.round(from)), R = (a, b) => a + rng() * (b - a);
-  L.items = L.items.filter((it) => !(it.baris && it.x >= from && it.x < to));
   const hal = L.obs.concat(L.crossings.filter((c) => c.broken).map((c) => ({ x: c.gap[0], w: c.gap[1] - c.gap[0] })));
-  const ada = L.items.filter((it) => it.x >= from - 40 && it.x < to + 40);
-  for (let x = from; x < to; x += R(...KUIH_JARAK)) {
-    if (ada.some((it) => Math.abs(it.x - x) < (it.type === 'kuih' ? 24 : 34))) continue;
+  const ada = L.items.slice();
+  for (let x = from; x < to;) {
     const atas = hal.some((o) => x > o.x - 6 && x < o.x + o.w + 6), dekat = hal.some((o) => x > o.x - 66 && x < o.x + o.w + 40);
-    let y;
-    if (atas) y = GY - 58;                                                  // betul-betul atas halangan: ganjaran untuk lompatan tepat
-    else if (dekat) { if (rng() < 0.45) continue; y = GY - 12; }                                            // dekat halangan: rendah sahaja, supaya tidak memerangkap
-    else { const u = rng(); y = u < 0.12 ? GY - 12 : u < 0.68 ? GY - 62 : GY - 98; }
-    L.items.push({ type: 'kuih', k: Math.floor(rng() * 4), x: Math.round(x), y, taken: false });
+    if ((dekat && !atas) || ada.some((it) => Math.abs(it.x - x) < 36)) { x += 6; continue; }      // jangan memerangkap dekat halangan, jangan rapat dengan kuih asal
+    L.items.push({ type: 'kuih', k: Math.floor(rng() * 4), x: Math.round(x), y: atas ? GY - 58 : rng() < 0.7 ? GY - 62 : GY - 98, taken: false, tambahan: true });
+    x += R(...KUIH_JARAK);
   }
 }
 function addDecor(L, from, to, village) {
@@ -1718,7 +1714,7 @@ function fillHazards(L, a, b, i, ph, sp, seg, village) {
       cur += len + minGap;
     } else if (role === 'kuih' || role === 'duit') {
       const n = ri(3, 5), high = rand() < 0.35;
-      for (let k = 0; k < n; k++) L.items.push({ type: 'kuih', k: ri(0, 3), x: cur + k * 13, y: high ? GY - 40 : GY - 12, taken: false, baris: true });
+      for (let k = 0; k < n; k++) L.items.push({ type: 'kuih', k: ri(0, 3), x: cur + k * 13, y: high ? GY - 40 : GY - 12, taken: false });
       if (role === 'duit') L.items.push({ type: 'duit', x: cur + n * 13 + 10, y: GY - 48, taken: false });
       else if (high && rand() < 0.5) L.items.push({ type: 'jar', x: cur + n * 13 + 10, y: GY - 62, taken: false });
       cur += n * 13 + 30;
@@ -3296,7 +3292,7 @@ function courseTotals(seed) {
   const L = buildLevel(seed); extendLevel(L, 'ketupat');
   return {
     obs: L.obs.filter((o) => !o.tutor && !o.bonus && !o.kembar).length + L.tayar.length + L.chasers.length + L.crossings.filter((c) => c.broken).length,
-    kuih: L.items.reduce((a, it) => a + (KUIH_VAL[it.type] || 0), 0),
+    kuih: L.items.reduce((a, it) => a + (it.tambahan ? 0 : KUIH_VAL[it.type] || 0), 0),
   };
 }
 const r1 = (v) => Math.round(v * 10) / 10;
