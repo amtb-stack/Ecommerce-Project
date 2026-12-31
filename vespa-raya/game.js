@@ -1316,6 +1316,26 @@ const Sfx = {
   phase() { if (!this.ctx) return; const t = this.at(); this.gong(t, 0.35, this.master); ['D5', 'Eb5', 'F#5', 'A5', 'D6'].forEach((n, i) => this.bonang(noteF(n), t + 0.05 + i * 0.07, 0.08, this.master)); },
   horn() { if (!this.ctx) return; const t = this.at(); const [a, b] = [392, 494]; for (const [f, d] of [[a, 0], [b, 0], [a, 0.26], [b, 0.26]]) this.env('square', f, t + d, 0.2, 0.06, this.master, { attack: 0.01 }); },
   engine() { if (!this.ctx) return; const t = this.at(); this.env('sawtooth', 58, t, 2.6, 0.1, this.master, { attack: 0.3, fEnd: 90, glide: 2.4, wob: 18, wobDepth: 0.12 }); this.noiseHit(t + 1.2, 1.2, 0.08, 'lowpass', 300); },
+  // Amaran dari belakang: kuat, nada 400-2500 Hz (speaker telefon tak keluarkan bass), lagu diperlahankan, makin mendesak sehingga sampai (~1.55 s)
+  tekan(fs, t, d, vol, type = 'square', f1 = 1) {                            // nada rata (bukan pudar) seperti hon sebenar
+    const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.setValueAtTime(vol, t + d - 0.03); g.gain.linearRampToValueAtTime(0, t + d); lp.connect(g); g.connect(this.master);
+    for (const f of fs) { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1 !== 1) o.frequency.exponentialRampToValueAtTime(f * f1, t + d); o.connect(lp); o.start(t); o.stop(t + d + 0.02); }
+  },
+  amaran(k, tayar = false) {
+    if (!this.ctx) return; const t = this.at(); this.duck(0.22, tayar ? 2 : 2.3);
+    if (k === 'teksi') for (const d of [0, 0.2, 0.4, 0.75, 0.92, 1.09, 1.26]) this.tekan([523, 659], t + d, 0.13, 0.17);               // PIN PIN PIN!
+    else if (k === 'bas') { this.tekan([311, 392, 466], t, 0.62, 0.15); this.tekan([311, 392, 466], t + 0.76, 0.8, 0.17); }               // PONNN! PONNNNN!
+    else if (k === 'motor') {                                                                                                             // VROOM VROOM + pin pin
+      [[0, 0.34], [0.38, 0.34], [0.76, 0.8]].forEach(([d, l], i) => { this.tekan([170, 257, 345], t + d, l, 0.15 + i * 0.02, 'sawtooth', 2.3); this.noiseHit(t + d, l, 0.12, 'bandpass', 1300, 0.8); });
+      for (const d of [0.1, 0.24, 0.86, 1.0, 1.14]) this.tekan([740, 932], t + d, 0.09, 0.12);
+    } else {                                                                                                                              // kayu / paip / tayar: ketukan golek makin laju + loceng amaran
+      const akhir = tayar ? 1.2 : 1.55; let d = 0, j = 0.17;
+      while (d < akhir) { const v = 0.3 + 0.25 * d / akhir; this.tak(t + d, v, tayar ? 1500 : 820, this.master); this.noiseHit(t + d, 0.09, v * 0.8, 'bandpass', tayar ? 1100 : 650, 0.9); this.dok(t + d, v, this.master); d += j; j = Math.max(0.065, j * 0.9); }
+      for (let i = 0; i < (tayar ? 4 : 5); i++) this.tekan([i % 2 ? 784 : 988], t + i * 0.28, 0.16, 0.15);
+    }
+  },
+  lalu() { if (!this.ctx) return; const t = this.at(); this.tekan([659, 830], t, 0.4, 0.07, 'square', 0.72); this.noiseHit(t, 0.4, 0.16, 'bandpass', 1100, 0.8); },   // melintas: nada menurun
   gemuruh() { if (!this.ctx) return; const t = this.at(); for (let i = 0; i < 16; i++) { const v = 0.1 + Math.min(i, 11) * 0.02; this.env('sine', 52, t + i * 0.15, 0.13, v, this.master, { f0: 92, glide: 0.09 }); this.noiseHit(t + i * 0.15, 0.09, v * 0.5, 'lowpass', 420); } },
   kaca() { if (!this.ctx) return; const t = this.at(); this.noiseHit(t, 0.16, 0.16, 'highpass', 4200); [2637, 3520, 4186, 3136].forEach((f, i) => this.env('triangle', f, t + i * 0.035, 0.16, 0.045, this.master)); },
   klang() { if (!this.ctx) return; const t = this.at(); for (const [f, v] of [[310, 0.09], [523, 0.06], [811, 0.04]]) this.env('triangle', f, t, 0.5, v, this.master, { f0: f * 1.04, glide: 0.1 }); this.noiseHit(t, 0.08, 0.2, 'bandpass', 1600, 1); },
@@ -1901,13 +1921,13 @@ const KENDERAAN = { motor: ['VROOM!', 'MOTOR TERLEPAS! LOMPAT', 'ELAK MOTOR!'], 
 function updateChasers(dt) {
   const L = G.level, p = G.player;
   while (G.chaserIdx < L.chasers.length && L.chasers[G.chaserIdx].x <= G.cam) {
-    if (!G.chaser) { const tp = L.chasers[G.chaserIdx].type; G.chaser = { type: tp, x: -74, warn: 1.15, hit: false, passed: false, hitT: 0, ex: 0, honk2: false }; if (KENDERAAN[tp]) { Sfx.horn(); Sfx.engine(); } else { Sfx.krak(); Sfx.gemuruh(); } }
+    if (!G.chaser) { const tp = L.chasers[G.chaserIdx].type; G.chaser = { type: tp, x: -74, warn: 1.15, hit: false, passed: false, hitT: 0, ex: 0, honk2: false }; Sfx.amaran(tp); if (KENDERAAN[tp]) Sfx.engine(); else { Sfx.krak(); Sfx.gemuruh(); } vibrate([70, 50, 70, 50, 120]); }
     G.chaserIdx++;
   }
   const m = G.chaser; if (!m) return;
   if (m.warn > 0) { m.warn -= dt; return; }
   m.x += 150 * dt; if (m.hitT > 0) m.hitT += dt;
-  if (!m.honk2 && m.x > -12) { m.honk2 = true; if (KENDERAAN[m.type]) Sfx.horn(); else Sfx.golek(); }
+  if (!m.honk2 && m.x > PX + 30) { m.honk2 = true; if (KENDERAAN[m.type]) Sfx.lalu(); else Sfx.golek(); }
   m.ex -= dt;
   if (m.ex <= 0) {
     m.ex = 0.07;
@@ -3577,7 +3597,7 @@ function updatePlay(dt) {
   }
   // tayar bergolek
   while (G.tayarIdx < L.tayar.length && L.tayar[G.tayarIdx].x <= G.cam) {
-    if (!G.tayar) { G.tayar = { x: -34, warn: 0.95, hitT: 0, hit: false, passed: false }; Sfx.golek(); }
+    if (!G.tayar) { G.tayar = { x: -34, warn: 0.95, hitT: 0, hit: false, passed: false }; Sfx.amaran('tayar', true); vibrate([60, 50, 60]); }
     G.tayarIdx++;
   }
   const gs = G.tayar;
