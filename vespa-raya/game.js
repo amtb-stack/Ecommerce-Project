@@ -1518,7 +1518,7 @@ function phaseOfIdx(i) { return i < 7 ? 0 : i < 12 ? 1 : i < 17 ? 2 : 3; }
 // jadi kesukaran (bilangan, jarak, masa reaksi) sentiasa sama.
 // ============================================================
 const SHARED_STOPS = TUTOR + 6;
-const CHASERS = { 11: 0, 14: 1, 17: 0, 20: 1 };                          // hentian yang ada pengejar dari belakang (sahaja)
+const CHASERS = { 10: 0, 12: 1, 15: 0, 17: 1, 20: 0 };                          // hentian yang ada pengejar dari belakang (sahaja)
 const BOOSTER = new Set([4, 9, 13, 18]);                    // hentian yang ada booster (pilihan) sebelum halangannya
 function letakBooster(L, x) { L.items.push({ type: 'booster', x: x + 74, y: GY - 52, taken: false }); return x + 140; }   // jalan kosong: ruang lompat & mendarat tanpa halangan
 // Halangan BONUS: hanya muncul selepas booster diambil, di antara halangan biasa. Jalan dilonggarkan supaya jarak masih adil pada laju booster.
@@ -1528,6 +1528,7 @@ function letakBonus(L, bx, hx, village) {
   const geser = (x0, d) => { for (const k of ['obs', 'items', 'crossings']) for (const o of L[k]) if (o.x >= x0) { o.x += d; if (o.gap) o.gap = [o.gap[0] + d, o.gap[1] + d]; } for (const q of H) if (q.x >= x0) q.x += d; hx += d; };
   let n = 0;
   for (let k = 0; k < H.length && n < 2; k++) {
+    if (H[k + 1] && H[k + 1].x - H[k].x - H[k].w < 2) continue;                // pasangan berkembar: jangan selit di tengah
     const a = H[k], b = H[k + 1], x = Math.max(bx + 200, a.x + a.w + BONUS_JARAK);
     const type = n % 2 ? 'batu' : village ? ROLE_TYPE[village].tap : 'lubang', w = type === 'lubang' ? 20 : type === 'batu' ? 15 : 14, h = type === 'lubang' ? 3 : type === 'batu' ? 11 : 8;
     if (x - bx > BONUS_HAD) break;
@@ -1563,7 +1564,7 @@ function buildLevel(seed, decorOnly = false) {
   for (let i = 0; i < n; i++) {
     const ph = phaseOfIdx(i), sp = SPEED;
     const bx = x + 74; if (!decorOnly && BOOSTER.has(i)) x = letakBooster(L, x);
-    const tutor = !decorOnly && i < TUTOR; let hx = tutor ? x + (i ? 330 : 40) : x + Math.round(lerp(340, 440, i / (STOPS - 1))) + ri(-15, 15);
+    const tutor = !decorOnly && i < TUTOR; let hx = tutor ? x + (i ? 330 : 40) : x + Math.round(lerp(340, 480, i / (STOPS - 1))) + ri(-15, 15);
     const orang = !decorOnly && i === 5;
     if (tutor) { if (i) L.obs.push({ type: 'lubang', role: 'basic', tutor: true, x: x + 120, w: 22, h: 3, hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1 }); }
     else if (!decorOnly) fillHazards(L, x + 20, hx - 70, i, ph, sp, 'shared');
@@ -1617,7 +1618,7 @@ function extendLevel(L, village) {
     const ph = phaseOfIdx(i), sp = SPEED, j = i - SHARED_STOPS + 1, last = i === STOPS - 1;
     const bx = x + 74; if (BOOSTER.has(i)) x = letakBooster(L, x);
     const kind = last ? 'opah' : (j % 3 === 0 ? 'orang' : 'house');
-    let hx = x + Math.round(lerp(340, 440, i / (STOPS - 1))) + ri(-15, 15) + (last ? 160 : 0);
+    let hx = x + Math.round(lerp(340, 480, i / (STOPS - 1))) + ri(-15, 15) + (last ? 160 : 0);
     fillHazards(L, x + 20, hx - 70 - (last ? 190 : 0), i, ph, sp, 'kampung', village);
     if (BOOSTER.has(i)) hx = letakBonus(L, bx, hx, village);
     if (kets.has(i)) L.items.push({ type: 'ketupat', x: hx - 40, y: GY - 46, taken: false });
@@ -1651,15 +1652,16 @@ function addDecor(L, from, to, village) {
   if (L.houses.length > 12) for (let p = pelStart; p < to; p += 46) if (!L.crossings.some((c) => overlap(p - 4, p + 8, c.x - 4, c.x + c.len + 4))) L.decor.push({ type: 'pelita', x: p });
 }
 
+const KEMBAR_DARI = 11;                                      // hentian mula halangan berkembar
 function fillHazards(L, a, b, i, ph, sp, seg, village) {
-  const minGap = sp * 0.85 + 20;
+  const minGap = sp * lerp(0.85, 0.7, clamp((i - 4) / 12, 0, 1)) + 20;              // makin rapat menjelang malam
   let cur = a + rr(26, 60);
   const W0 = seg === 'shared'
     ? { basic: 3, bonggol: 2.4, tong: i >= 4 ? 1.4 : 0, tayar: i >= 5 ? 1 : 0, bridge: 1, kuih: 1, duit: 0.4 }
     : { basic: 1.6, tap: 2, hold: 1.4, drop: 1.6, rhythm: 1.2, steal: 1, broken: 0.8, kuih: 0.8, duit: 0.4 };
-  const count = seg === 'shared' ? (i < 4 ? 1 : 2) : ph < 3 ? 2 : 3;          // mula senang, kemudian dua, dan tiga waktu malam
+  const count = seg === 'shared' ? (i < 3 ? 1 : 2) : 3;                        // satu, kemudian dua, dan tiga selepas simpang
   let placed = 0, guard = 0;
-  if (seg === 'kampung' && i in CHASERS) { L.chasers.push({ x: cur + 30 - PX - Math.round(sp * 1.7), type: village === 'bandar' ? ['teksi', 'bas'][CHASERS[i]] : ROLE_TYPE[village].chaser }); cur += 30 + minGap * 1.6; placed = count - 1; }
+  if (seg === 'kampung' && i in CHASERS) { L.chasers.push({ x: cur + 30 - PX - Math.round(sp * 1.7), type: village === 'bandar' ? ['teksi', 'bas'][CHASERS[i]] : ROLE_TYPE[village].chaser }); cur += 30 + minGap * 1.6; placed = count - 2; }
   while (cur < b - 16 && guard++ < 20) {
     let total = 0; for (const k in W0) total += W0[k];
     let r = rand() * total, role = 'basic';
@@ -1688,6 +1690,7 @@ function fillHazards(L, a, b, i, ph, sp, seg, village) {
       const o = { type, role, x: cur, w: dim[0], h: dim[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: rand() * RHYTHM_PERIOD, cyc: -1 };
       L.obs.push(o); placed++;
       if (role !== 'drop' && role !== 'rhythm' && rand() < 0.45) for (let k = 0; k < 3; k++) L.items.push({ type: 'kuih', k: ri(0, 3), x: cur + o.w / 2 - 14 + k * 14, y: GY - 34 - (k === 1 ? 8 : 0), taken: false });
+      if (seg === 'kampung' && i >= KEMBAR_DARI && (role === 'tap' || type === 'batu')) { L.obs.push({ ...o, x: cur + o.w, kembar: true }); cur += o.w; }   // dua rapat: satu lompatan, masa mesti tepat
       cur += o.w + minGap * rr(role === 'hold' || role === 'tong' ? 1.25 : 1, 1.5);
     }
   }
@@ -1867,7 +1870,7 @@ function updateObstacles(dt) {
         else { G.lightning = Math.max(G.lightning, 0.75); Sfx.zap(); }
       }
     }
-    if (!o.passed && o.x + o.w < G.cam + PX + 10) { o.passed = true; if (!o.tutor && !o.bonus) dodge(!o.hit && p.inv <= 0 && p.splashT <= 0); }
+    if (!o.passed && o.x + o.w < G.cam + PX + 10) { o.passed = true; if (!o.tutor && !o.bonus && !o.kembar) dodge(!o.hit && p.inv <= 0 && p.splashT <= 0); }
     if (o.hit || o.tutor || p.inv > 0 || p.splashT > 0) continue;
     const osx = o.x - G.cam;
     let hit = false;
@@ -3250,7 +3253,7 @@ const KUIH_VAL = { kuih: 1, jar: 5, duit: 5 };
 function courseTotals(seed) {
   const L = buildLevel(seed); extendLevel(L, 'ketupat');
   return {
-    obs: L.obs.filter((o) => !o.tutor && !o.bonus).length + L.tayar.length + L.chasers.length + L.crossings.filter((c) => c.broken).length,
+    obs: L.obs.filter((o) => !o.tutor && !o.bonus && !o.kembar).length + L.tayar.length + L.chasers.length + L.crossings.filter((c) => c.broken).length,
     kuih: L.items.reduce((a, it) => a + (KUIH_VAL[it.type] || 0), 0),
   };
 }
