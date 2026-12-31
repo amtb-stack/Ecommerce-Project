@@ -1538,7 +1538,8 @@ function phaseOfIdx(i) { return i < 7 ? 0 : i < 12 ? 1 : i < 17 ? 2 : 3; }
 // jadi kesukaran (bilangan, jarak, masa reaksi) sentiasa sama.
 // ============================================================
 const SHARED_STOPS = TUTOR + 6;
-const CHASERS = { 10: 0, 12: 1, 15: 0, 17: 1, 20: 0 };                          // hentian yang ada pengejar dari belakang (sahaja)
+const GILA = (/[?&]debug=1/.test(location.search) && /[?&]tahap=(\w+)/.exec(location.search) || [0, CFG.tahap])[1] === 'gila';   // versi cubaan: ~1% sahaja sampai Rumah Tok
+const CHASERS = GILA ? { 9: 1, 10: 0, 12: 1, 14: 0, 15: 1, 17: 0, 19: 1, 20: 0, 21: 1 } : { 10: 0, 12: 1, 15: 0, 17: 1, 20: 0 };                          // hentian yang ada pengejar dari belakang (sahaja)
 const BOOSTER = new Set([4, 9, 13, 18]);                    // hentian yang ada booster (pilihan) sebelum halangannya
 function letakBooster(L, x) { L.items.push({ type: 'booster', x: x + 74, y: GY - 52, taken: false }); return x + 140; }   // jalan kosong: ruang lompat & mendarat tanpa halangan
 // Halangan BONUS: hanya muncul selepas booster diambil, di antara halangan biasa. Jalan dilonggarkan supaya jarak masih adil pada laju booster.
@@ -1584,7 +1585,7 @@ function buildLevel(seed, decorOnly = false) {
   for (let i = 0; i < n; i++) {
     const ph = phaseOfIdx(i), sp = SPEED;
     const bx = x + 74; if (!decorOnly && BOOSTER.has(i)) x = letakBooster(L, x);
-    const tutor = !decorOnly && i < TUTOR; let hx = tutor ? x + (i ? 330 : 40) : x + Math.round(lerp(340, 480, i / (STOPS - 1))) + ri(-15, 15);
+    const tutor = !decorOnly && i < TUTOR; let hx = tutor ? x + (i ? 330 : 40) : x + Math.round(lerp(GILA ? 400 : 340, GILA ? 580 : 480, i / (STOPS - 1))) + ri(-15, 15);
     const orang = !decorOnly && i === 5;
     if (tutor) { if (i) L.obs.push({ type: 'lubang', role: 'basic', tutor: true, x: x + 120, w: 22, h: 3, hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: 0, cyc: -1 }); }
     else if (!decorOnly) fillHazards(L, x + 20, hx - 70, i, ph, sp, 'shared');
@@ -1632,13 +1633,13 @@ function extendLevel(L, village) {
   const nrng = mulberry32(L.seed * 13 + (village === 'lemang' ? 2 : 1));
   const names = shuffleWith(village === 'lemang' ? NAMES_ORANG.concat(NAMES.slice(15)) : NAMES.slice(10).concat(NAMES_ORANG.slice(0, 6)), nrng);
   const style = village === 'lemang' ? 'kutai' : village;
-  const kets = new Set([15]);
+  const kets = new Set(GILA ? [] : [15]);
   let x = L.forkX + 260;
   for (let i = SHARED_STOPS; i < STOPS; i++) {
     const ph = phaseOfIdx(i), sp = SPEED, j = i - SHARED_STOPS + 1, last = i === STOPS - 1;
     const bx = x + 74; if (BOOSTER.has(i)) x = letakBooster(L, x);
     const kind = last ? 'opah' : (j % 3 === 0 ? 'orang' : 'house');
-    let hx = x + Math.round(lerp(340, 480, i / (STOPS - 1))) + ri(-15, 15) + (last ? 160 : 0);
+    let hx = x + Math.round(lerp(GILA ? 400 : 340, GILA ? 580 : 480, i / (STOPS - 1))) + ri(-15, 15) + (last ? 160 : 0);
     fillHazards(L, x + 20, hx - 70 - (last ? 190 : 0), i, ph, sp, 'kampung', village);
     if (BOOSTER.has(i)) hx = letakBonus(L, bx, hx, village);
     if (kets.has(i)) L.items.push({ type: 'ketupat', x: hx - 40, y: GY - 46, taken: false });
@@ -1672,14 +1673,14 @@ function addDecor(L, from, to, village) {
   if (L.houses.length > 12) for (let p = pelStart; p < to; p += 46) if (!L.crossings.some((c) => overlap(p - 4, p + 8, c.x - 4, c.x + c.len + 4))) L.decor.push({ type: 'pelita', x: p });
 }
 
-const KEMBAR_DARI = 11;                                      // hentian mula halangan berkembar
+const KEMBAR_DARI = GILA ? 0 : 11;                                      // hentian mula halangan berkembar
 function fillHazards(L, a, b, i, ph, sp, seg, village) {
-  const minGap = sp * lerp(0.85, 0.7, clamp((i - 4) / 12, 0, 1)) + 20;              // makin rapat menjelang malam
+  const minGap = GILA ? sp * lerp(0.72, 0.6, clamp((i - 2) / 8, 0, 1)) + 20 : sp * lerp(0.85, 0.7, clamp((i - 4) / 12, 0, 1)) + 20;              // makin rapat menjelang malam
   let cur = a + rr(26, 60);
   const W0 = seg === 'shared'
     ? { basic: 3, bonggol: 2.4, tong: i >= 4 ? 1.4 : 0, tayar: i >= 5 ? 1 : 0, bridge: 1, kuih: 1, duit: 0.4 }
     : { basic: 1.6, tap: 2, hold: 1.4, drop: 1.6, rhythm: 1.2, steal: 1, broken: 0.8, kuih: 0.8, duit: 0.4 };
-  const count = seg === 'shared' ? (i < 3 ? 1 : 2) : 3;                        // satu, kemudian dua, dan tiga selepas simpang
+  const count = GILA ? (i < 3 ? 2 : seg === 'shared' ? 3 : 4) : seg === 'shared' ? (i < 3 ? 1 : 2) : 3;                        // satu, kemudian dua, dan tiga selepas simpang
   let placed = 0, guard = 0;
   if (seg === 'kampung' && i in CHASERS) { L.chasers.push({ x: cur + 30 - PX - Math.round(sp * 1.7), type: village === 'bandar' ? ['teksi', 'bas'][CHASERS[i]] : ROLE_TYPE[village].chaser }); cur += 30 + minGap * 1.6; placed = count - 2; }
   while (cur < b - 16 && guard++ < 20) {
@@ -1710,7 +1711,7 @@ function fillHazards(L, a, b, i, ph, sp, seg, village) {
       const o = { type, role, x: cur, w: dim[0], h: dim[1], hit: false, state: 'wait', fy: 0, vy: 0, t: 0, ph: rand() * RHYTHM_PERIOD, cyc: -1 };
       L.obs.push(o); placed++;
       if (role !== 'drop' && role !== 'rhythm' && rand() < 0.45) for (let k = 0; k < 3; k++) L.items.push({ type: 'kuih', k: ri(0, 3), x: cur + o.w / 2 - 14 + k * 14, y: GY - 34 - (k === 1 ? 8 : 0), taken: false });
-      if (seg === 'kampung' && i >= KEMBAR_DARI && (role === 'tap' || type === 'batu')) { L.obs.push({ ...o, x: cur + o.w, kembar: true }); cur += o.w; }   // dua rapat: satu lompatan, masa mesti tepat
+      if ((GILA || seg === 'kampung') && i >= KEMBAR_DARI && (role === 'tap' || type === 'batu')) { L.obs.push({ ...o, x: cur + o.w, kembar: true }); cur += o.w; }   // dua rapat: satu lompatan, masa mesti tepat
       cur += o.w + minGap * rr(role === 'hold' || role === 'tong' ? 1.25 : 1, 1.5);
     }
   }
@@ -3833,7 +3834,7 @@ function enterMenu() {
 function startGame(seed) {
   Sfx.init(); Sfx.rain(false);
   G.village = 'shared'; G.route = null;
-  const sd = seed != null ? seed : (CFG.courseSeed || (Date.now() & 0x7fffffff));
+  const sd = seed != null ? seed : ((GILA ? CFG.courseSeedGila : CFG.courseSeed) || (Date.now() & 0x7fffffff));
   G.tot = courseTotals(sd); G.level = buildLevel(sd);
   G.chaser = null; G.chaserIdx = 0; G.lightning = 0; G.wipe = 0; G.rainStopped = false; G.ltT = null; 
   G.jatuh.length = 0; G.tutor = !FRAME; G.henti = null; G.tapT = -9; G.antri = 0;

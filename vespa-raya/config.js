@@ -24,6 +24,10 @@ window.VRTB_CONFIG = {
   // Tukar nombor untuk jalan baharu (cth. minggu baharu). 0 = jalan rawak setiap kali main.
   courseSeed: 2091,
 
+  // Tahap kesukaran: 'biasa' = versi pertandingan; 'gila' = versi cubaan, hampir mustahil (guna courseSeedGila).
+  tahap: 'biasa',
+  courseSeedGila: 2005,
+
   // Voucher ikut bilangan balang dihantar dalam satu permainan (terbaik dahulu).
   // Kod voucher TIDAK disimpan di sini: isi dalam helaian "Voucher" di Google Sheet.
   // Jika `min` diubah, ubah juga HAD_BALANG dalam apps-script/Code.gs.
